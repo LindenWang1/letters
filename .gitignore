@@ -1,6 +1,6 @@
-# Personalized cards, photos and gift codes: never commit these
 private/
 *.private.html
 thanksgiving-*.html
-
+holidays-*.html
 .DS_Store
+__pycache__/

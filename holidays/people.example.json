@@ -1,0 +1,68 @@
+{
+  "to": "You",
+  "from": "Me",
+  "occasion": "holidays",
+  "greetingKind": "holidays",
+  "greeting": "Happy Holidays, You",
+  "greetingSwapOnWinter": true,
+  "fallGreeting": "Grateful for You",
+  "subtitle": "a little warmth for the cold months ahead",
+  "theme": "harvest",
+  "winterTheme": "frost",
+  "season": "auto",
+  "seasonAfterMs": 10000,
+  "leaves": "normal",
+  "cover": {
+    "title": "Happy Holidays",
+    "tagline": "Warm Wishes for You",
+    "icons": [
+      "snowman",
+      "hotcocoa",
+      "tree"
+    ],
+    "palette": "",
+    "style": "sticker",
+    "seed": 5
+  },
+  "letter": {
+    "text": "Hey You,\n\nWrite your holiday note here.\n\nOpen the rest in any order.",
+    "signoff": "— Me"
+  },
+  "cider": {
+    "art": "cocoa",
+    "title": "hot cocoa, on me",
+    "text": "Extra marshmallows."
+  },
+  "gratitude": {
+    "title": "things I'm grateful for",
+    "items": [
+      "first thing",
+      {
+        "text": "second thing",
+        "icon": "sled"
+      },
+      "third thing"
+    ]
+  },
+  "ticket": {
+    "enabled": false
+  },
+  "photos": {
+    "title": "us, this year",
+    "items": []
+  },
+  "giftcard": {
+    "enabled": false
+  },
+  "music": {
+    "title": "a song for you",
+    "artist": "",
+    "mode": "both",
+    "src": ""
+  },
+  "finale": {
+    "title": "Happy Holidays!",
+    "text": "Your closing message.",
+    "signoff": "with love, Me"
+  }
+}

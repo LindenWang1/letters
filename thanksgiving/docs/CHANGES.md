@@ -3,7 +3,15 @@
 A unified **Create → Customize → Send** experience on top of the cozy desk card. Private by default: nothing
 about a card is uploaded to a server. For how to use it, see the [README](../README.md).
 
-## Update 7: Drink Pictures and Thankful-List Icons (Current)
+## Update 8: New Home and Easier Reading (Current)
+
+- The repo was renamed from `thanksgiving` to `letters`, and this card moved into the `thanksgiving/` folder
+  beside the new [Happy Holidays](../../holidays/) card. Address: `lindenwang1.github.io/letters/thanksgiving/`.
+- `SITE_URL` and the `og:image` tag point to the new address.
+- **Easier to read:** gift labels, the subtitle, and the editor's help text are a little darker, meeting the WCAG
+  4.5:1 contrast guideline (they measured about 4.0 before). Same fix as the Happy Holidays card.
+
+## Update 7: Drink Pictures and Thankful-List Icons
 
 - **Warm drink:** the desk keeps its cider mug, but the opened gift can now show **Iced Matcha**, **Coffee**,
   **Hot Cocoa**, **Tea**, or **Boba**, each drawn in the same soft style as the cider mug, or **your own photo**.

@@ -1,0 +1,62 @@
+# Happy Holidays Card
+
+A private holiday card that opens in **fall** and turns into **winter** while the person reads it. Leaves turn
+to snow, string lights and a pine garland come in, and the cider turns into cocoa.
+
+**[Live Sample →](https://lindenwang1.github.io/letters/holidays/)** · **[Create Your Own →](https://lindenwang1.github.io/letters/holidays/create.html)**
+
+![The holiday desk after winter arrives](preview.png)
+
+## How It Works
+
+1. Open the sample and choose **Create a Card**, or **Quick Holidays** to go straight to the letter.
+2. **Write:** names, greeting, letter, and how the seasons behave:
+   - **Holiday Greeting:** Happy Holidays, Merry Christmas, Happy New Year, or your own.
+   - **Fall → Winter Greeting:** show a fall line ("Grateful for You") first, then switch to the holiday greeting.
+   - **Season Mode:** timed fall → winter, fall only, or winter only. The reader can always tap Fall / Winter.
+   - **Winter Arrives After:** 6 s to 1½ min. If they're reading a gift when it ends, winter waits until they close it.
+   - **Fall Page Theme** and **Winter Look** (Frost, Evergreen, Cranberry, Hearth, Candlelight, Nordic Night).
+3. **Cover:** start from a holiday cover (Snowfall, Christmas Morning, Evergreen, Fireside, Snow Day, Midnight)
+   or pick icons. The **Winter & Holidays** group is at the top of the 128-icon bank.
+4. **Gifts:** warm drink, things you're grateful for, a song, photos, and a finale. Ticket and gift card are off by
+   default; turn them on and the desk adds a row.
+5. **Send:** download one HTML file (photos and music included) or copy a private `#` link.
+
+**Fully private.** Nothing about a card is uploaded. Drafts stay on your device under their own key, separate
+from Thanksgiving drafts.
+
+## Build a Card From JSON
+
+```bash
+python holidays/tools/make_card.py private/sam/sam.json
+```
+
+Run it from the top of the repo. Uses the same fields as `people.example.json`. Paths to local photos, music, and images are embedded, and the
+output is saved as `holidays-<name>.html` next to the JSON. Keep personal cards in `private/` (git ignores it).
+
+Season fields in the JSON:
+
+| Field | Values |
+|---|---|
+| `season` | `"auto"` (timed), `"fall"`, `"winter"` |
+| `seasonAfterMs` | Milliseconds before winter in auto mode (minimum 4000, default 10000) |
+| `winterTheme` | `frost`, `evergreen`, `cranberry`, `hearth`, `candlelight`, `nordic` |
+| `greetingKind` | `holidays`, `christmas`, `newyear`, `custom` (uses `greeting`) |
+| `greetingSwapOnWinter` / `fallGreeting` | Show `fallGreeting` first, then the holiday greeting |
+
+## Files
+
+| Path | What It Is |
+|---|---|
+| `index.html` | The whole card: sample, create flow, cover renderer, and icon bank |
+| `create.html`, `customize.html` | Small entry pages that link into `index.html` |
+| `people.example.json` | Example card config |
+| `tools/make_card.py` | Builds a private card from JSON (standard library only) |
+| `og.png`, `preview.png` | Link-preview image and README screenshot |
+| `docs/CHANGES.md` | What changed in each update, plus screenshots in `docs/media/` |
+
+The site address is set near the top of `index.html` (`window.SITE_URL`) and in the `og:image` tag. Update both
+if the repo moves, so private links and link previews point to the right place.
+
+`window.CARD_KIND = "holidays"` (just below `SITE_URL`) names downloads and keeps this card's drafts separate.
+To start a new card from this one, use `tools/new_card.py` (see `docs/ADDING-A-CARD.md` at the top of the repo).

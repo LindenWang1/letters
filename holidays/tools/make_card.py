@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """
-make_card.py: build a private, single-file Thanksgiving card for one person.
+make_card.py: build a private, single-file holiday card for one person
+(Thanksgiving or Happy Holidays — same CONFIG as index.html).
 
 Usage:
-    python3 tools/make_card.py private/you/you.json
-    python3 tools/make_card.py private/you/you.json -o ~/Desktop/you.html
+    python holidays/tools/make_card.py private/you/you.json   (run from the top of the repo)
+    python holidays/tools/make_card.py private/you/you.json -o ~/Desktop/you.html
 
 The JSON file uses the same fields as the CONFIG block in index.html
 (see people.example.json). Any local photo / music / gift-card / drink image paths
@@ -96,7 +97,10 @@ def main() -> None:
     html = html[: i + len(START)] + "\nwindow.CARD = " + blob + ";\n" + html[j:]
     html = make_private(html)
 
-    out = args.out or base / f"thanksgiving-{slugify(cfg.get('to', 'card'))}.html"
+    # Output prefix: Thanksgiving-mode cards keep "thanksgiving-"; otherwise this card's CARD_KIND from index.html.
+    kind = re.search(r'window\.CARD_KIND\s*=\s*"([a-z0-9-]+)"', html)
+    prefix = "thanksgiving" if cfg.get("occasion") == "thanksgiving" else (kind.group(1) if kind else "holidays")
+    out = args.out or base / f"{prefix}-{slugify(cfg.get('to', 'card'))}.html"
     out = out.expanduser()
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(html, encoding="utf-8")
