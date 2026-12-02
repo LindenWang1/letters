@@ -107,6 +107,10 @@ Every card is one JSON object: the `CONFIG` block in `index.html`, the JSON file
 | `cover.palette`, `cover.style` | One of the 12 palettes (empty = match `theme`) and `sticker` · `tinted` · `plain` |
 | `cover.seed` | Changes the icons' tilt. `"showNames": false` hides the For / From line. |
 | `letter.text`, `letter.signoff` | The main note. Blank lines start new paragraphs. |
+| `letter.signature` | Your drawn signature, made in the editor. Leave it `""` in hand-written JSON. |
+| `seal.initials` | Letters on the wax seal. Blank uses their initials from `to`. |
+| `postmark.place`, `postmark.date` | Town on the postmark, and `YYYY-MM-DD`. A blank date is stamped with today's date. |
+| `light` | Time-of-day light: `auto` (reader's clock) · `morning` · `afternoon` · `evening` · `night` · `off` |
 | `cider`, `gratitude`, `ticket`, `photos`, `giftcard`, `music`, `finale` | Each gift. Add `"enabled": false` to hide one. |
 | `cider.art` | The picture shown when the drink is opened: `cider` (default) · `matcha` · `coffee` · `cocoa` · `tea` · `boba`. The desk always shows the cider mug. |
 | `cider.image` | Optional photo (path, `https://` link, or data URI) shown instead of the drawing |
@@ -119,11 +123,13 @@ Every card is one JSON object: the `CONFIG` block in `index.html`, the JSON file
 
 ## Other Features
 
-- Envelope addressed by name, with a postage stamp and a wax seal that cracks open. The other gifts unlock after the letter is read, and the letter writes itself in line by line.
+- Envelope addressed by name, with a postage stamp, a postmark with your town and date, and a wax seal with their initials that cracks open. The other gifts unlock after the letter is read, and the letter writes itself in line by line.
 - Check marks on opened gifts and an "x of y opened" counter. The gift box glows when it's the last one left.
 - Polaroid photo album you flip through by tapping, swiping, or using the arrow keys
 - Gift card with copy-code and redeem buttons, and an invite ticket with **Add to Calendar**
 - Built-in music that needs no file: a music-box melody, a fireplace crackle, or both
+- Your handwritten signature, drawn in the editor, writes itself in under the letter
+- The room's light follows the reader's clock: morning sunbeams, golden evening, a lamp-lit desk at night
 - Leaves in three shapes that tumble at different depths and drift away from your cursor
 - Works on phones, keyboard-accessible, and respects reduced motion
 - One HTML file with no build step or dependencies

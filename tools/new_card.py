@@ -102,6 +102,8 @@ holiday art) so you can build it up step by step.
       "quick default" template in the editor code)
 - [ ] Decide on the season system: set `"season": "winter"` or replace the fall → winter look with this card's own
 - [ ] Desk art: drink, bag, seal, stamp, and gift box (the `desk-fall` / `desk-winter` groups in `index.html`)
+- [ ] The snow globe gift: give it a scene and message that fit, or set `"enabled": false` under `globe`
+- [ ] Postmark wording (`postmarkInfo` in `index.html`) and the time-of-day light
 - [ ] Icons and starter covers for this occasion (`ICONS`, `CATEGORIES`, and `COVER_PRESETS`)
 - [ ] Wording in the editor (search `index.html` for "Holiday")
 - [ ] `og.png` (1200x630 link preview) and `preview.png` (README screenshot) in this folder

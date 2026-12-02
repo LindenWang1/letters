@@ -50,6 +50,9 @@ window.CARD = {
   "season": "auto",
   "seasonAfterMs": 10000,
   "leaves": "normal",
+  "light": "auto",
+  "seal": { "initials": "" },
+  "postmark": { "place": "", "date": "" },
   "cover": {
     "title": "Happy Holidays",
     "tagline": "Warm Wishes for You",
@@ -60,7 +63,8 @@ window.CARD = {
   },
   "letter": {
     "text": "Hey You,\n\nAs the year turns colder, I keep thinking about the people who made it warmer — and you're right at the top of that list.\n\nThanks for showing up. I put together a few little things for you. Open them in any order.",
-    "signoff": "— Me"
+    "signoff": "— Me",
+    "signature": ""
   },
   "cider": {
     "art": "cocoa",
@@ -82,8 +86,15 @@ window.CARD = {
   "music": {
     "title": "a song for you",
     "artist": "Winter Lullaby",
+    "tune": "lullaby",
     "mode": "both",
     "src": ""
+  },
+  "globe": {
+    "enabled": true,
+    "scene": "cabin",
+    "title": "shake the snow globe",
+    "text": "However cold it gets out there, you make everything feel a little more like home."
   },
   "finale": {
     "title": "Happy Holidays!",
@@ -111,10 +122,12 @@ body[data-theme="juniper"]{ --paper:#eff7f4; --paper-2:#d2e8e1; --accent:#2f7f78
 body[data-theme="mist"]{ --paper:#f3f6fb; --paper-2:#d9e4f2; --accent:#6a7fa8; --accent-2:#8fa3c4; --glow:rgba(200,220,245,.45); --glow-2:rgba(106,127,168,.1); }
 body[data-theme="dusk"]{ --paper:#2a1f2c; --paper-2:#3f2a38; --ink:#faf0e4; --muted:#e0c8b0; --accent:#f2b46a; --accent-2:#e89050;
   --light:#3d2a36; --glow:rgba(255,170,90,.16); --glow-2:rgba(200,100,80,.12); --pill:rgba(255,240,220,.1); --grain:.16; }
-body[data-theme="dusk"].sealed .item:not(.env){opacity:.9}
+body[data-theme="dusk"]:not([data-season="winter"]).sealed .item:not(.env){opacity:.9}
 /* panels always use dark ink, whatever the page theme */
 .sheet,.editor,.toast-ink{--ink:#3a2c25; --muted:#8b7463}
-body[data-theme="dusk"] .sheet,body[data-theme="dusk"] .editor{--accent:#c45a2c}
+.sheet,.editor{color:var(--ink)} /* panels are always light, even on the dark Dusk page */
+/* Dusk is a fall theme: its tweaks stop once winter arrives, so they never leak into the winter look */
+body[data-theme="dusk"]:not([data-season="winter"]) .sheet,body[data-theme="dusk"]:not([data-season="winter"]) .editor{--accent:#c45a2c}
 
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%}
@@ -133,7 +146,7 @@ body::after{ /* warm, slowly drifting window light */
   animation:drift 26s ease-in-out infinite alternate;
 }
 @keyframes drift{from{transform:translate(-2%,-1%) scale(1)}to{transform:translate(3%,2%) scale(1.08)}}
-body[data-theme="dusk"]::before{mix-blend-mode:screen}
+body[data-theme="dusk"]:not([data-season="winter"])::before{mix-blend-mode:screen}
 .garland{position:absolute; top:0; width:clamp(150px,22vw,300px); z-index:1; pointer-events:none; opacity:.95}
 .garland.l{left:0}.garland.r{right:0; transform:scaleX(-1)}
 .garland .sway{transform-origin:0 0; animation:sway 9s ease-in-out infinite alternate}
@@ -160,6 +173,13 @@ header p{font-family:var(--hand); font-size:clamp(1.25rem,2.6vw,1.6rem); color:v
     "music    envelope photos"
     "box      box      box";
 }
+/* Desktop spacing: give the music player a little more room below the drink */
+@media (min-width:721px){ .music{margin:30px 0 0 36px} }
+/* Phones: on the public sample the Create buttons sit at the bottom; leave room so the last caption clears them */
+@media (max-width:720px){ body:not(.editing):not(.has-card-link):not(.personal-card) .stage{padding-bottom:170px} }
+/* "Fit to screen" (see fitDesk in the script): on desktop the desk keeps a slim bottom margin and is zoomed
+   down if needed, so the page doesn't scroll just to reach the last gift */
+.stage.fitted{padding-bottom:18px}
 .item{
   --r:0deg; position:relative; border:0; background:none; padding:6px 6px 12px; cursor:pointer; color:inherit;
   transform:rotate(var(--r)); transition:transform .45s cubic-bezier(.2,.9,.25,1.2), opacity .4s, filter .4s;
@@ -175,7 +195,7 @@ header p{font-family:var(--hand); font-size:clamp(1.25rem,2.6vw,1.6rem); color:v
   font-family:var(--hand); font-size:1.15rem; color:var(--muted); color:color-mix(in srgb, var(--muted) 72%, var(--ink)); opacity:0; transition:opacity .3s;
 }
 .item:hover .tag,.item:focus-visible .tag{opacity:1}
-.unlocked .item:not(.env) .tag{opacity:.85}
+.unlocked .item:not(.env) .tag{opacity:1}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 
 .sealed .item:not(.env){opacity:.78; filter:saturate(.7) drop-shadow(0 12px 12px rgba(80,45,20,.12))}
@@ -189,7 +209,7 @@ header p{font-family:var(--hand); font-size:clamp(1.25rem,2.6vw,1.6rem); color:v
 .photos{grid-area:photos; width:clamp(120px,min(15vw,20vh),180px); --r:-4deg; --d:-3.2s}
 .giftcard{grid-area:giftcard; width:clamp(140px,min(17vw,23vh),205px); --r:6deg; --d:-.6s}
 .box{grid-area:box; width:clamp(170px,min(22vw,28vh),265px); --r:0deg; --d:-2s; justify-self:center}
-.env{grid-area:envelope; width:clamp(210px,min(26vw,36vh),300px); --r:-3deg; align-self:end}
+.env{grid-area:envelope; width:clamp(210px,min(26vw,36vh),300px); --r:-3deg; align-self:center; margin-bottom:clamp(8px,3vh,28px)}
 
 .env .hint{display:block; font-family:var(--hand); font-size:1.5rem; color:var(--ink); text-align:center; margin-bottom:6px; transform:rotate(3deg)}
 .env .hint span{display:block; font-family:var(--sans); font-size:1.1rem; animation:nudge 1.6s ease-in-out infinite}
@@ -304,8 +324,8 @@ header p{font-family:var(--hand); font-size:clamp(1.25rem,2.6vw,1.6rem); color:v
 .gc .meta small{letter-spacing:.2em; font-size:.68rem; font-weight:600; color:var(--muted); color:color-mix(in srgb, var(--muted) 72%, var(--ink)); text-transform:uppercase}
 .gc .meta span{font-family:var(--serif); font-size:1.7rem}
 .code{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:16px; background:rgba(58,44,37,.05); border:1px dashed rgba(58,44,37,.25); border-radius:10px; padding:10px 14px; font-family:ui-monospace,Menlo,monospace; font-size:1rem}
-.btn{display:inline-flex; align-items:center; justify-content:center; gap:6px; border:0; border-radius:99px; padding:10px 20px; font:600 .95rem var(--sans); cursor:pointer; text-decoration:none; background:var(--accent); color:#fff}
-.btn.ghost{background:transparent; color:var(--accent); border:1.5px solid currentColor; padding:6px 14px; font-size:.85rem}
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:6px; border:0; border-radius:99px; padding:10px 20px; font:600 .95rem var(--sans); cursor:pointer; text-decoration:none; background:var(--accent); background:color-mix(in srgb, var(--accent) 72%, #1a1008); color:#fff}
+.btn.ghost{background:transparent; color:var(--accent); color:color-mix(in srgb, var(--accent) 72%, #1a1008); border:1.5px solid currentColor; padding:6px 14px; font-size:.85rem}
 .actions{display:flex; justify-content:center; gap:10px; margin-top:18px}
 
 .player{background:linear-gradient(160deg,#eceef1,#cfd3d8); border-radius:22px; padding:18px; max-width:300px; margin:0 auto; box-shadow:0 10px 24px rgba(0,0,0,.12)}
@@ -324,7 +344,8 @@ header p{font-family:var(--hand); font-size:clamp(1.25rem,2.6vw,1.6rem); color:v
 .wheel button{width:62px; height:62px; border-radius:50%; border:0; background:linear-gradient(#e9ebee,#d5d9de); cursor:pointer; display:grid; place-items:center; color:#3a3f47}
 .wheel button svg{width:24px; height:24px}
 
-.finale h2{font-size:clamp(2rem,6vw,2.6rem); color:var(--accent)}
+.finale h2{font-size:clamp(2rem,6vw,2.6rem); color:var(--accent); color:color-mix(in srgb, var(--accent) 85%, #1a1008)}
+.finale .ornament{display:block; width:132px; height:auto; margin:-4px auto 2px; animation:softIn .8s both}
 .finale .sign{font-family:var(--hand); font-size:1.8rem; text-align:center; margin-top:10px}
 
 @media (max-width:720px){
@@ -458,7 +479,7 @@ body.editing:not(.ed-collapsed) .modal{right:min(440px,42vw)}
 .ed-send-card h4{font-family:var(--serif); font-weight:500; margin:0 0 4px; font-size:1.15rem}
 .ed-send-card p{margin:0 0 12px; color:var(--muted); color:color-mix(in srgb, var(--muted) 72%, var(--ink)); font-size:.84rem; line-height:1.4}
 .ed-send-card .btn{width:100%}
-.ed-send-card .btn.secondary{background:transparent; color:var(--accent); border:1.5px solid currentColor}
+.ed-send-card .btn.secondary{background:transparent; color:var(--accent); color:color-mix(in srgb, var(--accent) 72%, #1a1008); border:1.5px solid currentColor}
 .ed-checklist{list-style:none; padding:0; margin:0 0 8px; font-size:.82rem; color:var(--ink)}
 .ed-checklist li{padding:4px 0 4px 22px; position:relative}
 .ed-checklist li::before{content:"✓"; position:absolute; left:0; color:var(--accent); font-weight:700}
@@ -687,7 +708,8 @@ body[data-season="winter"] .winter-lights{opacity:.9}
 
 /* ===== Holiday desk layout: 5 gifts by default, extra row for ticket / gift card ===== */
 body:not(.has-ticket) .item.ticket,
-body:not(.has-giftcard) .item.giftcard{display:none}
+body:not(.has-giftcard) .item.giftcard,
+body:not(.has-globe) .item.globe{display:none}
 body.has-extras .stage{
   grid-template-areas:
     "cider    envelope bag"
@@ -754,6 +776,80 @@ body[data-season="winter"] .desk-winter{opacity:1; pointer-events:auto}
 body[data-season="winter"] .winter-sparkle{opacity:.7}
 @keyframes sparkleDrift{from{transform:translateY(0)}to{transform:translateY(-10px)}}
 @media (prefers-reduced-motion: reduce){.winter-sparkle{animation:none}}
+
+/* ===== Wax seal monogram, postmark, signature ===== */
+.seal-init text{font-size:var(--seal-fs,17px)}
+.letter-foot{display:flex; align-items:flex-end; justify-content:space-between; gap:14px; margin-top:4px}
+.letter-foot .sign-col{flex:1; min-width:0}
+.pm-big{width:96px; height:auto; flex:none; color:color-mix(in srgb, var(--accent) 70%, #1a1008); opacity:0; transform:rotate(-11deg) scale(1.25);
+  animation:stampIn .5s cubic-bezier(.3,1.5,.5,1) forwards; animation-delay:calc(var(--i,0) * .35s + .5s); margin:0 0 4px -2px}
+@keyframes stampIn{to{opacity:.85; transform:rotate(-11deg) scale(1)}}
+.pm-big text{fill:currentColor; font-family:var(--sans); font-weight:700}
+.signature{display:block; width:min(220px,100%); height:auto; margin:-4px 0 0 auto; overflow:visible}
+.signature path{fill:none; stroke:#2f3d5c; stroke-width:3; stroke-linecap:round; stroke-linejoin:round;
+  stroke-dasharray:1; stroke-dashoffset:1; animation:sigDraw var(--dur,.5s) ease-in-out forwards; animation-delay:var(--dl,0s)}
+@keyframes sigDraw{to{stroke-dashoffset:0}}
+@media (max-width:420px){ .pm-big{width:78px} .signature{width:min(180px,100%)} }
+
+/* Editor signature pad */
+.sig-pad{position:relative; border:1.5px dashed #cbb79e; border-radius:12px; background:#fffdf8; touch-action:none; cursor:crosshair}
+.sig-pad canvas{display:block; width:100%; aspect-ratio:3/1; border-radius:12px}
+.sig-pad .sig-line{position:absolute; left:8%; right:8%; bottom:24%; border-top:1px solid #e2d3bf; pointer-events:none}
+.sig-pad .sig-x{position:absolute; left:4%; bottom:23%; font:600 .95rem var(--sans); color:#b9a58c; pointer-events:none}
+.sig-pad .sig-ph{position:absolute; inset:0; display:grid; place-items:center; font:1.35rem var(--hand); color:#a8957c; pointer-events:none; transition:opacity .2s}
+.sig-pad.has-ink .sig-ph{opacity:0}
+.sig-tools{display:flex; gap:8px; margin-top:6px}
+
+/* ===== Time-of-day light (follows the reader's clock) ===== */
+#daylight{position:fixed; inset:0; z-index:1; pointer-events:none; opacity:0; transition:opacity 1.6s ease}
+#daylight::before,#daylight::after{content:""; position:absolute; inset:0; transition:opacity 1.6s ease}
+body[data-daylight="morning"] #daylight,body[data-daylight="evening"] #daylight,body[data-daylight="night"] #daylight{opacity:1}
+/* Morning: fresh pale light and soft sunbeams from the window, top left */
+body[data-daylight="morning"] #daylight::before{background:radial-gradient(ellipse 70% 60% at 6% 0%, rgba(255,236,180,.42) 0, rgba(255,236,180,0) 70%); mix-blend-mode:multiply}
+body[data-daylight="morning"] #daylight::after{
+  background:repeating-linear-gradient(118deg, rgba(255,248,222,0) 0 7vw, rgba(255,248,222,.62) 9vw 14vw, rgba(255,248,222,0) 16vw 27vw);
+  -webkit-mask-image:radial-gradient(ellipse 85% 75% at 0% 0%, #000 0, transparent 78%); mask-image:radial-gradient(ellipse 85% 75% at 0% 0%, #000 0, transparent 78%);
+  mix-blend-mode:screen; animation:beams 16s ease-in-out infinite alternate}
+/* Evening: golden hour, low warm light from the right */
+body[data-daylight="evening"] #daylight::before{background:linear-gradient(150deg, rgba(255,170,90,0) 30%, rgba(255,165,95,.2) 72%, rgba(232,118,92,.28) 100%); mix-blend-mode:multiply}
+body[data-daylight="evening"] #daylight::after{
+  background:repeating-linear-gradient(64deg, rgba(255,196,120,0) 0 8vw, rgba(255,196,120,.3) 10vw 15vw, rgba(255,196,120,0) 17vw 28vw);
+  -webkit-mask-image:radial-gradient(ellipse 80% 80% at 100% 100%, #000 0, transparent 75%); mask-image:radial-gradient(ellipse 80% 80% at 100% 100%, #000 0, transparent 75%);
+  mix-blend-mode:screen; animation:beams 18s ease-in-out infinite alternate}
+/* Night: the room dims at the edges and a lamp warms the desk */
+body[data-daylight="night"] #daylight::before{background:radial-gradient(ellipse 72% 68% at 50% 50%, rgba(40,32,58,0) 45%, rgba(40,32,58,.3) 100%); mix-blend-mode:multiply}
+body[data-daylight="night"] #daylight::after{
+  background:radial-gradient(ellipse 42% 38% at 50% 56%, rgba(255,196,118,.26) 0, rgba(255,196,118,0) 72%),
+    radial-gradient(circle at 8% 9%, rgba(255,255,255,.7) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 14% 17%, rgba(255,255,255,.5) 0 .8px, transparent 1.4px),
+    radial-gradient(circle at 90% 8%, rgba(255,255,255,.6) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 84% 15%, rgba(255,255,255,.45) 0 .8px, transparent 1.4px);
+  mix-blend-mode:screen}
+/* On the dark looks, sunbeams and evening streaks stay soft so they read as light, not fog */
+body[data-theme="dusk"]:not([data-season="winter"])[data-daylight="morning"] #daylight::after,body[data-theme="dusk"]:not([data-season="winter"])[data-daylight="evening"] #daylight::after,
+body[data-season="winter"][data-winter-theme="nordic"][data-daylight="morning"] #daylight::after,body[data-season="winter"][data-winter-theme="nordic"][data-daylight="evening"] #daylight::after,
+body[data-season="winter"][data-winter-theme="candlelight"][data-daylight="morning"] #daylight::after,body[data-season="winter"][data-winter-theme="candlelight"][data-daylight="evening"] #daylight::after{opacity:.35}
+@keyframes beams{from{transform:translateX(-1.5%)}to{transform:translateX(1.5%)}}
+
+/* ===== Snow globe ===== */
+.globe{grid-area:globe; width:clamp(96px,min(12vw,18vh),146px); --r:4deg; --d:-3.6s}
+.globe .gflakes circle{fill:#fff; stroke:rgba(110,140,180,.55); stroke-width:.4; animation:gfall 7s linear infinite; animation-delay:calc(var(--gd) * -1)}
+body[data-season="fall"] .globe .gflakes circle{fill:#e0782f; stroke:none}
+@keyframes gfall{from{transform:translate(0,16px)}to{transform:translate(var(--gx),100px)}}
+.globe-stage{position:relative; width:min(290px,76vw); margin:4px auto 0; cursor:grab; touch-action:pan-y; user-select:none; -webkit-user-select:none}
+.globe-stage:active{cursor:grabbing}
+.globe-stage svg{display:block; width:100%; height:auto}
+.globe-stage .g-front{position:absolute; inset:0; pointer-events:none}
+.globe-stage canvas{position:absolute; left:14.286%; top:8.75%; width:71.429%; height:62.5%; border-radius:50%}
+.globe-stage.shake{animation:gshake .7s cubic-bezier(.36,.07,.19,.97)}
+@keyframes gshake{10%,90%{transform:rotate(-2deg)}20%,80%{transform:rotate(4deg)}30%,50%,70%{transform:rotate(-6deg)}40%,60%{transform:rotate(6deg)}}
+.globe-msg{font-family:var(--hand); font-size:clamp(1.4rem,3.6vw,1.7rem); line-height:1.3; text-align:center; margin:14px auto 4px; max-width:420px;
+  opacity:0; transform:translateY(8px); filter:blur(2px); transition:opacity 1.2s ease, transform 1.2s ease, filter 1.2s ease}
+.globe-msg.show{opacity:1; transform:none; filter:none}
+.globe-hint{text-align:center; margin:6px 0 0}
+.sheet-globe .btn{display:block; margin:10px auto 0}
+@media (max-width:720px){ .globe{width:30vw} }
+@media (prefers-reduced-motion:reduce){ .globe .gflakes{display:none} #daylight::after{animation:none} }
 </style>
 </head>
 <body data-theme="harvest" data-season="fall" data-winter-theme="frost" class="sealed" data-occasion="holidays">
@@ -791,6 +887,7 @@ body[data-season="winter"] .winter-sparkle{opacity:.7}
   </defs>
 </svg>
 
+<div id="daylight" aria-hidden="true"></div>
 <canvas id="leaves" aria-hidden="true"></canvas>
 <canvas id="burst" aria-hidden="true"></canvas>
 <svg class="garland l garland-fall" viewBox="0 0 300 200" aria-hidden="true"><g class="sway">
@@ -876,30 +973,44 @@ body[data-season="winter"] .winter-sparkle{opacity:.7}
           </g>
           <text x="15" y="30" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="4.6" font-weight="700" fill="#fff8ec" id="stampWord">CHEER</text>
         </g>
-        <g transform="translate(182 121)" opacity=".55" fill="none" stroke="#6b4a2e">
-          <circle r="14.5" stroke-width="1.2"/><circle r="11.5" stroke-width=".6"/>
-          <path d="M16 -4 q6 -3 12 0 t12 0 M16 1 q6 -3 12 0 t12 0 M16 6 q6 -3 12 0 t12 0" stroke-width="1"/>
-          <text id="postYear" x="0" y="2.2" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="6" font-weight="700" fill="#6b4a2e" stroke="none">2026</text>
-          <text x="0" y="-5.4" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="3" font-weight="600" fill="#6b4a2e" stroke="none" id="pmTop">HAPPY</text>
-          <text x="0" y="8.4" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="3" font-weight="600" fill="#6b4a2e" stroke="none" id="pmBottom">HOLIDAYS</text>
+        <g class="postmark" transform="translate(176 123)" opacity=".6" fill="none" stroke="#6b4a2e">
+          <circle r="17.5" stroke-width="1.1"/><circle r="11.6" stroke-width=".6"/>
+          <path d="M19 -5 q6 -3 12 0 t12 0 M19 0 q6 -3 12 0 t12 0 M19 5 q6 -3 12 0 t12 0" stroke-width="1"/>
+          <path id="pmArcTop" d="M-13.2 0 A13.2 13.2 0 0 1 13.2 0" stroke="none"/>
+          <path id="pmArcBot" d="M-16 0 A16 16 0 0 0 16 0" stroke="none"/>
+          <g fill="#6b4a2e" stroke="none" font-family="Source Sans 3, sans-serif" font-weight="700">
+            <text font-size="3.6" letter-spacing=".25"><textPath href="#pmArcTop" startOffset="50%" text-anchor="middle" id="pmTop">SENT WITH LOVE</textPath></text>
+            <text font-size="3.6" letter-spacing=".25"><textPath href="#pmArcBot" startOffset="50%" text-anchor="middle" id="pmBottom">HAPPY HOLIDAYS</textPath></text>
+            <text id="pmDay" x="0" y=".6" text-anchor="middle" font-size="5.6">DEC 1</text>
+            <text id="postYear" x="0" y="6.6" text-anchor="middle" font-size="4.4" font-weight="600">2026</text>
+          </g>
         </g>
       </g>
       <defs>
         <g id="sealArtFall">
-          <circle cx="120" cy="92" r="16" fill="#a8322a"/>
-          <circle cx="120" cy="92" r="16" fill="none" stroke="#7d1f19" stroke-width="2" stroke-dasharray="3 2"/>
-          <circle cx="120" cy="92" r="11" fill="none" stroke="#c9574b" stroke-width="1.2"/>
-          <use href="#leaf" x="112" y="84" width="16" height="16" fill="#e7897c"/>
+          <path d="M138.4 89.4Q139.3 92.0 138.4 94.6Q137.5 97.1 136.8 99.8Q136.2 102.4 134.2 104.3Q132.2 106.1 130.1 107.8Q128.0 109.6 125.3 109.8Q122.6 110.0 119.9 110.6Q117.3 111.1 114.8 109.8Q112.4 108.6 109.9 107.6Q107.4 106.6 106.0 104.2Q104.7 101.8 103.1 99.6Q101.5 97.4 101.4 94.7Q101.3 92.0 101.4 89.3Q101.5 86.6 103.1 84.4Q104.7 82.2 106.0 79.8Q107.4 77.4 109.9 76.4Q112.4 75.4 114.8 74.2Q117.3 72.9 120.0 73.2Q122.7 73.5 125.3 74.0Q128.0 74.4 130.0 76.3Q131.9 78.2 134.1 79.9Q136.2 81.6 136.8 84.2Q137.5 86.9 138.4 89.4Z" fill="#a8322a"/>
+          <circle cx="120" cy="92" r="13.4" fill="#952a23"/>
+          <circle cx="120" cy="92" r="12.2" fill="none" stroke="#d8695c" stroke-width=".8" stroke-dasharray="1.7 1.2"/>
+          <g class="seal-icon"><use href="#leaf" x="112" y="84" width="16" height="16" fill="#e7897c"/></g>
+          <g class="seal-init" font-family="Playfair Display, Georgia, serif" font-weight="700" text-anchor="middle">
+            <text x="120" y="92.9" dominant-baseline="central" fill="rgba(0,0,0,.32)">A</text>
+            <text x="120" y="92" dominant-baseline="central" fill="#f3b3a8">A</text>
+          </g>
+          <path d="M108 83 Q112 77 119 76" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2" stroke-linecap="round"/>
         </g>
         <g id="sealArtWinter">
-          <circle cx="120" cy="92" r="16" fill="#3d6ea8"/>
-          <circle cx="120" cy="92" r="16" fill="none" stroke="#2a4f7a" stroke-width="2" stroke-dasharray="3 2"/>
-          <circle cx="120" cy="92" r="11" fill="none" stroke="#7aa3c9" stroke-width="1.2"/>
-          <path d="M120 82 L120 102 M110 92 L130 92 M113 85 L127 99 M127 85 L113 99" stroke="#e8f2ff" stroke-width="1.8" stroke-linecap="round"/>
-          <circle cx="120" cy="92" r="2.2" fill="#fff"/>
+          <path d="M138.4 89.4Q139.3 92.0 138.4 94.6Q137.5 97.1 136.8 99.8Q136.2 102.4 134.2 104.3Q132.2 106.1 130.1 107.8Q128.0 109.6 125.3 109.8Q122.6 110.0 119.9 110.6Q117.3 111.1 114.8 109.8Q112.4 108.6 109.9 107.6Q107.4 106.6 106.0 104.2Q104.7 101.8 103.1 99.6Q101.5 97.4 101.4 94.7Q101.3 92.0 101.4 89.3Q101.5 86.6 103.1 84.4Q104.7 82.2 106.0 79.8Q107.4 77.4 109.9 76.4Q112.4 75.4 114.8 74.2Q117.3 72.9 120.0 73.2Q122.7 73.5 125.3 74.0Q128.0 74.4 130.0 76.3Q131.9 78.2 134.1 79.9Q136.2 81.6 136.8 84.2Q137.5 86.9 138.4 89.4Z" fill="#3d6ea8"/>
+          <circle cx="120" cy="92" r="13.4" fill="#33608f"/>
+          <circle cx="120" cy="92" r="12.2" fill="none" stroke="#8db3d8" stroke-width=".8" stroke-dasharray="1.7 1.2"/>
+          <g class="seal-icon"><path d="M120 83 L120 101 M111 92 L129 92 M113.6 85.6 L126.4 98.4 M126.4 85.6 L113.6 98.4" stroke="#e8f2ff" stroke-width="1.8" stroke-linecap="round"/><circle cx="120" cy="92" r="2" fill="#fff"/></g>
+          <g class="seal-init" font-family="Playfair Display, Georgia, serif" font-weight="700" text-anchor="middle">
+            <text x="120" y="92.9" dominant-baseline="central" fill="rgba(0,0,0,.32)">A</text>
+            <text x="120" y="92" dominant-baseline="central" fill="#e3efff">A</text>
+          </g>
+          <path d="M108 83 Q112 77 119 76" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2" stroke-linecap="round"/>
         </g>
-        <clipPath id="sealL"><path d="M100 70 H121 L117 82 L123 92 L116 102 L120 114 H100 Z"/></clipPath>
-        <clipPath id="sealR"><path d="M140 70 H121 L117 82 L123 92 L116 102 L120 114 H140 Z"/></clipPath>
+        <clipPath id="sealL"><path d="M96 66 H121 L117 81 L123 92 L116 103 L120 118 H96 Z"/></clipPath>
+        <clipPath id="sealR"><path d="M144 66 H121 L117 81 L123 92 L116 103 L120 118 H144 Z"/></clipPath>
       </defs>
       <g class="seal desk-fall">
         <use class="half l" href="#sealArtFall" clip-path="url(#sealL)"/>
@@ -1001,6 +1112,9 @@ body[data-season="winter"] .winter-sparkle{opacity:.7}
       <path d="M100 133 l5 3 l-5 3 z M54 133 l-5 3 l5 3 z" fill="#9aa0a8"/>
     </svg></span><span class="tag">a song for you</span>
   </button>
+
+  <!-- SNOW GLOBE (art drawn by globeSVG in the script) -->
+  <button class="item globe" data-open="globe" aria-label="A Snow Globe"><span class="float"></span><span class="tag">shake the snow globe</span></button>
 
   <!-- TICKET -->
   <button class="item ticket" data-open="ticket" aria-label="An Invitation"><span class="float">
@@ -2431,8 +2545,8 @@ function download(name, data, type) {
   document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
 }
 
-const GIFTS = { cider: ".cider", gratitude: ".bag", ticket: ".ticket", photos: ".photos", giftcard: ".giftcard", music: ".music", finale: ".box" };
-const TAGS = { cider: "warm drink", gratitude: "grateful for you", ticket: "you're invited", photos: "photos", giftcard: "a treat, on me", music: "a song for you", finale: "one last thing" };
+const GIFTS = { cider: ".cider", gratitude: ".bag", ticket: ".ticket", photos: ".photos", giftcard: ".giftcard", music: ".music", globe: ".globe", finale: ".box" };
+const TAGS = { cider: "warm drink", gratitude: "grateful for you", ticket: "you're invited", photos: "photos", giftcard: "a treat, on me", music: "a song for you", globe: "shake the snow globe", finale: "one last thing" };
 const seen = new Set();
 let unlocked = false;
 
@@ -2471,7 +2585,253 @@ function paintGreeting(greet) {
   const comma = greet.lastIndexOf(", ");
   if (comma > -1) h1.append(greet.slice(0, comma + 2), el("em", { text: greet.slice(comma + 2) }));
   else h1.textContent = greet;
+  if (window.fitDeskSoon) window.fitDeskSoon(); // a longer headline may need to clear the corner controls
 }
+/* ---------- fit the desk to the screen ----------
+   On laptops and desktops the whole desk, down to the last gift's caption, should be visible without scrolling.
+   If it would run past the bottom of the window, zoom the desk down to fit (never below 72%).
+   Phones keep the normal scrolling layout. */
+const stageEl = $(".stage");
+let fitFrame = 0;
+const headerEl = $("header");
+// Corner controls (Create buttons, Fall/Winter switch, music) float over the page. If a long headline would run
+// under one of them, push the header down just far enough to clear it.
+function clearHeader() {
+  headerEl.style.paddingTop = "";
+  const ctrls = [".create-bar", "#seasonBar", ".music-toggle"].map((s) => $(s))
+    .filter((e) => e && getComputedStyle(e).display !== "none" && getComputedStyle(e).visibility !== "hidden" && e.offsetWidth)
+    .map((e) => e.getBoundingClientRect());
+  let push = 0;
+  headerEl.querySelectorAll("h1, p").forEach((el) => {
+    const rg = document.createRange(); rg.selectNodeContents(el);
+    for (const t of rg.getClientRects()) for (const c of ctrls)
+      if (t.right > c.left - 8 && t.left < c.right + 8 && c.bottom + 8 > t.top && c.top < t.bottom) push = Math.max(push, c.bottom + 10 - t.top);
+  });
+  if (push > 0) headerEl.style.paddingTop = `${parseFloat(getComputedStyle(headerEl).paddingTop) + push}px`;
+}
+function fitDesk() {
+  clearHeader();
+  stageEl.style.zoom = "";
+  stageEl.classList.toggle("fitted", innerWidth > 720);
+  if (innerWidth <= 720) return;
+  const top = stageEl.getBoundingClientRect().top + scrollY;
+  let bottom = stageEl.getBoundingClientRect().bottom + scrollY;
+  stageEl.querySelectorAll(".item .tag").forEach((t) => {
+    const cs = getComputedStyle(t.closest(".item"));
+    if (cs.display !== "none" && cs.visibility !== "hidden") bottom = Math.max(bottom, t.getBoundingClientRect().bottom + scrollY + 8);
+  });
+  const room = innerHeight - top, need = bottom - top;
+  if (need > room) stageEl.style.zoom = Math.max(0.72, room / need).toFixed(3);
+}
+const scheduleFit = () => { cancelAnimationFrame(fitFrame); fitFrame = requestAnimationFrame(fitDesk); };
+window.fitDeskSoon = scheduleFit;
+// Opening / closing the editor panel changes the room the desk has, so refit (again once its slide finishes)
+let refitT = 0;
+new MutationObserver(() => { scheduleFit(); clearTimeout(refitT); refitT = setTimeout(scheduleFit, 450); })
+  .observe(document.body, { attributes: true, attributeFilter: ["class"] });
+addEventListener("resize", scheduleFit);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleFit);
+
+/* ---------- wax seal monogram ---------- */
+// The seal on the envelope carries their initials ("Sam Lee" → "SL"). With no real name yet ("You"), it keeps
+// the season's leaf / snowflake. "Seal Initials" in the editor overrides the automatic letters.
+function sealInitials() {
+  const own = String((C.seal && C.seal.initials) || "").replace(/\s+/g, "");
+  if (own) return Array.from(own).slice(0, 3).join("").toUpperCase();
+  const name = String(C.to || "").trim();
+  if (!name || /^(you|them|friend|someone)$/i.test(name)) return "";
+  const words = name.split(/[\s&+,/]+/).map((w) => w.replace(/^[^\p{L}\p{N}]+/u, "")).filter(Boolean);
+  if (!words.length) return "";
+  const first = (w) => Array.from(w)[0] || "";
+  return (words.length === 1 ? first(words[0]) : first(words[0]) + first(words[words.length - 1])).toUpperCase();
+}
+function paintSeal() {
+  const ini = sealInitials(), n = Array.from(ini).length;
+  const size = String([0, 17, 12.5, 9.5][n] || 9.5);
+  $$("#sealArtFall, #sealArtWinter").forEach((g) => {
+    $(".seal-icon", g).setAttribute("display", ini ? "none" : "inline");
+    const box = $(".seal-init", g); box.setAttribute("display", ini ? "inline" : "none");
+    $$("text", box).forEach((t) => { t.textContent = ini; t.setAttribute("font-size", size); });
+  });
+}
+
+/* ---------- postmark ---------- */
+const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+const isoDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+// A blank date means "the day it's sent": the editor stamps today's date into the downloaded card or link.
+function postmarkInfo() {
+  const P = C.postmark || {};
+  const m = String(P.date || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const d = m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date();
+  const place = String(P.place || "").trim().toUpperCase();
+  const k = C.greetingKind;
+  const occ = isThanksgiving() ? "HAPPY THANKSGIVING" : k === "christmas" ? "MERRY CHRISTMAS" : k === "newyear" ? "HAPPY NEW YEAR" : "HAPPY HOLIDAYS";
+  return { place, top: place || "SENT WITH LOVE", bottom: occ, day: `${MONTHS[d.getMonth()]} ${d.getDate()}`, year: String(d.getFullYear()),
+    long: d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) };
+}
+// Shrink long words so they always fit their half of the ring
+const arcFont = (txt, base, room) => Math.min(base, room / Math.max(1, txt.length * 0.7)).toFixed(2);
+// Long names shrink to fit beside the postmark instead of running under it
+function fitEnvTo() {
+  const t = $("#envTo"); if (!t || !t.getComputedTextLength) return;
+  t.setAttribute("font-size", "17");
+  let w = 0; try { w = t.getComputedTextLength(); } catch { return; }
+  if (w > 132) t.setAttribute("font-size", Math.max(10, (17 * 132) / w).toFixed(1));
+}
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitEnvTo());
+function paintPostmark() {
+  const P = postmarkInfo();
+  const set = (sel, txt, base, room) => { const n = $(sel); if (!n) return; n.textContent = txt; if (base) n.parentNode.setAttribute("font-size", arcFont(txt, base, room)); };
+  set("#pmTop", P.top, 3.6, 35); set("#pmBottom", P.bottom, 3.6, 44);
+  set("#pmDay", P.day); set("#postYear", P.year);
+}
+// The larger postmark stamped beside the sign-off in the letter, where it can actually be read
+function postmarkBig(i) {
+  const P = postmarkInfo();
+  const label = `Postmarked ${P.place ? `${(C.postmark.place || "").trim()}, ` : ""}${P.long}`;
+  const svg = svgEl(`<svg class="pm-big" viewBox="-50 -50 100 100" role="img" style="--i:${i}">
+    <circle r="46" fill="none" stroke="currentColor" stroke-width="2.4"/><circle r="30" fill="none" stroke="currentColor" stroke-width="1.2"/>
+    <path id="lpTop" d="M-34 0 A34 34 0 0 1 34 0" fill="none"/><path id="lpBot" d="M-41.5 0 A41.5 41.5 0 0 0 41.5 0" fill="none"/>
+    <text><textPath href="#lpTop" startOffset="50%" text-anchor="middle"></textPath></text>
+    <text><textPath href="#lpBot" startOffset="50%" text-anchor="middle"></textPath></text>
+    <text class="pm-day" y="1" text-anchor="middle" font-size="14.5"></text>
+    <text class="pm-yr" y="15" text-anchor="middle" font-size="11" font-weight="600"></text>
+    <path d="M-44 -2 l2.4 1.6 l-.9 -2.8 l2.3 -1.8 h-2.9 l-.9 -2.8 l-.9 2.8 h-2.9 l2.3 1.8 l-.9 2.8z M44 -2 l-2.4 1.6 l.9 -2.8 l-2.3 -1.8 h2.9 l.9 -2.8 l.9 2.8 h2.9 l-2.3 1.8 l.9 2.8z" fill="currentColor" transform="translate(0 2)"/>
+  </svg>`);
+  svg.setAttribute("aria-label", label);
+  const [top, bot] = $$("textPath", svg);
+  top.textContent = P.top; top.parentNode.setAttribute("font-size", arcFont(P.top, 9.5, 92));
+  bot.textContent = P.bottom; bot.parentNode.setAttribute("font-size", arcFont(P.bottom, 9.5, 112));
+  $(".pm-day", svg).textContent = P.day; $(".pm-yr", svg).textContent = P.year;
+  return svg;
+}
+
+/* ---------- handwritten signature ---------- */
+// Stored as SVG path data in a 300 × 100 box, one "M…" per pen stroke. Only plain path commands are accepted.
+const SIG_OK = /^[MQL0-9 .\-]+$/;
+function signatureStrokes(sig) {
+  sig = String(sig || "").trim();
+  if (!sig || sig.length > 14000 || !SIG_OK.test(sig)) return [];
+  return sig.split(/(?=M)/).map((d) => d.trim()).filter(Boolean);
+}
+function strokeLen(d) {
+  const n = (d.match(/-?\d+(?:\.\d+)?/g) || []).map(Number); let len = 0;
+  for (let i = 2; i + 1 < n.length; i += 2) len += Math.hypot(n[i] - n[i - 2], n[i + 1] - n[i - 1]);
+  return len;
+}
+// Draws itself stroke by stroke, like a pen, after the sign-off fades in
+function signatureSVG(sig, delay) {
+  const strokes = signatureStrokes(sig); if (!strokes.length) return null;
+  let t = delay;
+  const paths = strokes.map((d) => {
+    const dur = Math.min(0.9, Math.max(0.12, strokeLen(d) / 260));
+    const p = `<path d="${d}" pathLength="1" style="--dl:${t.toFixed(2)}s;--dur:${dur.toFixed(2)}s"/>`;
+    t += dur + 0.05; return p;
+  });
+  return svgEl(`<svg class="signature" viewBox="0 0 300 100" role="img" aria-label="Signature">${paths.join("")}</svg>`);
+}
+
+/* ---------- time-of-day light ---------- */
+// "auto" follows the reader's clock: morning sunbeams, plain afternoon, golden evening, lamp-lit night.
+const DAYLIGHT = ["morning", "afternoon", "evening", "night"];
+const timeOfDay = (h) => (h >= 5 && h < 11 ? "morning" : h >= 11 && h < 17 ? "afternoon" : h >= 17 && h < 20 ? "evening" : "night");
+function applyDaylight() {
+  const m = C.light || "auto";
+  document.body.dataset.daylight = m === "off" ? "off" : DAYLIGHT.includes(m) ? m : timeOfDay(new Date().getHours());
+}
+setInterval(applyDaylight, 5 * 60 * 1000);
+
+/* ---------- snow globe ---------- */
+// One drawing serves the desk and the opened gift. The open globe is split into a back layer (scene) and a front
+// layer (glass + wooden base), with the falling snow drawn on a canvas in between.
+function globeScene(scene) {
+  const roofSnow = `<path class="desk-winter" d="M51 72.6 L70 55.4 L89 72.6 Q84.5 70 80 72.4 Q75 69.6 70 72.1 Q64.5 69.5 59.5 72.3 Q55 70.3 51 72.6 Z" fill="#fff"/>`;
+  const pine = (x, s = 1) => `<g transform="translate(${x} 0)"><rect x="-1.2" y="${88 - 4 * s}" width="2.4" height="${4 * s}" fill="#6e4024"/>
+    <g class="desk-winter"><path d="M0 ${88 - 30 * s} L${10 * s} ${88 - 13 * s} H${-10 * s} Z M0 ${88 - 22 * s} L${12 * s} ${88 - 3 * s} H${-12 * s} Z" fill="#2e6a50"/>
+      <path d="M0 ${88 - 30 * s} L${3.6 * s} ${88 - 24 * s} Q0 ${88 - 26 * s} ${-3.6 * s} ${88 - 24 * s} Z M0 ${88 - 22 * s} L${4.2 * s} ${88 - 15.5 * s} Q0 ${88 - 18 * s} ${-4.2 * s} ${88 - 15.5 * s} Z" fill="#fff"/></g>
+    <g class="desk-fall"><circle cx="0" cy="${88 - 15 * s}" r="${10 * s}" fill="#e0782f"/><circle cx="${-4 * s}" cy="${88 - 19 * s}" r="${5 * s}" fill="#e9a43a"/><circle cx="${4.5 * s}" cy="${88 - 11 * s}" r="${4.5 * s}" fill="#c8452c"/></g></g>`;
+  if (scene === "tree") {
+    return `<g class="desk-winter">
+        <rect x="67.6" y="80" width="4.8" height="9" fill="#6e4024"/>
+        <path d="M70 32 L83 54 H57 Z M70 44 L87 70 H53 Z M70 56 L91 84 H49 Z" fill="#2e6a50"/>
+        <path d="M70 32 L74.5 40 Q70 38 65.5 40 Z M70 44 L76 53 Q70 50.5 64 53 Z M70 56 L77.5 66 Q70 63 62.5 66 Z" fill="#fff"/>
+        <circle cx="64" cy="62" r="1.9" fill="#d84a4a"/><circle cx="76" cy="66" r="1.9" fill="#e8b84e"/><circle cx="68" cy="76" r="1.9" fill="#4a7fc0"/>
+        <circle cx="80" cy="79" r="1.9" fill="#d84a4a"/><circle cx="72" cy="50" r="1.7" fill="#4a7fc0"/><circle cx="60" cy="78" r="1.7" fill="#e8b84e"/>
+        <path d="M70 25.5 l1.9 4 4.4.5 -3.2 3 .9 4.3 -4-2.2 -4 2.2 .9-4.3 -3.2-3 4.4-.5z" fill="#f2c14e"/></g>
+      <g class="desk-fall">
+        <rect x="67.4" y="58" width="5.2" height="31" fill="#6e4024"/>
+        <circle cx="70" cy="50" r="17" fill="#e0782f"/><circle cx="57" cy="57" r="10" fill="#c8452c"/><circle cx="83" cy="57" r="10" fill="#e9a43a"/><circle cx="70" cy="37" r="10" fill="#e9a43a"/></g>
+      <rect x="52" y="82" width="9" height="7" rx="1" fill="#c0455c"/><path d="M56.5 82 V89 M52 85.5 H61" stroke="#f6d38a" stroke-width="1.2"/>
+      <rect x="79" y="83" width="8" height="6" rx="1" fill="#3f7fb5"/><path d="M83 83 V89" stroke="#fff" stroke-width="1.1"/>`;
+  }
+  return `${pine(34, 1)}${pine(106, 0.8)}
+    <rect x="76" y="58" width="4.6" height="10" fill="#5a2f20"/>
+    <rect x="56" y="70" width="28" height="19" fill="#8a4b2c"/>
+    <path d="M56 74.5 H84 M56 79 H84 M56 83.5 H84" stroke="#76401f" stroke-width=".7"/>
+    <path d="M52 72 L70 56 L88 72 Z" fill="#5a2f20"/>
+    ${roofSnow}<rect class="desk-winter" x="75.6" y="57" width="5.4" height="2.2" rx="1" fill="#fff"/>
+    <rect x="60.5" y="74.5" width="8" height="7.5" rx="1" fill="#ffd77a"/><path d="M64.5 74.5 V82 M60.5 78.2 H68.5" stroke="#8a4b2c" stroke-width=".9"/>
+    <rect x="72" y="76.5" width="7.5" height="12.5" rx="1" fill="#4a261a"/><circle cx="77.6" cy="83" r=".8" fill="#e8b84e"/>`;
+}
+function globeSVG(u, scene, layer) {
+  const flakes = layer === "desk"
+    ? `<g class="gflakes">${Array.from({ length: 12 }, (_, i) => `<circle cx="${28 + ((i * 37) % 84)}" cy="0" r="${(1.3 + (i % 3) * 0.45).toFixed(2)}" style="--gd:${((i * 0.61) % 7).toFixed(2)}s;--gx:${i % 2 ? 4 : -4}px"/>`).join("")}</g>` : "";
+  const back = `<defs><clipPath id="${u}c"><circle cx="70" cy="64" r="50"/></clipPath>
+      <linearGradient id="${u}sf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde6c6"/><stop offset="1" stop-color="#f5bd86"/></linearGradient>
+      <linearGradient id="${u}sw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8cfeb"/><stop offset="1" stop-color="#eaf2fb"/></linearGradient></defs>
+    <ellipse cx="70" cy="151" rx="52" ry="5" fill="rgba(60,35,20,.16)"/>
+    <g clip-path="url(#${u}c)">
+      <rect class="desk-fall" x="20" y="14" width="100" height="100" fill="url(#${u}sf)"/>
+      <rect class="desk-winter" x="20" y="14" width="100" height="100" fill="url(#${u}sw)"/>
+      <path class="desk-fall" d="M18 93 Q70 79 122 93 V118 H18 Z" fill="#d68d45"/><path class="desk-fall" d="M18 100 Q70 90 122 100 V118 H18 Z" fill="#b96f33"/>
+      <path class="desk-winter" d="M18 93 Q70 79 122 93 V118 H18 Z" fill="#fbfdff"/><path class="desk-winter" d="M18 100 Q70 90 122 100 V118 H18 Z" fill="#dbe7f4"/>
+      ${globeScene(scene)}${flakes}
+    </g>`;
+  const front = `<defs><radialGradient id="${u}g" cx="34%" cy="28%" r="78%"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".42" stop-color="#fff" stop-opacity=".06"/><stop offset=".9" stop-color="#a9c6e2" stop-opacity=".18"/><stop offset="1" stop-color="#7d9cc0" stop-opacity=".42"/></radialGradient>
+      <linearGradient id="${u}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a36a3e"/><stop offset="1" stop-color="#6b3e22"/></linearGradient></defs>
+    <circle cx="70" cy="64" r="50" fill="url(#${u}g)" stroke="rgba(110,140,175,.6)" stroke-width="1.6"/>
+    <path d="M35 42 Q43 25 62 18" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="101" cy="83" r="2.6" fill="#fff" opacity=".4"/>
+    <path d="M30 100 Q70 116 110 100 L118 142 Q119 150 111 150 H29 Q21 150 22 142 Z" fill="url(#${u}w)"/>
+    <path d="M30 100 Q70 116 110 100" fill="none" stroke="#c48a55" stroke-width="1.4"/>
+    <path d="M25 126 Q70 136 115 126" fill="none" stroke="#e8b84e" stroke-width="2.4" opacity=".85"/>
+    <path d="M70 145 c-4 -3 -7 -5 -7 -8 a3.2 3.2 0 0 1 7 -1.2 a3.2 3.2 0 0 1 7 1.2 c0 3 -3 5 -7 8z" fill="#c0455c"/>`;
+  const wrap = (inner) => svgEl(`<svg viewBox="0 0 140 160" aria-hidden="true">${inner}</svg>`);
+  return layer === "back" ? wrap(back) : layer === "front" ? wrap(front) : wrap(back + front);
+}
+let globeDrawn = "";
+function paintGlobe() {
+  const scene = (C.globe && C.globe.scene) === "tree" ? "tree" : "cabin";
+  if (globeDrawn === scene) return;
+  globeDrawn = scene;
+  $(".globe .float").replaceChildren(globeSVG("dg", scene, "desk"));
+}
+
+/* ---------- desk layout ---------- */
+// Five gifts sit around the envelope. Optional gifts take the corners beside the gift box (invitation on the
+// left, gift card on the right, the snow globe in whichever side is free, or beside the box if both are taken).
+function layoutDesk() {
+  let L = on("ticket") ? "ticket" : null, R = on("giftcard") ? "giftcard" : null;
+  const below = [];
+  if (on("globe")) { if (!L) L = "globe"; else if (!R) R = "globe"; else below.push("globe"); }
+  let rows, cols = "";
+  if (innerWidth > 720 && below.length) {
+    // All three on: the globe sits beside the gift box, so the desk still fits one screen
+    rows = ["cider envelope envelope bag", "music envelope envelope photos", "ticket globe box giftcard"];
+    cols = "1fr .5fr .75fr 1fr";
+  } else if (innerWidth > 720) {
+    rows = ["cider envelope bag", "music envelope photos", L || R ? `${L || "."} box ${R || "."}` : "box box box"];
+  } else {
+    const extra = [L, R, ...below].filter(Boolean);
+    rows = ["envelope envelope", "cider bag", "music photos"];
+    for (let i = 0; i < extra.length; i += 2) rows.push(extra[i + 1] ? `${extra[i]} ${extra[i + 1]}` : `${extra[i]} ${extra[i]}`);
+    rows.push("box box");
+  }
+  stageEl.style.gridTemplateAreas = rows.map((r) => `"${r}"`).join(" ");
+  stageEl.style.gridTemplateColumns = cols;
+}
+addEventListener("resize", layoutDesk);
+
 function applyConfig() {
   document.body.dataset.theme = C.theme || "harvest";
   document.body.dataset.winterTheme = C.winterTheme || "frost";
@@ -2481,7 +2841,10 @@ function applyConfig() {
   // Holiday desk lays out 5 gifts by default and grows a row when ticket / gift card are on
   document.body.classList.toggle("has-ticket", on("ticket"));
   document.body.classList.toggle("has-giftcard", on("giftcard"));
-  document.body.classList.toggle("has-extras", on("ticket") || on("giftcard"));
+  document.body.classList.toggle("has-globe", on("globe"));
+  document.body.classList.toggle("has-extras", on("ticket") || on("giftcard") || on("globe"));
+  paintGlobe();
+  layoutDesk();
   for (const [k, sel] of Object.entries(GIFTS)) {
     const b = $(sel);
     b.style.visibility = on(k) ? "" : "hidden";
@@ -2494,10 +2857,10 @@ function applyConfig() {
   const tb = $("#ticketBanner"); if (tb) tb.textContent = tg ? "★ THE HARVEST TABLE ★" : "★ THE WINTER TABLE ★";
   const ts = $("#ticketSub"); if (ts) ts.textContent = tg ? "FRIENDSGIVING · NO. 001" : "HOLIDAY HANG · NO. 001";
   $("#envTo").textContent = C.to ? `for ${C.to}` : "for you";
-  $("#postYear").textContent = String(new Date().getFullYear());
-  [["#stampWord", "THANKS", "CHEER"], ["#pmTop", "THANKS", "HAPPY"], ["#pmBottom", "GIVING", "HOLIDAYS"]].forEach(([sel, t, h]) => {
-    const n = $(sel); if (n) n.textContent = tg ? t : h;
-  });
+  fitEnvTo();
+  paintSeal();
+  paintPostmark();
+  applyDaylight();
   $("#gcAmt").textContent = (C.giftcard && C.giftcard.amount) || "";
   const pics = ((C.photos && C.photos.items) || []).map((x) => safeUrl(x.src)).filter(Boolean);
   [["#polaroidImg", pics[0]], ["#polaroidImg2", pics[1]]].forEach(([sel, src]) => {
@@ -2505,6 +2868,7 @@ function applyConfig() {
     if (src) { im.setAttribute("href", src); im.style.display = ""; } else { im.removeAttribute("href"); im.style.display = "none"; }
   });
   setDensity();
+  scheduleFit();
   syncSeasonControls();
   updateProgress();
 }
@@ -2529,14 +2893,43 @@ function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.ad
 const Music = (() => {
   let ctx, bus, timer, next = 0, step = 0, nextPop = 0, playing = false, audio = null, audioSrc = "", rumble = null;
   const subs = new Set();
-  const E = 60 / 72 / 2; // eighth note at 72 bpm
-  // A section (C–Am–F–G twice), then a B section that lifts and comes home to C
-  const MEL = [72,0,76,0,79,77,76,0, 74,0,72,0,76,0,0,0, 69,0,72,74,77,76,74,0, 74,72,71,0,67,0,0,0,
-               72,0,76,0,79,0,81,79, 77,0,76,0,72,0,0,0, 74,0,77,76,74,0,72,0, 71,0,74,0,72,0,0,0,
-               69,0,72,0,77,0,76,74, 74,0,71,0,67,0,0,0, 71,0,74,76,79,0,76,0, 76,74,72,0,69,0,0,0,
-               72,0,77,0,81,79,77,0, 79,77,74,0,71,0,0,0, 72,0,76,0,79,0,84,0, 84,0,0,0,79,0,0,0];
-  const C_ = [48,55,60,64], Am = [45,52,57,60], F_ = [41,48,53,57], G_ = [43,50,55,59], Em = [40,47,55,59];
-  const BARS = [C_, Am, F_, G_, C_, Am, F_, G_, F_, G_, Em, Am, F_, G_, C_, C_];
+  // Built-in songs, played on a soft music box over warm chords. One step = one eighth note; 0 = let the last note ring.
+  // Besides the original lullaby, every melody is a public-domain tune (all well over 100 years old).
+  const C_ = [48,55,60,64], Am = [45,52,57,60], F_ = [41,48,53,57], G_ = [43,50,55,59], Em = [40,47,55,59], D_ = [50,57,62,66];
+  const TUNES = {
+    lullaby: { label: "Winter Lullaby", note: "an original melody", bpm: 72, bar: 8,
+      mel: [72,0,76,0,79,77,76,0, 74,0,72,0,76,0,0,0, 69,0,72,74,77,76,74,0, 74,72,71,0,67,0,0,0,
+            72,0,76,0,79,0,81,79, 77,0,76,0,72,0,0,0, 74,0,77,76,74,0,72,0, 71,0,74,0,72,0,0,0,
+            69,0,72,0,77,0,76,74, 74,0,71,0,67,0,0,0, 71,0,74,76,79,0,76,0, 76,74,72,0,69,0,0,0,
+            72,0,77,0,81,79,77,0, 79,77,74,0,71,0,0,0, 72,0,76,0,79,0,84,0, 84,0,0,0,79,0,0,0],
+      chords: [C_, Am, F_, G_, C_, Am, F_, G_, F_, G_, Em, Am, F_, G_, C_, C_] },
+    silentnight: { label: "Silent Night", note: "Franz Gruber, 1818", bpm: 132, bar: 6,
+      mel: [67,0,0,69,67,0, 64,0,0,0,0,0, 67,0,0,69,67,0, 64,0,0,0,0,0, 74,0,0,0,74,0, 71,0,0,0,0,0,
+            72,0,0,0,72,0, 67,0,0,0,0,0, 69,0,0,0,69,0, 72,0,0,71,69,0, 67,0,0,69,67,0, 64,0,0,0,0,0,
+            69,0,0,0,69,0, 72,0,0,71,69,0, 67,0,0,69,67,0, 64,0,0,0,0,0, 74,0,0,0,74,0, 77,0,0,74,71,0,
+            72,0,0,0,0,0, 76,0,0,0,0,0, 72,0,0,67,64,0, 67,0,0,65,62,0, 60,0,0,0,0,0, 0,0,0,0,0,0],
+      chords: [C_, C_, C_, C_, G_, G_, C_, C_, F_, F_, C_, C_, F_, F_, C_, C_, G_, G_, C_, C_, C_, G_, C_, C_] },
+    jinglebells: { label: "Jingle Bells", note: "James Lord Pierpont, 1857", bpm: 104, bar: 8,
+      mel: [76,0,76,0,76,0,0,0, 76,0,76,0,76,0,0,0, 76,0,79,0,72,0,0,74, 76,0,0,0,0,0,0,0,
+            77,0,77,0,77,0,0,77, 77,0,76,0,76,0,76,76, 76,0,74,0,74,0,76,0, 74,0,0,0,79,0,0,0,
+            76,0,76,0,76,0,0,0, 76,0,76,0,76,0,0,0, 76,0,79,0,72,0,0,74, 76,0,0,0,0,0,0,0,
+            77,0,77,0,77,0,0,77, 77,0,76,0,76,0,76,76, 79,0,79,0,77,0,74,0, 72,0,0,0,0,0,0,0],
+      chords: [C_, C_, C_, C_, F_, C_, D_, G_, C_, C_, C_, C_, F_, C_, G_, C_] },
+    deckthehalls: { label: "Deck the Halls", note: "traditional Welsh carol", bpm: 100, bar: 8,
+      mel: [79,0,0,77,76,0,74,0, 72,0,74,0,76,0,72,0, 74,76,77,74,76,0,0,74, 72,0,71,0,72,0,0,0,
+            79,0,0,77,76,0,74,0, 72,0,74,0,76,0,72,0, 74,76,77,74,76,0,0,74, 72,0,71,0,72,0,0,0,
+            74,0,0,76,77,0,74,0, 76,0,0,77,79,0,74,0, 76,78,79,0,81,83,84,0, 83,0,81,0,79,0,0,0,
+            79,0,0,77,76,0,74,0, 72,0,74,0,76,0,72,0, 81,81,81,81,79,0,0,77, 76,0,74,0,72,0,0,0],
+      chords: [C_, C_, G_, C_, C_, C_, G_, C_, G_, C_, D_, G_, C_, C_, F_, C_] },
+    auldlangsyne: { label: "Auld Lang Syne", note: "traditional Scottish, for the New Year", bpm: 84, bar: 8,
+      mel: [0,0,0,0,0,0,67,0, 72,0,0,72,72,0,76,0, 74,0,0,72,74,0,76,74, 72,0,0,72,76,0,79,0, 81,0,0,0,0,0,81,0,
+            79,0,0,76,76,0,72,0, 74,0,0,72,74,0,76,74, 72,0,0,69,69,0,67,0, 72,0,0,0,0,0,81,0,
+            79,0,0,76,76,0,72,0, 74,0,0,72,74,0,81,0, 79,0,0,76,76,0,79,0, 81,0,0,0,0,0,84,0,
+            79,0,0,76,76,0,72,0, 74,0,0,72,74,0,76,74, 72,0,0,69,69,0,67,0, 72,0,0,0,0,0,0,0],
+      chords: [G_, C_, G_, C_, F_, C_, G_, F_, C_, C_, G_, C_, F_, C_, G_, F_, C_] },
+  };
+  const tune = () => TUNES[(C.music && C.music.tune) || "lullaby"] || TUNES.lullaby;
+  let E = 60 / 72 / 2;
   const f = (m) => 440 * Math.pow(2, (m - 69) / 12);
   const mode = () => ["melody", "fireside", "both"].includes(C.music && C.music.mode) ? C.music.mode : "both";
   let noise;
@@ -2583,8 +2976,8 @@ const Music = (() => {
   function tick() {
     const M = mode(), music = M !== "fireside", fire = M !== "melody";
     while (next < ctx.currentTime + 0.3) {
-      const s = step % MEL.length, ch = BARS[Math.floor(s / 8) % BARS.length];
-      if (s % 8 === 0) { pad(ch, next, E * 9, music ? 0.010 : 0.007); if (music) bell(ch[0] - 12, next, E * 7, 0.05); }
+      const T = tune(), MEL = T.mel, L = T.bar, s = step % MEL.length, ch = T.chords[Math.floor(s / L) % T.chords.length];
+      if (s % L === 0) { pad(ch, next, E * (L + 1), music ? 0.010 : 0.007); if (music) bell(ch[0] - 12, next, E * (L - 1), 0.05); }
       if (music && s % 2 === 1) bell(ch[1 + ((s >> 1) % 3)] + 12, next, E * 3, 0.014);
       if (music && MEL[s]) bell(MEL[s], next, E * 5, 0.085);
       next += E; step++;
@@ -2604,6 +2997,7 @@ const Music = (() => {
       ctx.resume();
       bus = makeBus();
       if (mode() !== "melody") rumble = startRumble();
+      E = 60 / tune().bpm / 2;
       next = nextPop = ctx.currentTime + 0.08; step = 0; clearInterval(timer); timer = setInterval(tick, 50); tick();
     }
     playing = true; emit();
@@ -2766,7 +3160,10 @@ const builders = {
     const L = C.letter || {};
     const showLetter = () => el("div", {}, el("h2", { id: "sheetTitle", class: "vh", text: "A Letter for You" }),
       el("div", { class: "body" }, stagger(paras(L.text))),
-      el("p", { class: "sign", style: `--i:${paras(L.text).length}`, text: L.signoff || (C.from ? `— ${C.from}` : "") }),
+      el("div", { class: "letter-foot" }, postmarkBig(paras(L.text).length),
+        el("div", { class: "sign-col" },
+          el("p", { class: "sign", style: `--i:${paras(L.text).length}`, text: L.signoff || (C.from ? `— ${C.from}` : "") }),
+          signatureSVG(L.signature, paras(L.text).length * 0.35 + 0.75))),
       coverOn() && el("button", { class: "btn ghost cover-again", text: "↺ See the Cover", onclick: () => { coverSeen = false; body.replaceChildren(builders.letter()); sheet.scrollTop = 0; } }));
     if (!coverOn() || coverSeen) return showLetter();
     // The card's cover comes first; "open the card" flips it to reveal the letter.
@@ -2867,6 +3264,113 @@ const builders = {
     if (link) out.append(el("div", { class: "actions" }, el("a", { class: "btn", href: link, target: "_blank", rel: "noopener", text: "Redeem ↗" })));
     return out;
   },
+  globe() {
+    const G = C.globe || {};
+    const scene = G.scene === "tree" ? "tree" : "cabin";
+    const stage = el("div", { class: "globe-stage", role: "button", tabindex: "0", "aria-label": "Shake the Snow Globe" });
+    const cv = el("canvas", { "aria-hidden": "true" });
+    const front = globeSVG("gf", scene, "front"); front.classList.add("g-front");
+    stage.append(globeSVG("gb", scene, "back"), cv, front);
+    const msg = el("p", { class: "globe-msg", text: G.text || "" });
+    const again = el("button", { class: "btn secondary", type: "button", text: "↻ Shake It Again" });
+    // Snow on the winter desk; on the fall desk, leaves swirl instead
+    const leafy = currentSeason !== "winter";
+    const N = leafy ? 48 : 150, COLORS = ["#e0782f", "#c8452c", "#e9a43a", "#a8322a", "#d9a441"];
+    const ctx = cv.getContext("2d");
+    let W = 0, dpr = 1, raf = 0, last = 0, swirl = 0, shookAt = 0, revealed = false;
+    // Ground line inside the globe (the snowy mound in the drawing), in units of the globe's radius
+    const ground = (x) => { const t = Math.min(1, Math.max(0, (70 + x * 50 - 18) / 104)); return (93 - 28 * t * (1 - t) - 64) / 50; };
+    const parts = Array.from({ length: N }, () => {
+      const x = (Math.random() * 2 - 1) * 0.74, h = Math.random() * 0.035;
+      return { x, y: ground(x) - h, h, vx: 0, vy: 0, rest: true, s: leafy ? 2.6 + Math.random() * 1.9 : 0.9 + Math.random() * 1.7,
+        c: COLORS[(Math.random() * COLORS.length) | 0], a: Math.random() * 6.28, va: 0, ph: Math.random() * 6.28 };
+    });
+    const size = () => { W = cv.clientWidth; dpr = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(W * dpr); cv.height = Math.round(W * dpr); draw(); };
+    function draw() {
+      if (!W) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, W);
+      const R = W / 2;
+      for (const p of parts) {
+        const x = R + p.x * R, y = R + p.y * R;
+        if (leafy) {
+          ctx.save(); ctx.translate(x, y); ctx.rotate(p.a); ctx.fillStyle = p.c;
+          ctx.beginPath(); ctx.ellipse(0, 0, p.s, p.s * 0.55, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        } else {
+          ctx.fillStyle = "rgba(255,255,255,.96)"; ctx.strokeStyle = "rgba(100,132,175,.5)"; ctx.lineWidth = 0.6;
+          ctx.beginPath(); ctx.arc(x, y, p.s, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+      }
+    }
+    const g = leafy ? 0.5 : 0.42, drag = leafy ? 1.6 : 1.25;
+    function loop(now) {
+      const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;
+      swirl *= Math.exp(-0.9 * dt);
+      let moving = 0;
+      for (const p of parts) {
+        if (p.rest) continue;
+        moving++;
+        p.vx += (-p.y * swirl + Math.sin(now / 700 + p.ph) * (leafy ? 0.5 : 0.18)) * dt;
+        p.vy += (p.x * swirl + g) * dt;
+        const k = Math.exp(-drag * dt); p.vx *= k; p.vy *= k; p.va *= k;
+        p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.va * dt;
+        const r = Math.hypot(p.x, p.y), RR = 0.95;
+        if (r > RR) {
+          const nx = p.x / r, ny = p.y / r, vn = p.vx * nx + p.vy * ny;
+          p.x = nx * RR; p.y = ny * RR;
+          if (vn > 0) { p.vx -= 1.5 * vn * nx; p.vy -= 1.5 * vn * ny; }
+        }
+        const gy = ground(p.x) - p.h;
+        if (p.y >= gy && p.vy > 0 && Math.abs(swirl) < 1.2) { p.y = gy; p.rest = true; p.vx = p.vy = 0; }
+      }
+      draw();
+      if (!revealed && (moving < N * 0.3 || now - shookAt > 6000)) { revealed = true; msg.classList.add("show"); }
+      raf = moving ? requestAnimationFrame(loop) : 0;
+    }
+    const run = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } };
+    function shake(strength = 1) {
+      if (reduced) { revealed = true; msg.classList.add("show"); return; }
+      shookAt = performance.now();
+      stage.classList.remove("shake"); void stage.offsetWidth; stage.classList.add("shake");
+      swirl = (Math.random() < 0.5 ? -1 : 1) * 3.2 * strength;
+      for (const p of parts) {
+        p.rest = false; p.vx = (Math.random() - 0.5) * 3 * strength; p.vy = -(1.3 + Math.random() * 2.3) * strength; p.va = (Math.random() - 0.5) * 8;
+      }
+      run();
+    }
+    // Tap / Enter shakes it; dragging side to side sloshes the snow around
+    let down = null, moved = false, lastKick = 0;
+    stage.addEventListener("pointerdown", (e) => { down = { x: e.clientX }; moved = false; });
+    stage.addEventListener("pointermove", (e) => {
+      if (!down || reduced) return;
+      const dx = e.clientX - down.x;
+      if (Math.abs(dx) > 6) moved = true;
+      const now = performance.now();
+      if (moved && Math.abs(e.movementX || 0) > 4 && now - lastKick > 120) {
+        lastKick = now; shookAt = now; swirl += (e.movementX || 0) * 0.04;
+        for (const p of parts) { p.rest = false; p.vx += (e.movementX || 0) * 0.03 * (0.6 + Math.random() * 0.8); p.vy -= Math.random() * 0.5; }
+        run();
+      }
+    });
+    const up = () => { down = null; };
+    stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", up); stage.addEventListener("pointerleave", up);
+    stage.addEventListener("click", () => { if (!moved) shake(1); moved = false; });
+    stage.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); shake(1); } });
+    again.addEventListener("click", () => shake(1.1));
+    // Phones: a real shake works too
+    let lastMag = 0, lastShake = 0;
+    const motion = (e) => {
+      const a = e.accelerationIncludingGravity; if (!a) return;
+      const m = Math.hypot(a.x || 0, a.y || 0, a.z || 0), now = performance.now();
+      if (lastMag && Math.abs(m - lastMag) > 12 && now - lastShake > 900) { lastShake = now; shake(1.1); }
+      lastMag = m;
+    };
+    addEventListener("devicemotion", motion);
+    addEventListener("resize", size);
+    const t0 = setTimeout(() => shake(1), 420); // as if they just picked it up
+    requestAnimationFrame(size);
+    cleanup = () => { cancelAnimationFrame(raf); raf = 0; clearTimeout(t0); removeEventListener("devicemotion", motion); removeEventListener("resize", size); };
+    return el("div", {}, el("h2", { id: "sheetTitle", text: G.title || "shake the snow globe" }), stage, msg, reduced ? null : again);
+  },
   music() {
     const M = C.music, btn = el("button", { "aria-label": "Play / Pause" });
     const player = el("div", { class: "player" },
@@ -2883,12 +3387,25 @@ const builders = {
   finale() {
     burst();
     const F = C.finale;
-    return el("div", { class: "finale center" }, el("h2", { id: "sheetTitle", text: F.title || (isThanksgiving() ? "Happy Thanksgiving!" : "Happy Holidays!") }),
+    return el("div", { class: "finale center" }, finaleOrnament(), el("h2", { id: "sheetTitle", text: F.title || (isThanksgiving() ? "Happy Thanksgiving!" : "Happy Holidays!") }),
       el("div", { class: "hand" }, stagger(paras(F.text), 1)), el("p", { class: "sign", style: `--i:${paras(F.text).length + 1}`, text: F.signoff || (C.from ? `— ${C.from}` : "") }),
       el("div", { class: "actions" },
         el("button", { class: "btn ghost", text: "↺ Start Over", onclick: () => resetExperience() })));
   },
 };
+
+/* A small hand-drawn ornament over the closing message: pine sprigs and holly in winter, leaves in fall */
+function finaleOrnament() {
+  const winter = currentSeason === "winter";
+  const heart = `<path d="M60 44 C52 38 47 33 47 28 C47 24 50 21 54 21 C57 21 59 23 60 25 C61 23 63 21 66 21 C70 21 73 24 73 28 C73 33 68 38 60 44Z" fill="${winter ? "#c0392b" : "#c0502b"}"/>`;
+  const sprig = (flip) => winter
+    ? `<g transform="${flip ? "translate(120 0) scale(-1 1)" : ""}"><path d="M12 40 C26 34 38 32 50 33" stroke="#2f6b4f" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        ${[16, 23, 30, 37, 44].map((x, i) => `<path d="M${x} ${38 - i} l-4 -7 M${x} ${38 - i} l-1 8" stroke="#3f8a64" stroke-width="2" stroke-linecap="round"/>`).join("")}
+        <circle cx="46" cy="38" r="3" fill="#a8322a"/><circle cx="41" cy="41" r="2.6" fill="#c0392b"/></g>`
+    : `<g transform="${flip ? "translate(120 0) scale(-1 1)" : ""}"><path d="M14 40 C26 35 38 33 50 33" stroke="#8a5a2b" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="${LEAF_D}" transform="translate(16 22) scale(.2) rotate(-25 50 50)" fill="#d9792b"/><path d="${LEAF_D}" transform="translate(30 26) scale(.16) rotate(15 50 50)" fill="#c0502b"/></g>`;
+  return svgEl(`<svg class="ornament" viewBox="0 0 120 52" aria-hidden="true">${sprig(false)}${sprig(true)}${heart}</svg>`);
+}
 
 /* ---------- modal open/close ---------- */
 const modal = $("#modal"), sheet = $(".sheet", modal), body = $("#sheetBody");
@@ -3112,7 +3629,7 @@ function drawSnowflake(cx, L) {
   // Soft ink edge on light themes so crystals read against cream paper
   if (!darkWinter) {
     cx.save();
-    cx.strokeStyle = "rgba(80,112,155,.34)"; cx.lineWidth = Math.max(1.5, R * 0.16); cx.lineCap = "round";
+    cx.strokeStyle = "rgba(80,112,155,.4)"; cx.lineWidth = Math.max(1.5, R * 0.17); cx.lineCap = "round";
     for (let i = 0; i < arms; i++) {
       cx.save(); cx.rotate((Math.PI * 2 * i) / arms);
       cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(0, -R); cx.stroke();
@@ -3120,7 +3637,9 @@ function drawSnowflake(cx, L) {
     }
     cx.restore();
   }
-  cx.strokeStyle = L.c; cx.fillStyle = L.c;
+  // Light looks: a soft blue crystal (pure white vanishes on pale paper); dark looks keep white.
+  const ink = darkWinter ? L.c : "#c3d6ee";
+  cx.strokeStyle = ink; cx.fillStyle = ink;
   cx.lineWidth = Math.max(1.1, R * 0.1); cx.lineCap = "round";
   cx.shadowColor = darkWinter ? "rgba(200,230,255,.55)" : "rgba(255,255,255,.95)";
   cx.shadowBlur = darkWinter ? 4 : 6;
@@ -3136,9 +3655,17 @@ function drawSnowflake(cx, L) {
   cx.beginPath(); cx.arc(0, 0, Math.max(1.3, R * 0.14), 0, Math.PI * 2); cx.fill();
   cx.shadowBlur = 0;
 }
+// Snow fades while it drifts behind the headline, so pale flakes never blur pale letters (see the frame loop).
+let headlineBottom = 0;
 function drawLeaf(cx, L) {
   cx.save(); cx.globalAlpha = L.a; cx.translate(L.x, L.y); cx.rotate(L.r);
-  if (L.kind === "snow") { drawSnowflake(cx, L); cx.restore(); return; }
+  if (L.kind === "snow") {
+    if (L.y < headlineBottom) { // dark looks need a deeper fade: white on navy stands out more than on pale paper
+      const floor = ["nordic", "candlelight"].includes(document.body.dataset.winterTheme) ? 0.12 : 0.3;
+      cx.globalAlpha = L.a * (floor + (1 - floor) * Math.max(0, L.y / headlineBottom - 0.6) / 0.4);
+    }
+    drawSnowflake(cx, L); cx.restore(); return;
+  }
   const sx = L.flip == null ? 1 : Math.cos(L.flip); // tumbling: leaf turns over as it falls
   cx.scale((L.s / 100) * (0.35 + 0.65 * Math.abs(sx)), L.s / 100); cx.translate(-50, -50);
   cx.fillStyle = L.c; cx.fill(L.shape || SHAPES[0]);
@@ -3179,6 +3706,7 @@ let t = 0;
     if (--nextGust <= 0) { gust = rand(1.2, 2.6) * (Math.random() < 0.5 ? -1 : 1); nextGust = rand(700, 1400); }
     gust *= 0.992; wind = Math.sin(t * 0.004) * 0.25 + gust;
     lx.clearRect(0, 0, innerWidth, innerHeight);
+    if (t % 20 === 1) { const hb = ($("#subtitle") || $("#greeting")).getBoundingClientRect().bottom; headlineBottom = hb > 0 ? hb + 6 : 0; }
     for (const L of leaves) {
       L.y += L.vy * (1 + Math.abs(gust) * 0.15);
       L.x += L.vx + wind * L.z + Math.sin(t * 0.012 + L.ph) * 0.5 * L.z;
@@ -3190,7 +3718,7 @@ let t = 0;
       if (L.y > innerHeight + 40 || L.x < -80 || L.x > innerWidth + 80) Object.assign(L, newLeaf(false), { z: L.z, s: L.s, vy: L.vy, a: L.a });
       drawLeaf(lx, L);
     }
-    if (!reduced && density !== "off" && document.body.dataset.theme === "dusk") drawEmbers();
+    if (!reduced && density !== "off" && document.body.dataset.theme === "dusk" && document.body.dataset.season !== "winter") drawEmbers();
     bx.clearRect(0, 0, innerWidth, innerHeight);
     bursts = bursts.filter((L) => L.y < innerHeight + 60 && L.a > 0.02);
     for (const L of bursts) { L.vy += 0.18; L.vx *= 0.985; L.vy *= 0.985; L.x += L.vx; L.y += L.vy; L.r += L.vr; L.flip += 0.08; L.life++; if (L.life > 90) L.a *= 0.97; drawLeaf(bx, L); }
@@ -3250,6 +3778,7 @@ function blankCard(withCover) {
       icons: withCover ? ["turkey", "pie", "pumpkin"] : [],
       palette: "", style: "sticker", seed: 3
     };
+    if (c.globe) c.globe.enabled = false;
     if (c.finale) { c.finale.title = "Happy Thanksgiving!"; c.finale.text = "Thank you for being you. I'm so grateful we're in each other's lives."; c.finale.signoff = "with love, Me"; }
   } else {
     c.greetingKind = c.greetingKind || "holidays";
@@ -3391,6 +3920,51 @@ function initEditor(opts = {}) {
   const fileBtn = (label, accept, multiple, onFiles) => el("label", { class: "file-btn mini" }, label,
     el("input", { type: "file", accept, multiple: multiple ? "" : null, onchange: (e) => { const fs = [...e.target.files]; e.target.value = ""; if (fs.length) onFiles(fs); } }));
 
+  const sealInitialsHint = () => { const own = C.seal && C.seal.initials; if (own) return ""; const a = sealInitials(); return a ? `Automatic: ${a}` : "From their name"; };
+
+  // Signature pad: draw with a mouse, finger or stylus. Saved as path data (see signatureStrokes).
+  function signaturePad(target, label) {
+    const cv = el("canvas", { role: "img", "aria-label": "Signature Pad" });
+    const pad = el("div", { class: "sig-pad" }, cv, el("div", { class: "sig-line" }), el("span", { class: "sig-x", text: "×" }), el("div", { class: "sig-ph", text: "sign here" }));
+    const ctx = cv.getContext("2d");
+    let strokes = signatureStrokes(target.signature), cur = null;
+    const r1 = (n) => Math.round(n * 10) / 10;
+    const toPath = (p) => {
+      if (p.length === 1) return `M${r1(p[0][0])} ${r1(p[0][1])} L${r1(p[0][0] + 0.3)} ${r1(p[0][1])}`;
+      let d = `M${r1(p[0][0])} ${r1(p[0][1])}`;
+      for (let i = 1; i < p.length - 1; i++) d += ` Q${r1(p[i][0])} ${r1(p[i][1])} ${r1((p[i][0] + p[i + 1][0]) / 2)} ${r1((p[i][1] + p[i + 1][1]) / 2)}`;
+      const e = p[p.length - 1]; return `${d} L${r1(e[0])} ${r1(e[1])}`;
+    };
+    const paint = () => {
+      const sc = cv.width / 300; ctx.setTransform(sc, 0, 0, sc, 0, 0); ctx.clearRect(0, 0, 300, 100);
+      ctx.strokeStyle = "#2f3d5c"; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.lineJoin = "round";
+      for (const d of strokes) ctx.stroke(new Path2D(d));
+      if (cur) ctx.stroke(new Path2D(toPath(cur)));
+      pad.classList.toggle("has-ink", !!(strokes.length || cur));
+    };
+    const fit = () => { const w = cv.clientWidth || 300, d = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(w * d); cv.height = Math.round((w / 3) * d); paint(); };
+    const pt = (e) => { const r = cv.getBoundingClientRect(); return [Math.min(300, Math.max(0, ((e.clientX - r.left) / r.width) * 300)), Math.min(100, Math.max(0, ((e.clientY - r.top) / r.height) * 100))]; };
+    const save = () => {
+      let sig = strokes.join(" ");
+      if (sig.length > 14000) { strokes.pop(); sig = strokes.join(" "); paint(); toast("That's a lot of ink! Try a simpler signature."); }
+      target.signature = sig; changed();
+    };
+    cv.addEventListener("pointerdown", (e) => { e.preventDefault(); cv.setPointerCapture(e.pointerId); cur = [pt(e)]; paint(); });
+    cv.addEventListener("pointermove", (e) => {
+      if (!cur) return; const p = pt(e), q = cur[cur.length - 1];
+      if (Math.hypot(p[0] - q[0], p[1] - q[1]) >= 1.8) { cur.push(p); paint(); }
+    });
+    const end = () => { if (!cur) return; strokes.push(toPath(cur)); cur = null; paint(); save(); };
+    cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
+    requestAnimationFrame(fit);
+    if (window.ResizeObserver) new ResizeObserver(() => { if (cv.clientWidth && Math.round(cv.clientWidth * Math.min(2, devicePixelRatio || 1)) !== cv.width) fit(); }).observe(cv);
+    return el("div", { class: "sig-field" }, el("label", { text: label }), pad,
+      el("div", { class: "sig-tools" },
+        el("button", { class: "mini", type: "button", text: "↶ Undo", onclick: (e) => { e.preventDefault(); strokes.pop(); paint(); save(); } }),
+        el("button", { class: "mini", type: "button", text: "Clear", onclick: (e) => { e.preventDefault(); strokes = []; paint(); save(); } })),
+      el("div", { class: "ed-note", text: "Draw with your mouse or finger. It appears under your sign-off and writes itself in, stroke by stroke." }));
+  }
+
   function field(target, [name, label, type = "text", extra], opts = {}) {
     const wrap = el("label", { text: label });
     let input;
@@ -3398,6 +3972,8 @@ function initEditor(opts = {}) {
     else if (type === "select") input = el("select", {}, extra.map(([v, l]) => el("option", { value: v, text: l, selected: (target[name] || extra[0][0]) === v ? "" : null })));
     else if (type === "lines") input = el("textarea", { value: (target[name] || []).join("\n") });
     else if (type === "datetime-local") input = el("input", { type: "datetime-local", value: target[name] || "" });
+    else if (type === "date") input = el("input", { type: "date", value: target[name] || "" });
+    else if (type === "signature") return signaturePad(target, label);
     else if (type === "photos") {
       target.items = target.items || [];
       const list = el("div");
@@ -3559,7 +4135,6 @@ function initEditor(opts = {}) {
           }
         }
         paintGreeting(resolveHeaderGreeting());
-        draw();
       }
       if (target === C && (name === "season" || name === "winterTheme" || name === "seasonAfterMs")) {
         scheduleSeasonMorph({ forceRestart: name === "season" });
@@ -3574,6 +4149,9 @@ function initEditor(opts = {}) {
           C.finale.signoff = input.value.trim() ? `with love, ${input.value.trim()}` : "with love";
         }
       }
+      if (target === C && name === "to") {
+        const si = edBody.querySelector('[data-name="initials"]'); if (si) si.placeholder = sealInitialsHint();
+      }
       if (target === C && name === "to" && C.letter && typeof C.letter.text === "string") {
         const m = C.letter.text.match(/^(Hey|Hi|Dear|Hello)\s+([^,\n]*),/i);
         if (m && (m[2] === (old || "") || !m[2].trim() || m[2] === "you")) {
@@ -3582,6 +4160,15 @@ function initEditor(opts = {}) {
         }
       }
       if (name === "mode") Music.restart();
+      if (name === "tune") {
+        // Keep the subtitle in step with the song, unless they wrote their own
+        const labels = ["Winter Lullaby", "Silent Night", "Jingle Bells", "Deck the Halls", "Auld Lang Syne", "Harvest Lullaby"];
+        if (!target.artist || labels.includes(target.artist)) {
+          target.artist = { lullaby: "Winter Lullaby", silentnight: "Silent Night", jinglebells: "Jingle Bells", deckthehalls: "Deck the Halls", auldlangsyne: "Auld Lang Syne" }[input.value] || "";
+          const ar = input.closest(".ed-fields") && input.closest(".ed-fields").querySelector('[data-name="artist"]'); if (ar) ar.value = target.artist;
+        }
+        Music.restart();
+      }
       changed();
     });
     wrap.append(input); return wrap;
@@ -3639,7 +4226,7 @@ function initEditor(opts = {}) {
       linkOut.replaceChildren(el("div", { class: "ed-note ed-warn", text: "Private links need the online version (or set SITE_URL near the top of this file). Download still works offline." }));
       return;
     }
-    const card = JSON.parse(JSON.stringify(C)), dropped = [], web = (u) => /^https?:/i.test(u || "");
+    const card = stampPostmark(JSON.parse(JSON.stringify(C))), dropped = [], web = (u) => /^https?:/i.test(u || "");
     if (card.photos && card.photos.items) { const n = card.photos.items.length; card.photos.items = card.photos.items.filter((x) => web(x.src)); if (card.photos.items.length < n) dropped.push(`${n - card.photos.items.length} uploaded photo(s)`); }
     if (card.cider && card.cider.image && !web(card.cider.image)) { card.cider.image = ""; dropped.push("the drink photo (the drawing shows instead)"); }
     if (card.giftcard && card.giftcard.image && !web(card.giftcard.image)) { card.giftcard.image = ""; dropped.push("the gift card picture"); }
@@ -3653,9 +4240,15 @@ function initEditor(opts = {}) {
     try { await navigator.clipboard.writeText(url); toast("Private Link Copied"); } catch { box.focus(); box.select(); }
   }
 
+  // A blank postmark date means "the day it's sent", so the copy that leaves the editor carries today's date
+  function stampPostmark(card) {
+    card.postmark = card.postmark || {};
+    if (!card.postmark.date) card.postmark.date = isoDay(new Date());
+    return card;
+  }
   function exportCard() {
     const a = SRC.indexOf(MARK_A), b = SRC.indexOf(MARK_B);
-    const json = JSON.stringify(C, null, 2).replace(/</g, "\\u003c");
+    const json = JSON.stringify(stampPostmark(JSON.parse(JSON.stringify(C))), null, 2).replace(/</g, "\\u003c");
     // Downloaded cards should open as the experience (not the editor), and stay private.
     let html = SRC.slice(0, a + MARK_A.length) + "\nwindow.CARD = " + json + ";\n" + SRC.slice(b);
     html = html.replace(/<meta name="robots"[^>]*>/i, '<meta name="robots" content="noindex,nofollow">');
@@ -3725,8 +4318,11 @@ function initEditor(opts = {}) {
       el("div", { class: "ed-note", text: "Tip: Quick Holidays on the sample page jumps straight into the letter." }));
   }
 
+  const LIGHT_OPTIONS = [["auto", "Follow Their Clock"], ["morning", "Always Morning"], ["afternoon", "Always Afternoon"], ["evening", "Always Evening"], ["night", "Always Night"], ["off", "Off"]];
   function renderWrite() {
     C.letter = C.letter || {};
+    C.seal = C.seal || { initials: "" };
+    C.postmark = C.postmark || { place: "", date: "" };
     const greetPh = greetingPhrase(C.greetingKind || "holidays", C.to || "You");
     // Selects hold strings; the change handler turns this back into a boolean on C.
     const swapShadow = { greetingSwapOnWinter: String(C.greetingSwapOnWinter !== false && C.greetingSwapOnWinter !== "false") };
@@ -3736,6 +4332,7 @@ function initEditor(opts = {}) {
     return el("div", { class: "ed-pane" },
       field(C, ["to", "For (Their Name)", "text", "You"]),
       field(C, ["from", "From (Your Name)", "text", "Me"]),
+      field(C.seal, ["initials", "Wax Seal Initials (Blank = From Their Name)", "text", sealInitialsHint()]),
       field(C, ["greetingKind", "Holiday Greeting", "select", [["holidays", "Happy Holidays"], ["christmas", "Merry Christmas"], ["newyear", "Happy New Year"], ["custom", "Custom Header"]]]),
       field(C, ["greeting", "Custom Header (If Custom)", "text", greetPh]),
       field(swapShadow, ["greetingSwapOnWinter", "Fall → Winter Greeting", "select", [["true", "Swap When Winter Arrives"], ["false", "Keep One Greeting"]]]),
@@ -3747,8 +4344,13 @@ function initEditor(opts = {}) {
       field(C, ["seasonAfterMs", "Winter Arrives After (Timed Mode)", "select", DELAYS]),
       el("div", { class: "ed-note", text: "In any mode, the reader can tap Fall / Winter to switch. If they're reading a gift when the timer ends, winter waits until they close it." }),
       field(C, ["leaves", "Leaves / Snow Amount", "select", [["normal", "Normal"], ["light", "A Few"], ["lots", "Lots"], ["off", "Off"]]]),
+      field(C, ["light", "Time-of-Day Light", "select", LIGHT_OPTIONS]),
+      el("div", { class: "ed-note", text: "Follows their clock: soft sunbeams in the morning, golden light in the evening, a lamp-lit desk at night." }),
       field(C.letter, ["text", "Your Letter (Blank Line = New Paragraph)", "textarea"], { tall: true }),
-      field(C.letter, ["signoff", "Sign-Off"]));
+      field(C.letter, ["signoff", "Sign-Off"]),
+      field(C.letter, ["signature", "Your Signature (Optional)", "signature"]),
+      field(C.postmark, ["place", "Postmark Place", "text", "e.g., Berkeley, CA"]),
+      field(C.postmark, ["date", "Postmark Date (Blank = the Day You Send It)", "date"]));
   }
 
   function renderCover() {
@@ -3790,7 +4392,8 @@ function initEditor(opts = {}) {
       giftSection("ticket", "Invitation Ticket", [["stub", "Ticket Stub Text"], ["title", "Title"], ["text", "Details", "textarea"], ["when", "When (Shown)"], ["where", "Where"], ["date", "Calendar Date & Time", "datetime-local"]]),
       giftSection("photos", "Photos", [["title", "Title"], ["items", "Photos", "photos"]]),
       giftSection("giftcard", "Gift Card", [["title", "Title"], ["brand", "Store Name"], ["amount", "Amount"], ["code", "Gift Code"], ["link", "Redeem Link (https://…)"], ["image", "Card Picture", "image"], ["note", "Note", "textarea"]]),
-      giftSection("music", "Music", [["title", "Song Title"], ["artist", "Artist / Subtitle"], ["mode", "Built-In Sound", "select", [["both", "Melody + Fireplace"], ["melody", "Melody Only"], ["fireside", "Fireplace + Soft Pad"]]], ["src", "Your Own Audio (Optional)", "audio"]]),
+      giftSection("music", "Music", [["title", "Song Title"], ["artist", "Artist / Subtitle"], ["tune", "Built-In Song", "select", [["lullaby", "Winter Lullaby (Original)"], ["silentnight", "Silent Night"], ["jinglebells", "Jingle Bells"], ["deckthehalls", "Deck the Halls"], ["auldlangsyne", "Auld Lang Syne (New Year)"]]], ["mode", "Built-In Sound", "select", [["both", "Melody + Fireplace"], ["melody", "Melody Only"], ["fireside", "Fireplace + Soft Pad"]]], ["src", "Your Own Audio (Optional)", "audio"]]),
+      giftSection("globe", "Snow Globe", [["scene", "Scene Inside", "select", [["cabin", "Cozy Cabin"], ["tree", "Little Tree"]]], ["title", "Title"], ["text", "Message (Appears When the Snow Settles)", "textarea"]]),
       giftSection("finale", "Gift Box Finale", [["title", "Title"], ["text", "Closing Message", "textarea"], ["signoff", "Sign-Off"]]));
   }
 

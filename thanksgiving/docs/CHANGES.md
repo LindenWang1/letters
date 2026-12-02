@@ -3,7 +3,32 @@
 A unified **Create → Customize → Send** experience on top of the cozy desk card. Private by default: nothing
 about a card is uploaded to a server. For how to use it, see the [README](../README.md).
 
-## Update 8: New Home and Easier Reading (Current)
+## Update 10: Personal Touches (Current)
+
+- **Wax seal with their initials:** the seal on the envelope carries the recipient's initials ("Grandma & Grandpa"
+  → **GG**). With no name yet it keeps the leaf. **Wax Seal Initials** in Write overrides the automatic letters.
+- **Your handwritten signature:** sign with a mouse, finger, or stylus under **Your Signature (Optional)**. It
+  writes itself in under your sign-off when the letter opens.
+- **A real postmark:** add a **Postmark Place**. The envelope's postmark and a larger stamp beside your sign-off
+  show the place and date. A blank date becomes the day you download the card or copy its link.
+- **Time-of-day light:** morning sunbeams, golden evening light, and a lamp-lit desk at night, following the
+  reader's clock. **Time-of-Day Light** can also fix one time of day or turn it off.
+- **Fixes:** text in open gifts is readable on the dark **Dusk** theme; long names on the envelope shrink to fit
+  beside the postmark; the desk refits after closing the editor.
+- **Every theme checked:** buttons, the letter's postmark, and the finale heading use a slightly deeper shade of
+  the theme color so they stay readable on all 8 themes, gift labels are fully opaque once unlocked, and morning and
+  evening light are softer on **Dusk**.
+
+## Update 9: Fits the Screen
+
+- **Whole desk on one screen:** on laptops and desktops the desk zooms down just enough (never below 72%) that
+  every gift and caption fits without scrolling; phones keep the scrolling layout.
+- **Headline stays clear** of the Create buttons and music button, even with a long name.
+- **More room for the music player**, which no longer crowds the cider.
+- **Letter higher on the desk:** the envelope sits centered in its space instead of resting on the gift box.
+- **Phones:** the public sample leaves room at the bottom so the last caption clears the Create buttons.
+
+## Update 8: New Home and Easier Reading
 
 - The repo was renamed from `thanksgiving` to `letters`, and this card moved into the `thanksgiving/` folder
   beside the new [Happy Holidays](../../holidays/) card. Address: `lindenwang1.github.io/letters/thanksgiving/`.

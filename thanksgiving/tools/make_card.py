@@ -19,6 +19,7 @@ import json
 import mimetypes
 import re
 import sys
+from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -87,6 +88,11 @@ def main() -> None:
         cfg["cider"]["image"] = to_data_uri(cfg["cider"]["image"], base)
     if cfg.get("giftcard", {}).get("image"):
         cfg["giftcard"]["image"] = to_data_uri(cfg["giftcard"]["image"], base)
+
+    # A blank postmark date means "the day it's sent": stamp today's date into the card.
+    pm = cfg.setdefault("postmark", {})
+    if isinstance(pm, dict) and not pm.get("date"):
+        pm["date"] = date.today().isoformat()
 
     html = TEMPLATE.read_text(encoding="utf-8")
     i, j = html.find(START), html.find(END)

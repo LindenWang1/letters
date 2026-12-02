@@ -16,10 +16,13 @@ to snow, string lights and a pine garland come in, and the cider turns into coco
    - **Season Mode:** timed fall → winter, fall only, or winter only. The reader can always tap Fall / Winter.
    - **Winter Arrives After:** 6 s to 1½ min. If they're reading a gift when it ends, winter waits until they close it.
    - **Fall Page Theme** and **Winter Look** (Frost, Evergreen, Cranberry, Hearth, Candlelight, Nordic Night).
+   - **Personal touches:** their initials on the wax seal, your drawn signature under the letter, a postmark
+     with your town and the date, and **Time-of-Day Light** that follows the reader's clock.
 3. **Cover:** start from a holiday cover (Snowfall, Christmas Morning, Evergreen, Fireside, Snow Day, Midnight)
    or pick icons. The **Winter & Holidays** group is at the top of the 128-icon bank.
-4. **Gifts:** warm drink, things you're grateful for, a song, photos, and a finale. Ticket and gift card are off by
-   default; turn them on and the desk adds a row.
+4. **Gifts:** warm drink, things you're grateful for, a song (the original lullaby, Silent Night, Jingle Bells,
+   Deck the Halls, or Auld Lang Syne, or your own audio), photos, a snow globe that reveals a message as the snow
+   settles, and a finale. Ticket and gift card are off by default; turn them on and they join the bottom row.
 5. **Send:** download one HTML file (photos and music included) or copy a private `#` link.
 
 **Fully private.** Nothing about a card is uploaded. Drafts stay on your device under their own key, separate
@@ -43,6 +46,16 @@ Season fields in the JSON:
 | `winterTheme` | `frost`, `evergreen`, `cranberry`, `hearth`, `candlelight`, `nordic` |
 | `greetingKind` | `holidays`, `christmas`, `newyear`, `custom` (uses `greeting`) |
 | `greetingSwapOnWinter` / `fallGreeting` | Show `fallGreeting` first, then the holiday greeting |
+
+Personal touches:
+
+| Field | Values |
+|---|---|
+| `seal.initials` | Letters on the wax seal. Blank uses their initials from `to`. |
+| `postmark.place`, `postmark.date` | Town on the postmark, and `YYYY-MM-DD`. A blank date is stamped with today's date. |
+| `light` | `auto` (reader's clock), `morning`, `afternoon`, `evening`, `night`, `off` |
+| `letter.signature` | Drawn in the editor (saved as path data). Leave it `""` in hand-written JSON. |
+| `globe` | `enabled`, `scene` (`cabin` or `tree`), `title`, `text` (shown when the snow settles) |
 
 ## Files
 

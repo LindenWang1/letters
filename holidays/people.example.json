@@ -12,6 +12,14 @@
   "season": "auto",
   "seasonAfterMs": 10000,
   "leaves": "normal",
+  "light": "auto",
+  "seal": {
+    "initials": ""
+  },
+  "postmark": {
+    "place": "",
+    "date": ""
+  },
   "cover": {
     "title": "Happy Holidays",
     "tagline": "Warm Wishes for You",
@@ -26,7 +34,8 @@
   },
   "letter": {
     "text": "Hey You,\n\nWrite your holiday note here.\n\nOpen the rest in any order.",
-    "signoff": "— Me"
+    "signoff": "— Me",
+    "signature": ""
   },
   "cider": {
     "art": "cocoa",
@@ -57,8 +66,15 @@
   "music": {
     "title": "a song for you",
     "artist": "",
-    "mode": "both",
-    "src": ""
+    "src": "",
+    "tune": "lullaby",
+    "mode": "both"
+  },
+  "globe": {
+    "enabled": true,
+    "scene": "cabin",
+    "title": "shake the snow globe",
+    "text": "However cold it gets out there, you make everything feel a little more like home."
   },
   "finale": {
     "title": "Happy Holidays!",

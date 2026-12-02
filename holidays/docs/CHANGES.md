@@ -4,7 +4,52 @@ A holiday card that opens in fall and turns into winter while the person reads i
 **Create → Customize → Send** desk as the [Thanksgiving card](../../thanksgiving/) and is private by default.
 For how to use it, see the [README](../README.md).
 
-## Update 4: Ready to Be Copied (Current)
+## Update 6: Personal Touches (Current)
+
+- **Wax seal with their initials:** the seal on the envelope now carries the recipient's initials ("Sam Lee" →
+  **SL**) in the season's wax: red in fall, blue in winter. It still cracks in two when the letter opens. With no
+  name yet ("You") it keeps the leaf or snowflake. **Wax Seal Initials** in Write overrides the automatic letters.
+- **Your handwritten signature:** sign with a mouse, finger, or stylus under **Your Signature (Optional)**. In
+  the letter it writes itself in under your sign-off, stroke by stroke. **↶ Undo** and **Clear** are beside the pad.
+- **A real postmark:** add a **Postmark Place** (for example Berkeley, CA). The envelope's postmark and a larger
+  stamp beside your sign-off show the place, the date, and the greeting (Happy Holidays, Merry Christmas, or Happy
+  New Year). Leave the date blank and the card is stamped with the day you download it or copy its link.
+- **Time-of-day light:** the room follows the reader's clock: soft sunbeams in the morning, plain daylight in the
+  afternoon, golden light in the evening, and a dim room with a warm lamp over the desk at night. **Time-of-Day
+  Light** can also fix one time of day or turn it off.
+- **Snow globe gift:** a new gift (on by default) with a **Cozy Cabin** or **Little Tree** inside. Opening it
+  shakes it, and your message fades in as the snow settles. Tap, drag, press Enter, or shake a phone to do it
+  again. On the fall desk, leaves swirl instead of snow. The desk fits it beside the gift box, so even with the
+  invitation and gift card on, everything still fits one laptop screen.
+- **Fixes:** text in open gifts is readable on the dark **Dusk** fall theme; long names on the envelope shrink to
+  fit beside the postmark; the desk refits after closing the editor; a switched-off gift no longer leaves an empty row.
+- **Every theme checked:** all 8 fall themes, all 6 winter looks, and every pairing of the two were reviewed.
+  Buttons, the letter's postmark, and the finale heading use a slightly deeper shade of the theme color so they
+  stay readable on every theme (Cider, Sage, and Hearth were too light before), and gift labels are fully opaque
+  once unlocked. **Dusk** no longer leaks into winter: its glowing embers and orange panel buttons stop when winter
+  arrives. Morning and evening light are softer on the dark looks (Dusk, Candlelight, Nordic Night).
+- **Holiday Greeting fix:** changing it (or the custom / fall greeting) no longer stops partway with an error, so
+  the postmark wording follows it and the draft saves.
+
+## Update 5: Fits the Screen
+
+- **Whole desk on one screen:** on laptops and desktops the desk zooms down just enough (never below 72%) that
+  every gift and caption fits without scrolling. It re-fits on resize, when gifts are turned on or off, and when
+  the headline changes. Phones keep the scrolling layout.
+- **Headline stays clear:** if a long name would run under the Fall / Winter switch, the Create buttons, or the
+  music button, the header moves down just enough to clear them.
+- **More room for the music player:** it sits a little lower and to the right, so it no longer crowds the drink.
+- **Phones:** the public sample leaves room at the bottom so the last caption clears the Create buttons.
+- **Letter higher on the desk:** the envelope sits centered in its space instead of resting on the gift box.
+- **Song choices:** Gifts → Music → **Built-In Song** offers the original Winter Lullaby plus four public-domain
+  tunes on the same soft music box: Silent Night, Jingle Bells, Deck the Halls, and Auld Lang Syne (for New
+  Year). The subtitle follows the song unless you write your own.
+- **A warmer finale:** a small hand-drawn ornament (pine and holly in winter, leaves in fall, with a heart) sits
+  above the closing message.
+- **Snow:** flakes fade while they drift behind the headline, and on the light winter looks the crystals are a soft
+  blue so they show up on pale paper.
+
+## Update 4: Ready to Be Copied
 
 - **One identity setting:** `window.CARD_KIND = "holidays"` near the top of `index.html` now names downloads,
   picks the draft key, and sets the `make_card.py` output prefix. A copy of this card only changes that line.

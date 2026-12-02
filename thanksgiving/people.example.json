@@ -5,6 +5,14 @@
   "subtitle": "a few little things, because I'm grateful for you",
   "theme": "harvest",
   "leaves": "normal",
+  "light": "auto",
+  "seal": {
+    "initials": ""
+  },
+  "postmark": {
+    "place": "",
+    "date": ""
+  },
   "cover": {
     "title": "Happy Thanksgiving",
     "tagline": "Thankful for You",
@@ -19,7 +27,8 @@
   },
   "letter": {
     "text": "Hey You,\n\nWrite your main thank-you note here. Blank lines start a new paragraph.\n\nOpen the rest in any order.",
-    "signoff": "— Me"
+    "signoff": "— Me",
+    "signature": ""
   },
   "cider": {
     "art": "cider",
