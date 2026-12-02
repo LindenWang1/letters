@@ -30,7 +30,9 @@
     ],
     "palette": "",
     "style": "sticker",
-    "seed": 5
+    "seed": 5,
+    "kicker": "Warm Wishes",
+    "showNames": true
   },
   "letter": {
     "text": "Hey You,\n\nWrite your holiday note here.\n\nOpen the rest in any order.",
@@ -74,7 +76,15 @@
     "enabled": true,
     "scene": "cabin",
     "title": "shake the snow globe",
-    "text": "However cold it gets out there, you make everything feel a little more like home."
+    "text": "However cold it gets out there, you make everything feel a little more like home.",
+    "reveal": "photo",
+    "items": [
+      {
+        "src": "photos/first-snow.jpg",
+        "caption": ""
+      }
+    ],
+    "frost": ""
   },
   "finale": {
     "title": "Happy Holidays!",

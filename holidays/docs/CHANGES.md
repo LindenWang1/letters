@@ -4,7 +4,49 @@ A holiday card that opens in fall and turns into winter while the person reads i
 **Create → Customize → Send** desk as the [Thanksgiving card](../../thanksgiving/) and is private by default.
 For how to use it, see the [README](../README.md).
 
-## Update 6: Personal Touches (Current)
+## Update 7: A Photo in the Snow Globe, and a New Cover (Current)
+
+- **A photo rises out of the snow:** shake the snow globe, and as the snow settles an instant photo rises out of the
+  snowy mound inside the glass. It starts dark and blurry and slowly develops into full color while the last flakes
+  fall in front of it. Its caption appears on a small brass plaque on the wooden base, then your message fades in.
+- **Shake for the next one:** add several photos and each shake sinks the current photo back into the snow and
+  brings up the next. Dots under the globe show how many there are.
+- **The desk keeps it:** after you've seen a photo, the little globe on the desk keeps it standing in the snow.
+- **Their name in the frost:** with no photos, the glass fogs over as the snow settles and their name appears
+  in the frost, as if someone traced it with a finger. **Words in the Frost** changes what it says.
+- **Settings:** Gifts → Snow Globe → **When the Snow Settles** (A Photo Rises Out of the Snow, Their Name Appears in
+  the Frost, or Just the Message) and **Photos in the Globe**. Leave the globe's photos empty to use your Photos gift.
+  The public sample uses a built-in illustrated snapshot; new cards start without it.
+
+![The photo rising and developing in the snow globe](media/hol-globe-reveal.png)
+
+![Their name in the frost when there are no photos](media/hol-globe-frost.png)
+
+- **A new cover:** the cover is now a small illustrated scene instead of icons on a flat page:
+  - A **pine garland with colored lights** and a bow across the top. On the letter, the lights twinkle, snow drifts
+    down the card, and a soft shine passes over the title.
+  - **Rolling snowy hills** with little pine trees, and a fine double-line frame.
+  - **Die-cut stickers** with a soft shadow and a glossy edge. The spotlight icon gets a glow and a few sparkles.
+  - **Personal details:** a **ribbon with their name** ("For Sam"), their **initials on a small wax seal** under the
+    title, and a line with your name, your town, and the season and year ("From Linden · Berkeley · Winter 2026").
+    The seal and town come from **Wax Seal Initials** and **Postmark Place** in Write.
+  - Titles use the site's serif (Playfair Display) and the ribbon uses the handwriting font.
+- **Cover settings:** **Small Line Above the Title** (default "Warm Wishes") and **Name Ribbon & Details**
+  (show or hide). All 17 starters, 17 palettes, 3 icon styles, and 1 to 9 icons were checked, including the dark
+  Dusk palette.
+- **Match Page Theme follows the season:** a cover set to **Match Page Theme** uses the fall theme's colors in fall
+  and the winter look's colors in winter. If the season turns while the cover is open (a tap on Fall / Winter), the
+  cover fades to the new colors. Five new cover palettes match the winter looks: **Frost**, **Evergreen**,
+  **Hearth**, **Candlelight**, and **Nordic Night** (Cranberry already matched). You can also pick them directly.
+- **Readable ribbons on every palette:** the ribbon's lettering switches between light and dark, whichever reads
+  better on that ribbon color (the light blue Nordic Night ribbon now uses dark lettering).
+- **Fix:** winter covers showed a maple leaf under the title. They now show a snowflake (or the seal).
+
+![The new holiday cover](media/hol-cover.png)
+
+![Match Page Theme: the same cover in fall and in winter](media/hol-cover-seasons.png)
+
+## Update 6: Personal Touches
 
 - **Wax seal with their initials:** the seal on the envelope now carries the recipient's initials ("Sam Lee" →
   **SL**) in the season's wax: red in fall, blue in winter. It still cracks in two when the letter opens. With no

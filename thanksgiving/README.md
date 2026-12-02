@@ -105,7 +105,8 @@ Every card is one JSON object: the `CONFIG` block in `index.html`, the JSON file
 | `cover.icons` | Up to 9 icon names. The first one gets the spotlight. Empty or `"enabled": false` means no cover. |
 | `cover.title`, `cover.tagline` | Text on the cover, shown in Title Case. Set `"titleCase": false` to keep your exact capitalization. |
 | `cover.palette`, `cover.style` | One of the 12 palettes (empty = match `theme`) and `sticker` · `tinted` · `plain` |
-| `cover.seed` | Changes the icons' tilt. `"showNames": false` hides the For / From line. |
+| `cover.seed` | Changes the icons' tilt and the garland. `"showNames": false` hides the name ribbon, seal, and From / town / year line. |
+| `cover.kicker` | The small line above the cover title (default "With Gratitude") |
 | `letter.text`, `letter.signoff` | The main note. Blank lines start new paragraphs. |
 | `letter.signature` | Your drawn signature, made in the editor. Leave it `""` in hand-written JSON. |
 | `seal.initials` | Letters on the wax seal. Blank uses their initials from `to`. |

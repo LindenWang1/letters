@@ -3,7 +3,20 @@
 A unified **Create → Customize → Send** experience on top of the cozy desk card. Private by default: nothing
 about a card is uploaded to a server. For how to use it, see the [README](../README.md).
 
-## Update 10: Personal Touches (Current)
+## Update 11: A New Cover (Current)
+
+- **The cover is now a small illustrated scene:** a garland of autumn leaves with warm fairy lights across the top,
+  rolling fall hills with little trees, a fine double-line frame, and die-cut stickers with soft shadows. The
+  spotlight icon glows. On the letter, the lights twinkle, leaves drift down, and a soft shine passes over the title.
+- **Personal details:** a **ribbon with their name** ("For Sam"), their **initials on a small wax seal** under the
+  title, and a line with your name, your town, and the year ("From Linden · Berkeley · Thanksgiving 2026"). The seal
+  and town come from **Wax Seal Initials** and **Postmark Place** in Write.
+- **Cover settings:** **Small Line Above the Title** (default "With Gratitude") and **Name Ribbon & Details** (show
+  or hide). Every starter, palette, icon style, and icon count was checked.
+
+![The new Thanksgiving cover](media/tg-cover-v2.png)
+
+## Update 10: Personal Touches
 
 - **Wax seal with their initials:** the seal on the envelope carries the recipient's initials ("Grandma & Grandpa"
   → **GG**). With no name yet it keeps the leaf. **Wax Seal Initials** in Write overrides the automatic letters.

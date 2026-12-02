@@ -94,7 +94,10 @@ window.CARD = {
     "enabled": true,
     "scene": "cabin",
     "title": "shake the snow globe",
-    "text": "However cold it gets out there, you make everything feel a little more like home."
+    "text": "However cold it gets out there, you make everything feel a little more like home.",
+    "reveal": "photo",
+    "items": [{ "src": "art:window", "caption": "" }],
+    "frost": ""
   },
   "finale": {
     "title": "Happy Holidays!",
@@ -540,6 +543,8 @@ body.editing:not(.ed-collapsed) .modal{right:min(440px,42vw)}
 .cover-art{transition:transform .5s cubic-bezier(.5,0,.3,1), opacity .5s; transform-origin:left center}
 .cover-art{width:min(100%, calc(min(58vh,520px) * 5 / 7))}
 .cover-art svg{display:block; width:100%; height:auto; border-radius:14px; box-shadow:0 14px 30px rgba(60,35,15,.2)}
+.cover-art.recolor svg{opacity:0; transition:opacity .38s ease}
+.cover-art svg{transition:opacity .45s ease}
 .cover-wrap.flip .cover-art{transform:rotateY(-100deg); opacity:0}
 .cover-wrap .btn{animation:rise .5s .3s both}
 .cover-again{display:block; margin:18px auto 0}
@@ -846,7 +851,32 @@ body[data-season="fall"] .globe .gflakes circle{fill:#e0782f; stroke:none}
 .globe-msg{font-family:var(--hand); font-size:clamp(1.4rem,3.6vw,1.7rem); line-height:1.3; text-align:center; margin:14px auto 4px; max-width:420px;
   opacity:0; transform:translateY(8px); filter:blur(2px); transition:opacity 1.2s ease, transform 1.2s ease, filter 1.2s ease}
 .globe-msg.show{opacity:1; transform:none; filter:none}
-.globe-hint{text-align:center; margin:6px 0 0}
+.globe-hint{text-align:center; margin:6px 0 0; min-height:1.2em}
+/* What the settling snow reveals. The glass's box (same as the canvas) clips everything inside it. */
+.globe-stage .g-inside{position:absolute; left:14.286%; top:8.75%; width:71.429%; height:62.5%; border-radius:50%; overflow:hidden; pointer-events:none}
+.globe-stage .g-mound{position:absolute; inset:0; width:100%; height:100%}
+.g-photo{position:absolute; left:27%; top:22.5%; width:46%; background:#fffdf8; padding:3.6% 3.6% 11%; box-sizing:border-box; border-radius:1.5px;
+  box-shadow:0 2px 5px rgba(40,28,18,.3), 0 0 0 .5px rgba(60,40,20,.12); transform:translateY(118%) rotate(-7deg); transform-origin:50% 100%;
+  transition:transform .45s cubic-bezier(.5,0,.75,0)}
+.g-pic{position:relative; aspect-ratio:1; overflow:hidden; background:#2f3a45}
+.g-pic img{display:block; width:100%; height:100%; object-fit:cover; filter:brightness(.3) sepia(.7) contrast(.6) blur(2.5px); opacity:.25; transition:none}
+.g-pic::after{content:""; position:absolute; inset:0; background:linear-gradient(160deg,#55606a,#2c3640); opacity:.9; transition:none}
+.globe-stage.risen .g-photo{transform:translateY(0) rotate(-4deg); transition:transform 1.15s cubic-bezier(.18,.9,.25,1.05)}
+.globe-stage.developed .g-pic img{filter:none; opacity:1; transition:filter 3.6s ease-out, opacity 2.2s ease-out}
+.globe-stage.developed .g-pic::after{opacity:0; transition:opacity 3s ease-out}
+.g-frost{position:absolute; inset:0; width:100%; height:100%; opacity:0; transition:opacity .5s}
+.g-frost .g-wipe{transform:scaleX(0); transform-box:fill-box; transform-origin:0 50%; transition:none}
+.globe-stage.risen .g-frost{opacity:1; transition:opacity 1.2s ease-out}
+.globe-stage.developed .g-frost .g-wipe{transform:scaleX(1); transition:transform 1.8s cubic-bezier(.45,.1,.35,1)}
+.globe-plaque{position:absolute; left:50%; top:78.4%; transform:translate(-50%,-50%); max-width:54%; padding:1px 9px 2px; border-radius:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  font-family:var(--serif); font-style:italic; font-size:clamp(.66rem,2.6vw,.8rem); color:#4a2e12; background:linear-gradient(180deg,#f6dc96,#d9ac52 55%,#c4923c);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55), 0 1px 2px rgba(40,20,5,.35); opacity:0; transition:opacity .4s; pointer-events:none}
+.globe-stage.developed .globe-plaque:not(.empty):not(:empty){opacity:1; transition:opacity 1s 1.4s}
+.globe-dots{display:flex; justify-content:center; gap:7px; margin:10px 0 0; min-height:7px}
+.globe-dots i{width:7px; height:7px; border-radius:50%; background:currentColor; opacity:.22; transition:opacity .3s, transform .3s}
+.globe-dots i.on{opacity:.75; transform:scale(1.25)}
+.globe-stage.mode-photo,.globe-stage.mode-frost{width:min(340px,80vw)}
+@media (prefers-reduced-motion:reduce){ .g-photo,.g-pic img,.g-pic::after,.g-frost,.g-frost .g-wipe,.globe-plaque{transition:none !important} }
 .sheet-globe .btn{display:block; margin:10px auto 0}
 @media (max-width:720px){ .globe{width:30vw} }
 @media (prefers-reduced-motion:reduce){ .globe .gflakes{display:none} #daylight::after{animation:none} }
@@ -2378,6 +2408,11 @@ body[data-season="fall"] .globe .gflakes circle{fill:#e0782f; stroke:none}
     ocean:     { name: 'Ocean',     bg: '#eaf5fa', accent: '#3a86a8', ink: '#1f3340', sticker: '#f8fcfd', deco: '#c0dceb', tints: ['#d8eef8', '#e4f5ee', '#ece8f8', '#f8f0e4'] },
     sunny:     { name: 'Sunny',     bg: '#fff6d4', accent: '#e09028', ink: '#4a3214', sticker: '#fffcef', deco: '#f8de90', tints: ['#fff0b8', '#ffe2c4', '#eef6cc', '#ffe8e4'] },
     lavender:  { name: 'Petal',     bg: '#f5eef9', accent: '#8a6bb8', ink: '#2e2440', sticker: '#fcf9fe', deco: '#dfd0ee', tints: ['#ebe0f6', '#fce6f0', '#e4eef8', '#f8f0dc'] },
+    frost:       { name: 'Frost',        bg: '#eef4fb', accent: '#3d6ea8', ink: '#243044', sticker: '#f9fcff', deco: '#cfdff1', tints: ['#dde9f7', '#e8eef9', '#e2f0f4', '#f4eef4'] },
+    evergreen:   { name: 'Evergreen',    bg: '#eef5f0', accent: '#2f6b4f', ink: '#1f3328', sticker: '#f9fcfa', deco: '#c9dfd1', tints: ['#d8ebdf', '#f2efdc', '#e2ecf2', '#f6e4e2'] },
+    hearth:      { name: 'Hearth',       bg: '#faf6ef', accent: '#b87333', ink: '#3a3228', sticker: '#fffdf8', deco: '#ebdcc2', tints: ['#f6e6cc', '#fbefd8', '#efe6d8', '#f8e0d4'] },
+    candlelight: { dark: true, name: 'Candlelight', bg: '#1c2433', accent: '#d4a574', ink: '#eef3fb', sticker: '#2a3548', deco: '#34425a', tints: ['#2f3b52', '#3a3548', '#2a4050', '#3d3a4a'] },
+    nordic:      { dark: true, name: 'Nordic Night', bg: '#1a2438', accent: '#7eb0e0', ink: '#e8eef8', sticker: '#2a3954', deco: '#33476a', tints: ['#2a3a58', '#35385a', '#253f55', '#3a3a55'] },
     dusk:      { dark: true, name: 'Dusk', bg: '#2a2038', accent: '#f2b46a', ink: '#faf0e4', sticker: '#3a2e52', deco: '#4a3e68', tints: ['#3a3260', '#4a3060', '#2e4060', '#483858'] },
   };
   const ALIASES = { midnight: 'dusk' }; // older share links
@@ -2434,55 +2469,227 @@ body[data-season="fall"] .globe .gflakes circle{fill:#e0782f; stroke:none}
     return s;
   }
 
+  // ---- colour helpers (palettes are plain hex) ----
+  const rgb = (h) => { h = String(h).replace('#', ''); if (h.length === 3) h = h.replace(/./g, '$&$&'); const n = parseInt(h, 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+  const hex = (a) => '#' + a.map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
+  const mix = (a, b, t) => { const A = rgb(a), B = rgb(b); return hex(A.map((v, i) => v + (B[i] - v) * t)); };
+  const lum = (h) => { const [r, g, b] = rgb(h).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  // Small seeded random so a card's snow, lights and garland always come out the same
+  const rng = (seed) => { let a = (seed * 2654435761) >>> 0 || 1; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+  const f1 = (n) => (+n).toFixed(1);
+  const SERIF = "'Playfair Display', Georgia, 'Times New Roman', serif";
+  const HAND = "Caveat, 'Bradley Hand', 'Segoe Print', cursive";
+  const SANS = "'Source Sans 3', 'Segoe UI', Helvetica, Arial, sans-serif";
+
+  // Point and tangent on a quadratic curve
+  const qpt = (p0, c, p1, t) => [(1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * c[0] + t * t * p1[0], (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * c[1] + t * t * p1[1]];
+  const SWAGS = [[[18, 30], [134, 104], [250, 36]], [[250, 36], [366, 104], [482, 30]]];
+
+  // The garland across the top: pine boughs and coloured lights in winter, a leafy vine and warm fairy lights in fall
+  function garland(autumn, p, R, uid, animate) {
+    const out = [];
+    const BULBS = autumn ? ['#ffd98a', '#ffe6a8', '#ffcf7a'] : ['#e0574f', '#f2c14e', '#5fa8d3', '#7fb069', '#e58fb0'];
+    const LEAVES = autumn ? ['#c8452c', '#e0782f', '#e9a43a', '#a8322a', '#b85c2a'] : ['#2f5d46', '#3d7256', '#24503b', '#4a8263'];
+    for (const [p0, c, p1] of SWAGS) {
+      out.push(`<path d="M${p0} Q${c} ${p1}" fill="none" stroke="${autumn ? '#8a6a48' : '#3a5a44'}" stroke-width="${autumn ? 1.6 : 3}" stroke-linecap="round"/>`);
+      // Foliage tufts along the line
+      const n = autumn ? 17 : 46;
+      for (let i = 0; i <= n; i++) {
+        const t = i / n, [x, y] = qpt(p0, c, p1, t), col = LEAVES[Math.floor(R() * LEAVES.length)];
+        if (autumn) {
+          if (i % 2) continue;
+          const s = 0.75 + R() * 0.35, rot = -60 + R() * 120;
+          out.push(`<path d="${LEAF}" fill="${col}" transform="translate(${f1(x)} ${f1(y + 4)}) rotate(${f1(rot)}) scale(${s.toFixed(2)})"/>`);
+        } else {
+          for (let k = 0; k < 4; k++) {
+            const a = R() * Math.PI * 2, len = 8 + R() * 7;
+            out.push(`<path d="M${f1(x)} ${f1(y)} l${f1(Math.cos(a) * len)} ${f1(Math.sin(a) * len * 0.7)}" stroke="${col}" stroke-width="2.8" stroke-linecap="round"/>`);
+          }
+        }
+      }
+      if (!autumn) for (let i = 1; i < 7; i++) { const [x, y] = qpt(p0, c, p1, i / 7 + 0.04); out.push(`<circle cx="${f1(x + 3)}" cy="${f1(y - 2)}" r="2.6" fill="#c0392b"/><circle cx="${f1(x + 6.5)}" cy="${f1(y - 3.5)}" r="2.3" fill="#d6453a"/>`); }
+      // Bulbs hang just below the line
+      const nb = 6;
+      for (let i = 0; i < nb; i++) {
+        const t = (i + 0.5) / nb, [x, y] = qpt(p0, c, p1, t), col = BULBS[(i + (p0[0] > 200 ? 2 : 0)) % BULBS.length];
+        const tw = animate ? `<animate attributeName="opacity" values=".25;.85;.25" dur="${(2.2 + R() * 1.6).toFixed(1)}s" begin="-${(R() * 3).toFixed(1)}s" repeatCount="indefinite"/>` : '';
+        out.push(`<circle cx="${f1(x)}" cy="${f1(y + 13)}" r="15" fill="url(#${uid}glow)" style="color:${col}" opacity=".55">${tw}</circle>`);
+        out.push(`<rect x="${f1(x - 2.8)}" y="${f1(y + 1)}" width="5.6" height="5" rx="1" fill="${autumn ? '#8a6a48' : '#6b6b5f'}"/>`);
+        out.push(`<ellipse cx="${f1(x)}" cy="${f1(y + 12.5)}" rx="${autumn ? 4 : 5.2}" ry="${autumn ? 5.4 : 7.4}" fill="${col}"/>`);
+        out.push(`<ellipse cx="${f1(x - 1.3)}" cy="${f1(y + 10)}" rx="1.5" ry="2.5" fill="#fff" opacity=".7"/>`);
+      }
+    }
+    // A bow where the two swags meet
+    const bow = autumn ? '#9a7048' : p.accent, bowD = mix(bow, '#000000', 0.25);
+    out.push(`<g transform="translate(250 38)">
+      <path d="M-2 2 L-11 26 L-5 23 L-3 30 L2 6Z M2 2 L12 25 L6 23 L5 30 L-1 6Z" fill="${bowD}"/>
+      <path d="M0 0 C-10 -14 -28 -12 -24 0 C-21 9 -8 6 0 0Z M0 0 C10 -14 28 -12 24 0 C21 9 8 6 0 0Z" fill="${bow}"/>
+      <path d="M-4 -1 C-11 -8 -19 -7 -19 -2 M4 -1 C11 -8 19 -7 19 -2" fill="none" stroke="${mix(bow, '#ffffff', 0.35)}" stroke-width="1.3" stroke-linecap="round"/>
+      <ellipse cx="0" cy="0" rx="5" ry="5.4" fill="${bowD}"/></g>`);
+    return out.join('');
+  }
+
+  // Rolling hills along the bottom, with a few small trees
+  function hills(autumn, p, R) {
+    const dark = !!p.dark;
+    const back = dark ? mix(p.bg, p.deco, 0.75) : autumn ? mix(p.deco, p.accent, 0.18) : mix(p.deco, p.bg, 0.15);
+    const midH = dark ? mix(p.deco, '#c9d2e6', 0.25) : autumn ? mix(p.deco, p.bg, 0.25) : mix(p.deco, p.bg, 0.55);
+    const front = dark ? mix(p.deco, '#e4e9f4', 0.42) : autumn ? mix(p.bg, p.deco, 0.5) : mix(p.bg, '#ffffff', 0.75);
+    const tree = dark ? mix(p.bg, p.deco, 0.35) : autumn ? mix(p.accent, p.ink, 0.15) : mix(p.deco, p.ink, 0.38);
+    const out = [];
+    out.push(`<path d="M0 548 C70 512 150 520 220 540 C300 562 380 506 500 530 V700 H0Z" fill="${back}"/>`);
+    // Trees on the far hill
+    const spots = [[44, 530, 1], [70, 527, 0.75], [430, 520, 0.9], [458, 524, 1.15], [404, 527, 0.7]];
+    for (const [x, y, s] of spots) {
+      if (autumn) out.push(`<rect x="${x - 1.2}" y="${y - 6 * s}" width="2.4" height="${10 * s}" fill="${mix(tree, '#000000', 0.2)}"/><circle cx="${x}" cy="${y - 14 * s}" r="${10 * s}" fill="${R() < 0.5 ? mix(p.accent, p.bg, 0.15) : mix(p.deco, p.accent, 0.55)}"/>`);
+      else out.push(`<path d="M${x} ${y - 34 * s} L${x + 9 * s} ${y - 14 * s} H${x + 5 * s} L${x + 12 * s} ${y + 2} H${x - 12 * s} L${x - 5 * s} ${y - 14 * s} H${x - 9 * s}Z" fill="${tree}"/>
+        <path d="M${x} ${y - 34 * s} L${x + 4 * s} ${y - 25 * s} Q${x} ${y - 27 * s} ${x - 4 * s} ${y - 25 * s}Z" fill="${dark ? '#e8e4f4' : '#ffffff'}" opacity=".9"/>`);
+    }
+    out.push(`<path d="M0 588 C90 560 170 566 260 584 C340 600 420 566 500 576 V700 H0Z" fill="${midH}"/>`);
+    out.push(`<path d="M0 622 C110 600 200 606 270 616 C360 628 430 604 500 610 V700 H0Z" fill="${front}"/>`);
+    out.push(`<path d="M0 622 C110 600 200 606 270 616 C360 628 430 604 500 610" fill="none" stroke="${dark ? '#ffffff' : autumn ? p.deco : '#ffffff'}" stroke-opacity="${dark ? 0.25 : 0.9}" stroke-width="2"/>`);
+    return { svg: out.join(''), front };
+  }
+
+  // Snow (or leaves) drifting down the card; animated covers loop it slowly
+  function drift(autumn, p, R, animate) {
+    const flakes = [];
+    const col = p.dark ? '#ffffff' : autumn ? p.deco : mix(p.deco, p.accent, 0.12);
+    for (let i = 0; i < (autumn ? 22 : 46); i++) {
+      const x = 28 + R() * 444, y = R() * 700, r = 1 + R() * R() * 3.4;
+      if (!animate && y > 82 && y < 212 && x > 80 && x < 420) continue;
+      if (autumn) flakes.push(`<path d="${LEAF}" fill="${p.tints[i % p.tints.length]}" stroke="${p.deco}" stroke-width="1" transform="translate(${f1(x)} ${f1(y)}) rotate(${Math.round(R() * 360)}) scale(${(0.5 + R() * 0.45).toFixed(2)})"/>`);
+      else if (i % 9 === 0 && (y > 240 || y < 60)) flakes.push(`<path d="${FLAKE}" fill="none" stroke="${col}" stroke-width="1.6" stroke-linecap="round" opacity=".85" transform="translate(${f1(x)} ${f1(y)}) rotate(${Math.round(R() * 60)}) scale(${(0.6 + R() * 0.5).toFixed(2)})"/>`);
+      else flakes.push(`<circle cx="${f1(x)}" cy="${f1(y)}" r="${r.toFixed(2)}" fill="${col}" opacity="${(0.45 + R() * 0.5).toFixed(2)}"/>`);
+    }
+    const set = flakes.join('');
+    if (!animate) return `<g>${set}</g>`;
+    return `<g><animateTransform attributeName="transform" type="translate" from="0 0" to="0 700" dur="${autumn ? 46 : 38}s" repeatCount="indefinite"/>
+      <g>${set}</g><g transform="translate(0 -700)">${set}</g></g>`;
+  }
+
   function renderCard(raw, uid = 'c') {
     const state = normalize(raw);
     const p = PALETTES[state.palette];
     const tc = state.titleCase !== false ? titleCase : (x) => x;
-    const icons = state.icons, seed = state.seed || 1;
-    const title = tc(state.title || 'Happy Holidays');
-    const autumn = (window.CARD && window.CARD.occasion) === 'thanksgiving';
-    const kicker = tc(state.kicker ?? (autumn ? 'With Gratitude' : 'Warm Wishes'));
+    const icons = state.icons, seed = state.seed || 1, R = rng(seed);
+    const autumn = state.autumn ?? ((window.CARD && window.CARD.occasion) === 'thanksgiving');
+    const title = tc(state.title || (autumn ? 'Happy Thanksgiving' : 'Happy Holidays'));
+    const kicker = tc(state.kicker ?? (autumn ? 'With Gratitude' : 'Warm Wishes')).toUpperCase();
     const tag = tc(state.tagline || '');
+    const animate = !!state.animate;
+    const dark = !!p.dark;
+    const top = dark ? mix(p.bg, '#0d0a18', 0.35) : mix(p.bg, p.deco, 0.42);
+    const ground = hills(autumn, p, rng(seed + 7));
     const out = [];
-    out.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 700" width="500" height="700" font-family="Georgia, 'Times New Roman', serif">`);
-    out.push(`<defs><pattern id="${uid}grain" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="${p.ink}" opacity=".05"/><circle cx="10" cy="11" r=".7" fill="${p.ink}" opacity=".04"/></pattern></defs>`);
-    out.push(`<rect width="500" height="700" rx="22" fill="${p.bg}"/><rect width="500" height="700" rx="22" fill="url(#${uid}grain)"/>`);
-    for (const [x, y, s, r] of DECO) out.push(autumn
-      ? `<path d="${LEAF}" fill="${p.deco}" transform="translate(${x} ${y}) rotate(${r}) scale(${s * 1.6})"/>`
-      : `<path d="${FLAKE}" fill="none" stroke="${p.deco}" stroke-width="1.5" stroke-linecap="round" transform="translate(${x} ${y}) rotate(${r}) scale(${s * 1.6})"/>`);
-    out.push(`<rect x="20" y="20" width="460" height="660" rx="16" fill="none" stroke="${p.accent}" stroke-width="2.5" stroke-dasharray="1 9" stroke-linecap="round"/>`);
+    out.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 700" width="500" height="700" font-family="${SERIF}">`);
+    out.push(`<defs>
+      <clipPath id="${uid}clip"><rect width="500" height="700" rx="22"/></clipPath>
+      <linearGradient id="${uid}sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset=".55" stop-color="${p.bg}"/><stop offset="1" stop-color="${p.bg}"/></linearGradient>
+      <radialGradient id="${uid}halo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${dark ? p.accent : '#ffffff'}" stop-opacity="${dark ? 0.32 : 0.95}"/><stop offset=".6" stop-color="${dark ? p.accent : '#ffffff'}" stop-opacity="${dark ? 0.1 : 0.45}"/><stop offset="1" stop-color="${dark ? p.accent : '#ffffff'}" stop-opacity="0"/></radialGradient>
+      <radialGradient id="${uid}glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="currentColor" stop-opacity=".9"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient>
+      <radialGradient id="${uid}vig" cx=".5" cy=".45" r=".75"><stop offset=".6" stop-color="${p.ink}" stop-opacity="0"/><stop offset="1" stop-color="${p.ink}" stop-opacity="${dark ? 0.35 : 0.1}"/></radialGradient>
+      <filter id="${uid}soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5"/></filter>
+      <pattern id="${uid}grain" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="${p.ink}" opacity=".05"/><circle cx="10" cy="11" r=".7" fill="${p.ink}" opacity=".04"/></pattern>
+      ${animate ? `<linearGradient id="${uid}shine" gradientUnits="userSpaceOnUse" x1="-200" y1="0" x2="-40" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity="${dark ? 0.5 : 0.75}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+        <animateTransform attributeName="gradientTransform" type="translate" values="0 0;760 0;760 0" keyTimes="0;.45;1" dur="7s" begin=".9s" repeatCount="indefinite"/></linearGradient>` : ''}
+    </defs>`);
+    out.push(`<g clip-path="url(#${uid}clip)">`);
+    out.push(`<rect width="500" height="700" fill="url(#${uid}sky)"/>`);
+    if (dark) for (let i = 0; i < 26; i++) { const r2 = rng(seed + 31 + i); out.push(`<circle cx="${f1(30 + r2() * 440)}" cy="${f1(70 + r2() * 300)}" r="${(0.6 + r2()).toFixed(2)}" fill="#fff" opacity="${(0.3 + r2() * 0.5).toFixed(2)}"/>`); }
+    out.push(drift(autumn, p, rng(seed + 3), animate));
+    out.push(ground.svg);
+    out.push(`<rect width="500" height="700" fill="url(#${uid}grain)"/><rect width="500" height="700" fill="url(#${uid}vig)"/>`);
+    out.push(`</g>`);
 
-    if (kicker) out.push(`<text x="250" y="80" text-anchor="middle" font-size="15" letter-spacing="3" fill="${p.accent}">${esc(kicker)}</text>`);
-    out.push(`<text x="250" y="134" text-anchor="middle" font-size="${fitSize(title, 48, 430, 0.5)}" font-style="italic" fill="${p.ink}">${esc(title)}</text>`);
-    out.push(`<g transform="translate(250 164)"><path d="M-70 0 H-16 M16 0 H70" stroke="${p.accent}" stroke-width="2" stroke-linecap="round"/><path d="${LEAF}" fill="${p.accent}" transform="scale(1.05)"/></g>`);
+    // Frame: a fine double rule, with small corner ornaments at the bottom
+    out.push(`<rect x="14" y="14" width="472" height="672" rx="15" fill="none" stroke="${p.accent}" stroke-width="1.6" stroke-opacity=".55"/>`);
+    out.push(`<rect x="21" y="21" width="458" height="658" rx="11" fill="none" stroke="${p.accent}" stroke-width=".8" stroke-opacity=".35"/>`);
+    out.push(garland(autumn, p, rng(seed + 11), uid, animate));
 
-    if (!icons.length) out.push(`<text x="250" y="384" text-anchor="middle" font-size="20" font-style="italic" fill="${p.accent}" opacity=".7">Pick a Few Icons</text>`);
+    // Kicker, title, and an emblem under it (their initials as a little wax seal when there are any)
+    const ky = 108;
+    out.push(`<g font-family="${SANS}" font-weight="600" fill="${p.accent}"><text x="250" y="${ky}" text-anchor="middle" font-size="12.5" letter-spacing="4.2">${esc(kicker)}</text></g>`);
+    const kw = kicker.length * 9.2 / 2 + 14;
+    out.push(`<path d="M${f1(250 - kw - 30)} ${ky - 4.5} H${f1(250 - kw)} M${f1(250 + kw)} ${ky - 4.5} H${f1(250 + kw + 30)}" stroke="${p.accent}" stroke-width="1.1" stroke-opacity=".6" stroke-linecap="round"/>`);
+    const ts = fitSize(title, 54, 410, 0.47);
+    const ty = 164;
+    out.push(`<text x="251.5" y="${ty + 2.5}" text-anchor="middle" font-size="${ts}" font-style="italic" font-weight="500" fill="${p.accent}" opacity=".22">${esc(title)}</text>`);
+    out.push(`<text x="250" y="${ty}" text-anchor="middle" font-size="${ts}" font-style="italic" font-weight="500" fill="${p.ink}">${esc(title)}</text>`);
+    if (animate) out.push(`<text x="250" y="${ty}" text-anchor="middle" font-size="${ts}" font-style="italic" font-weight="500" fill="url(#${uid}shine)">${esc(title)}</text>`);
+    const ini = String(state.initials || '').slice(0, 3), dy = 203;
+    out.push(`<path d="M168 ${dy} H${ini ? 228 : 232} M${ini ? 272 : 268} ${dy} H332" stroke="${p.accent}" stroke-width="1.6" stroke-linecap="round" stroke-opacity=".75"/>`);
+    out.push(`<circle cx="160" cy="${dy}" r="2.2" fill="${p.accent}" opacity=".7"/><circle cx="340" cy="${dy}" r="2.2" fill="${p.accent}" opacity=".7"/>`);
+    if (ini) {
+      const wax = autumn ? '#a8322a' : dark ? p.accent : mix(p.accent, '#1a1020', 0.18), waxL = mix(wax, '#ffffff', dark ? 0.55 : 0.62), waxD = mix(wax, '#000000', 0.35);
+      out.push(`<g transform="translate(250 ${dy}) scale(.82)">
+        <circle cx="1.5" cy="2.5" r="20" fill="${p.ink}" opacity=".18" filter="url(#${uid}soft)"/>
+        <path d="M0 -20 C7 -21 11 -16 16 -14 C21 -11 19 -5 21 0 C22 6 17 9 15 14 C12 19 6 18 0 21 C-6 19 -12 20 -15 14 C-19 9 -22 6 -20 0 C-21 -6 -21 -11 -16 -14 C-11 -17 -7 -21 0 -20Z" fill="${wax}"/>
+        <circle r="13.5" fill="none" stroke="${waxL}" stroke-width="1.4" opacity=".75"/>
+        <path d="M-12 -9 A15 15 0 0 1 4 -14" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/>
+        <text y="${ini.length > 2 ? 4.4 : 5.4}" dx=".7" dy=".8" text-anchor="middle" font-size="${[0, 17, 13.5, 10.5][ini.length]}" font-weight="700" fill="${waxD}">${esc(ini)}</text><text y="${ini.length > 2 ? 4.4 : 5.4}" text-anchor="middle" font-size="${[0, 17, 13.5, 10.5][ini.length]}" font-weight="700" fill="${waxL}">${esc(ini)}</text></g>`);
+    } else if (autumn) out.push(`<path d="${LEAF}" fill="${p.accent}" transform="translate(250 ${dy}) scale(1.05)"/>`);
+    else out.push(`<path d="${FLAKE}" fill="none" stroke="${p.accent}" stroke-width="1.8" stroke-linecap="round" transform="translate(250 ${dy}) scale(.95)"/>`);
+
+    // Icons: die-cut stickers, the spotlight one glowing a little
+    if (!icons.length) out.push(`<text x="250" y="384" text-anchor="middle" font-size="22" font-style="italic" fill="${p.accent}" opacity=".75">Pick a Few Icons</text>`);
     const L = LAYOUTS[icons.length];
+    const spot = [1, 3, 5, 7].includes(icons.length);
     icons.forEach((key, i) => {
-      const [x, y, s, r0] = L[i];
+      const [x0, y0, s0, r0] = L[i];
+      const x = 250 + (x0 - 250) * 0.97, y = 222 + (y0 - 190) * 0.9, s = s0 * 0.9;
       const r = r0 + jitter(seed, i);
       const framed = state.style !== 'plain';
-      const inner = framed ? 0.7 : 1;
-      const k = (s * inner) / 100, off = (s - s * inner) / 2;
-      out.push(`<g transform="translate(${x - s / 2} ${y - s / 2}) rotate(${r.toFixed(1)} ${s / 2} ${s / 2})">`);
+      const isSpot = spot && i === 0;
+      if (isSpot) out.push(`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(s * 0.86)}" fill="url(#${uid}halo)"/>`);
+      out.push(`<g transform="translate(${f1(x - s / 2)} ${f1(y - s / 2)}) rotate(${r.toFixed(1)} ${f1(s / 2)} ${f1(s / 2)})">`);
+      const c = s / 2;
       if (framed) {
         const fill = state.style === 'tinted' ? p.tints[i % p.tints.length] : p.sticker;
-        out.push(`<circle cx="${s / 2 + 3}" cy="${s / 2 + 5}" r="${s * 0.5}" fill="${p.deco}"/>`);
-        out.push(`<circle cx="${s / 2}" cy="${s / 2}" r="${s * 0.5}" fill="${fill}" stroke="${p.accent}" stroke-width="2" stroke-opacity=".35"/>`);
-        out.push(`<circle cx="${s / 2}" cy="${s / 2}" r="${s * 0.5 - 6}" fill="none" stroke="${p.accent}" stroke-width="1.2" stroke-opacity=".18" stroke-dasharray="3 5"/>`);
+        const edge = mix(fill, p.deco, dark ? 0.35 : 0.55);
+        const gid = `${uid}st${i}`;
+        out.push(`<defs><radialGradient id="${gid}" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="${mix(fill, '#ffffff', dark ? 0.08 : 0.6)}"/><stop offset=".7" stop-color="${fill}"/><stop offset="1" stop-color="${edge}"/></radialGradient></defs>`);
+        out.push(`<circle cx="${f1(c + 2)}" cy="${f1(c + s * 0.05)}" r="${f1(c)}" fill="${p.ink}" opacity="${dark ? 0.5 : 0.2}" filter="url(#${uid}soft)"/>`);
+        out.push(`<circle cx="${f1(c)}" cy="${f1(c)}" r="${f1(c)}" fill="${dark ? mix(p.sticker, '#ffffff', 0.12) : '#ffffff'}"/>`);
+        out.push(`<circle cx="${f1(c)}" cy="${f1(c)}" r="${f1(c - s * 0.05)}" fill="url(#${gid})"/>`);
+        out.push(`<circle cx="${f1(c)}" cy="${f1(c)}" r="${f1(c - s * 0.05)}" fill="none" stroke="${p.accent}" stroke-width="1.4" stroke-opacity=".28"/>`);
+        out.push(`<circle cx="${f1(c)}" cy="${f1(c)}" r="${f1(c - s * 0.1)}" fill="none" stroke="${p.accent}" stroke-width="1" stroke-opacity=".2" stroke-dasharray="2 5" stroke-linecap="round"/>`);
+      } else {
+        out.push(`<ellipse cx="${f1(c)}" cy="${f1(s * 0.93)}" rx="${f1(s * 0.34)}" ry="${f1(s * 0.06)}" fill="${p.ink}" opacity="${dark ? 0.4 : 0.14}" filter="url(#${uid}soft)"/>`);
+        if (dark) out.push(`<circle cx="${f1(c)}" cy="${f1(c)}" r="${f1(s * 0.46)}" fill="${p.deco}" opacity=".75"/>`);
       }
-      if (!framed && p.dark) out.push(`<circle cx="${s / 2}" cy="${s / 2}" r="${s * 0.46}" fill="${p.deco}" opacity=".75"/>`);
-      out.push(`<g transform="translate(${off} ${off}) scale(${k.toFixed(3)})">${iconSVG(key, uid)}</g></g>`);
+      const inner = framed ? 0.68 : 1, k = (s * inner) / 100, off = (s - s * inner) / 2;
+      out.push(`<g transform="translate(${f1(off)} ${f1(off)}) scale(${k.toFixed(3)})">${iconSVG(key, uid)}</g>`);
+      if (framed) out.push(`<path d="M${f1(c - c * 0.62)} ${f1(c - c * 0.5)} A${f1(c * 0.8)} ${f1(c * 0.8)} 0 0 1 ${f1(c - c * 0.05)} ${f1(c - c * 0.8)}" fill="none" stroke="#fff" stroke-opacity="${dark ? 0.25 : 0.8}" stroke-width="${f1(Math.max(2, s * 0.025))}" stroke-linecap="round"/>`);
+      out.push(`</g>`);
+      if (isSpot) for (const [dx, dy2, z] of [[0.56, -0.42, 1], [-0.6, -0.3, 0.7], [0.62, 0.34, 0.6]]) {
+        const sx = x + dx * s, sy = y + dy2 * s, q = 7 * z;
+        out.push(`<path d="M${f1(sx)} ${f1(sy - q)} Q${f1(sx)} ${f1(sy)} ${f1(sx + q)} ${f1(sy)} Q${f1(sx)} ${f1(sy)} ${f1(sx)} ${f1(sy + q)} Q${f1(sx)} ${f1(sy)} ${f1(sx - q)} ${f1(sy)} Q${f1(sx)} ${f1(sy)} ${f1(sx)} ${f1(sy - q)}Z" fill="${dark ? '#fff4d6' : p.accent}" opacity="${dark ? 0.9 : 0.7}"/>`);
+      }
     });
 
-    if (tag) out.push(`<text x="250" y="610" text-anchor="middle" font-size="${fitSize(tag, 25, 420, 0.48)}" font-style="italic" fill="${p.ink}">${esc(tag)}</text>`);
-    const bits = [];
-    if (state.to) bits.push(`For ${tc(state.to)}`);
-    if (state.from) bits.push(`From ${tc(state.from)}`);
-    if (bits.length) {
-      const line = bits.join('  ·  ');
-      out.push(`<text x="250" y="648" text-anchor="middle" font-size="${fitSize(line, 17, 400, 0.5)}" letter-spacing="1.5" fill="${p.accent}">${esc(line)}</text>`);
+    // Bottom: the line under the icons, a ribbon with their name, and who it's from
+    const to = state.to ? tc(state.to) : '';
+    const ribbonText = to ? `For ${to}` : tag;
+    const tagLine = to ? tag : '';
+    if (tagLine) out.push(`<text x="250" y="592" text-anchor="middle" font-size="${fitSize(tagLine, 24, 400, 0.47)}" font-style="italic" fill="${dark ? p.ink : mix(p.ink, p.accent, 0.15)}">${esc(tagLine)}</text>`);
+    if (ribbonText) {
+      const fs = Math.min(to ? 34 : 28, Math.floor(300 / Math.max(1, ribbonText.length * 0.42)));
+      const w = Math.max(190, Math.min(380, ribbonText.length * fs * 0.42 + 76)), x1 = 250 - w / 2, x2 = 250 + w / 2, cy = 632, h = 40;
+      const rib = autumn ? p.accent : mix(p.accent, '#7a1f2b', dark ? 0 : 0.12), ribD = mix(rib, '#000000', 0.28), ribDD = mix(rib, '#000000', 0.45);
+      const darkTxt = p.dark ? mix(p.bg, '#000000', 0.2) : p.ink, cr = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+      const txt = cr(rib, '#fffaf2') >= cr(rib, darkTxt) ? '#fffaf2' : darkTxt; // whichever reads better on the ribbon
+      out.push(`<g>
+        <path d="M${f1(x1 + 14)} ${cy - h / 2 + 9} H${f1(x1 - 34)} L${f1(x1 - 20)} ${cy + 4} L${f1(x1 - 34)} ${cy + h / 2 + 9} H${f1(x1 + 14)}Z" fill="${ribD}"/>
+        <path d="M${f1(x2 - 14)} ${cy - h / 2 + 9} H${f1(x2 + 34)} L${f1(x2 + 20)} ${cy + 4} L${f1(x2 + 34)} ${cy + h / 2 + 9} H${f1(x2 - 14)}Z" fill="${ribD}"/>
+        <path d="M${f1(x1)} ${cy + h / 2} L${f1(x1 + 14)} ${cy + h / 2 + 9} V${cy + h / 2 - 2}Z M${f1(x2)} ${cy + h / 2} L${f1(x2 - 14)} ${cy + h / 2 + 9} V${cy + h / 2 - 2}Z" fill="${ribDD}"/>
+        <path d="M${f1(x1)} ${cy - h / 2} Q250 ${cy - h / 2 - 7} ${f1(x2)} ${cy - h / 2} V${cy + h / 2} Q250 ${cy + h / 2 - 7} ${f1(x1)} ${cy + h / 2}Z" fill="${rib}"/>
+        <path d="M${f1(x1 + 6)} ${cy - h / 2 + 4} Q250 ${cy - h / 2 - 3} ${f1(x2 - 6)} ${cy - h / 2 + 4}" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1.2" stroke-dasharray="3 3"/>
+        <path d="M${f1(x1 + 6)} ${cy + h / 2 - 4} Q250 ${cy + h / 2 - 11} ${f1(x2 - 6)} ${cy + h / 2 - 4}" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1.2" stroke-dasharray="3 3"/>
+        <text x="250" y="${cy + fs * 0.3}" text-anchor="middle" font-family="${HAND}" font-weight="600" font-size="${fs}" fill="${txt}">${esc(ribbonText)}</text></g>`);
     }
+    const foot = [state.from ? `From ${tc(state.from)}` : '', state.place || '', state.when || ''].filter(Boolean).join('  ·  ').toUpperCase();
+    if (foot) out.push(`<text x="250" y="${ribbonText ? 674 : 650}" text-anchor="middle" font-family="${SANS}" font-weight="600" font-size="${Math.min(11.5, Math.floor(380 / Math.max(1, foot.length * 0.62)))}" letter-spacing="2.4" fill="${dark ? '#fff3df' : mix(p.accent, p.ink, 0.2)}">${esc(foot)}</text>`);
     out.push(`</svg>`);
     return out.join('');
   }
@@ -2741,6 +2948,74 @@ function applyDaylight() {
 }
 setInterval(applyDaylight, 5 * 60 * 1000);
 
+/* ---------- snow globe memories ---------- */
+// Built-in snapshots for the public sample (and anyone without a photo to hand). Real cards use their own photos.
+const GLOBE_ART = {
+  window: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2a4d"/><stop offset=".7" stop-color="#3e5688"/><stop offset="1" stop-color="#6d84b3"/></linearGradient>
+      <radialGradient id="warm" cx=".5" cy="1" r=".9"><stop offset="0" stop-color="#ffcf8a" stop-opacity=".75"/><stop offset=".55" stop-color="#ffb46a" stop-opacity=".18"/><stop offset="1" stop-color="#ffb46a" stop-opacity="0"/></radialGradient>
+      <radialGradient id="moon" cx=".5" cy=".5" r=".5"><stop offset=".55" stop-color="#fff8e4"/><stop offset="1" stop-color="#fff8e4" stop-opacity="0"/></radialGradient>
+      <radialGradient id="bulb" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe3a0" stop-opacity=".95"/><stop offset="1" stop-color="#ffe3a0" stop-opacity="0"/></radialGradient>
+      <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a6440"/><stop offset="1" stop-color="#6e4024"/></linearGradient>
+    </defs>
+    <rect width="300" height="300" fill="#5a3826"/>
+    <rect x="28" y="22" width="244" height="206" rx="6" fill="url(#sky)"/>
+    <circle cx="214" cy="70" r="30" fill="url(#moon)"/><circle cx="214" cy="70" r="16" fill="#fff6dc"/>
+    ${[[60, 50], [96, 38], [130, 64], [172, 44], [250, 112], [80, 96], [238, 30]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.3" fill="#fff" opacity=".8"/>`).join("")}
+    <path d="M28 176 Q90 150 150 168 T272 160 V228 H28Z" fill="#cbd9ee"/>
+    <path d="M28 196 Q110 176 180 192 T272 186 V228 H28Z" fill="#eef4fb"/>
+    ${[[62, 172, 1.1], [92, 166, 0.8], [226, 164, 1.2], [252, 170, 0.85], [196, 172, 0.7]].map(([x, y, s]) => `<path d="M${x} ${y - 54 * s} L${x + 15 * s} ${y - 22 * s} H${x + 8 * s} L${x + 20 * s} ${y} H${x - 20 * s} L${x - 8 * s} ${y - 22 * s} H${x - 15 * s}Z" fill="#2b4a5e"/><path d="M${x} ${y - 54 * s} L${x + 6 * s} ${y - 40 * s} Q${x} ${y - 43 * s} ${x - 6 * s} ${y - 40 * s}Z" fill="#f4f8fc"/>`).join("")}
+    ${Array.from({ length: 36 }, (_, i) => `<circle cx="${34 + ((i * 53) % 232)}" cy="${28 + ((i * 89) % 190)}" r="${1 + (i % 3) * 0.7}" fill="#fff" opacity="${0.55 + (i % 4) * 0.1}"/>`).join("")}
+    <path d="M28 22 H272 V228 H28Z M146 22 H154 V228 H146Z M28 121 H272 V129 H28Z" fill="none"/>
+    <rect x="146" y="22" width="8" height="206" fill="url(#wood)"/><rect x="28" y="121" width="244" height="8" fill="url(#wood)"/>
+    <rect x="20" y="14" width="260" height="222" rx="8" fill="none" stroke="url(#wood)" stroke-width="14"/>
+    <path d="M30 120 q14 -8 30 0 q12 -6 22 0 V121 H30Z M156 120 q16 -9 34 0 q10 -5 22 0 V121 H156Z M30 226 q20 -12 44 -2 q14 -8 30 2 V228 H30Z" fill="#fff"/>
+    <path d="M14 16 Q80 52 150 22 Q220 52 286 16" fill="none" stroke="#3a4a3a" stroke-width="2"/>
+    ${[[40, 28], [72, 38], [104, 39], [128, 31], [172, 31], [196, 39], [228, 38], [260, 28]].map(([x, y], i) => `<circle cx="${x}" cy="${y + 9}" r="13" fill="url(#bulb)"/><ellipse cx="${x}" cy="${y + 8}" rx="4.5" ry="6.5" fill="${["#ffd27a", "#ff9a8a", "#9fd3ff", "#bfe39a"][i % 4]}"/>`).join("")}
+    <rect x="0" y="236" width="300" height="64" fill="#7a4a2c"/><rect x="0" y="236" width="300" height="10" fill="#9a6440"/>
+    <rect width="300" height="300" fill="url(#warm)"/>
+    <g transform="translate(92 196)">
+      <path d="M0 0 L5 46 Q6 54 14 54 H38 Q46 54 47 46 L52 0Z" fill="#c8453b"/><path d="M52 12 Q68 12 67 26 Q66 38 50 38" fill="none" stroke="#c8453b" stroke-width="7"/>
+      <ellipse cx="26" cy="0" rx="26" ry="5.5" fill="#f2e2cc"/><ellipse cx="26" cy="1" rx="21" ry="3.6" fill="#6a3a22"/>
+      <rect x="14" y="-6" width="9" height="7" rx="2.5" fill="#fffaf2"/><rect x="25" y="-8" width="9" height="7" rx="2.5" fill="#ffe4ea"/>
+      <path d="M18 -14 q-6 -10 0 -20 M32 -16 q-6 -10 0 -20" stroke="#fff" stroke-opacity=".7" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <path d="M10 18 l4 26" stroke="#fff" stroke-opacity=".35" stroke-width="4" stroke-linecap="round"/></g>
+    <g transform="translate(162 202)">
+      <path d="M0 0 L4 40 Q5 48 13 48 H35 Q43 48 44 40 L48 0Z" fill="#f4ead8"/><path d="M48 10 Q62 10 61 22 Q60 33 46 33" fill="none" stroke="#f4ead8" stroke-width="6.5"/>
+      <path d="M2 18 H46" stroke="#5d8fb3" stroke-width="5"/><ellipse cx="24" cy="0" rx="24" ry="5" fill="#fffaf0"/><ellipse cx="24" cy="1" rx="19" ry="3.3" fill="#7a4428"/>
+      <path d="M18 -12 q-6 -10 0 -20" stroke="#fff" stroke-opacity=".7" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>
+    <g transform="translate(236 214)"><circle cx="8" cy="-10" r="22" fill="url(#bulb)"/><rect x="0" y="0" width="16" height="30" rx="2" fill="#fbf1de"/><path d="M8 -12 q5 6 0 11 q-5 -5 0 -11z" fill="#ffc24a"/><rect x="7.2" y="-3" width="1.6" height="4" fill="#3a2a20"/></g>
+  </svg>`,
+};
+const GLOBE_ART_NAMES = { window: "Cocoa by the Window" };
+const artSrc = (src) => {
+  const m = /^art:([a-z-]+)$/.exec(String(src || ""));
+  return m && GLOBE_ART[m[1]] ? "data:image/svg+xml;charset=utf-8," + encodeURIComponent(GLOBE_ART[m[1]]()) : "";
+};
+const photoSrc = (src) => artSrc(src) || safeUrl(src || "");
+// What rises out of the snow: the globe's own photos, else the Photos gift's, else nothing (their name in the frost instead)
+function globeMemories() {
+  const G = C.globe || {};
+  const own = (G.items || []).map((p) => ({ src: photoSrc(p.src), caption: p.caption || "" })).filter((p) => p.src);
+  if (own.length) return own;
+  if (on("photos")) return ((C.photos && C.photos.items) || []).map((p) => ({ src: photoSrc(p.src), caption: p.caption || "" })).filter((p) => p.src);
+  return [];
+}
+function globeMode() {
+  const r = (C.globe && C.globe.reveal) || "photo";
+  if (r === "message") return "message";
+  if (r === "frost") return "frost";
+  return globeMemories().length ? "photo" : "frost";
+}
+const frostWords = () => {
+  const own = String((C.globe && C.globe.frost) || "").trim();
+  if (own) return own;
+  const to = String(C.to || "").trim();
+  return `${to && !/^(them|someone)$/i.test(to) ? to.split(/\s+/)[0] : "you"} ♡`;
+};
+let globeKeepsake = ""; // the photo last seen in the globe, which the desk globe keeps showing
+
 /* ---------- snow globe ---------- */
 // One drawing serves the desk and the opened gift. The open globe is split into a back layer (scene) and a front
 // layer (glass + wooden base), with the falling snow drawn on a canvas in between.
@@ -2785,7 +3060,9 @@ function globeSVG(u, scene, layer) {
       <rect class="desk-winter" x="20" y="14" width="100" height="100" fill="url(#${u}sw)"/>
       <path class="desk-fall" d="M18 93 Q70 79 122 93 V118 H18 Z" fill="#d68d45"/><path class="desk-fall" d="M18 100 Q70 90 122 100 V118 H18 Z" fill="#b96f33"/>
       <path class="desk-winter" d="M18 93 Q70 79 122 93 V118 H18 Z" fill="#fbfdff"/><path class="desk-winter" d="M18 100 Q70 90 122 100 V118 H18 Z" fill="#dbe7f4"/>
-      ${globeScene(scene)}${flakes}
+      ${globeScene(scene)}${layer === "desk" && globeKeepsake ? `<g transform="translate(70 70) rotate(-5)"><rect x="-17" y="-24" width="34" height="40" rx="1" fill="#fffdf8" stroke="rgba(60,40,20,.25)" stroke-width=".6"/>
+        <image href="${globeKeepsake}" x="-14" y="-21" width="28" height="28" preserveAspectRatio="xMidYMid slice"/></g>
+        <path class="desk-winter" d="M18 93 Q70 79 122 93 V118 H18 Z" fill="#fbfdff"/><path class="desk-fall" d="M18 93 Q70 79 122 93 V118 H18 Z" fill="#d68d45"/>` : ""}${flakes}
     </g>`;
   const front = `<defs><radialGradient id="${u}g" cx="34%" cy="28%" r="78%"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".42" stop-color="#fff" stop-opacity=".06"/><stop offset=".9" stop-color="#a9c6e2" stop-opacity=".18"/><stop offset="1" stop-color="#7d9cc0" stop-opacity=".42"/></radialGradient>
       <linearGradient id="${u}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a36a3e"/><stop offset="1" stop-color="#6b3e22"/></linearGradient></defs>
@@ -2797,13 +3074,18 @@ function globeSVG(u, scene, layer) {
     <path d="M25 126 Q70 136 115 126" fill="none" stroke="#e8b84e" stroke-width="2.4" opacity=".85"/>
     <path d="M70 145 c-4 -3 -7 -5 -7 -8 a3.2 3.2 0 0 1 7 -1.2 a3.2 3.2 0 0 1 7 1.2 c0 3 -3 5 -7 8z" fill="#c0455c"/>`;
   const wrap = (inner) => svgEl(`<svg viewBox="0 0 140 160" aria-hidden="true">${inner}</svg>`);
+  // The snowy (or leafy) mound alone, drawn over the photo so it can rise out of it. Sized to the glass's box.
+  if (layer === "mound") return svgEl(`<svg class="g-mound" viewBox="20 14 100 100" preserveAspectRatio="none" aria-hidden="true">
+    <path class="desk-fall" d="M18 93 Q70 79 122 93 V118 H18 Z" fill="#d68d45"/><path class="desk-fall" d="M18 100 Q70 90 122 100 V118 H18 Z" fill="#b96f33"/>
+    <path class="desk-winter" d="M18 93 Q70 79 122 93 V118 H18 Z" fill="#fbfdff"/><path class="desk-winter" d="M18 100 Q70 90 122 100 V118 H18 Z" fill="#dbe7f4"/>
+    <path class="desk-winter" d="M18 93 Q70 79 122 93" fill="none" stroke="#c9d9ec" stroke-width=".8"/></svg>`);
   return layer === "back" ? wrap(back) : layer === "front" ? wrap(front) : wrap(back + front);
 }
 let globeDrawn = "";
 function paintGlobe() {
   const scene = (C.globe && C.globe.scene) === "tree" ? "tree" : "cabin";
-  if (globeDrawn === scene) return;
-  globeDrawn = scene;
+  if (globeDrawn === scene + globeKeepsake) return;
+  globeDrawn = scene + globeKeepsake;
   $(".globe .float").replaceChildren(globeSVG("dg", scene, "desk"));
 }
 
@@ -3039,13 +3321,37 @@ let cleanup = null;
 let coverSeen = false;
 // Only icons that still exist count, so an older card that used a removed icon still opens cleanly.
 const coverOn = () => on("cover") && !!window.CardRender && Array.isArray(C.cover.icons) && C.cover.icons.some((k) => window.CardIcons.ICONS[k]);
-function coverSVG(uid) {
+// The personal bits printed on the cover: their initials on the seal, your town, and the season and year
+function coverPersonal() {
+  const P = postmarkInfo();
+  const place = String((C.postmark && C.postmark.place) || "").trim().split(",")[0];
+  const k = C.greetingKind;
+  const when = isThanksgiving() ? `Thanksgiving ${P.year}` : k === "newyear" ? `New Year ${P.year}` : k === "christmas" ? `Christmas ${P.year}` : `Winter ${P.year}`;
+  return { initials: sealInitials(), place, when };
+}
+// "Match Page Theme": the cover takes the colors of whatever is showing, the fall theme or the winter look
+const FALL_PALETTES = { harvest: "harvest", cranberry: "cranberry", sage: "sage", maple: "maple", cider: "cider", mist: "mist", juniper: "juniper", dusk: "dusk" };
+const WINTER_PALETTES = { frost: "frost", evergreen: "evergreen", cranberry: "cranberry", hearth: "hearth", candlelight: "candlelight", nordic: "nordic" };
+const themePalette = () => (currentSeason === "winter" && !isThanksgiving() ? WINTER_PALETTES[C.winterTheme] || "frost" : FALL_PALETTES[C.theme] || "harvest");
+// When the season turns while the cover is open, it changes colors with the room
+function refreshCover() {
+  if (C.cover && C.cover.palette) return;
+  const art = $(".cover-art:not(.flip .cover-art)");
+  if (art && art.firstChild) {
+    const next = svgEl(coverSVG("lc", true));
+    if (reduced) { art.replaceChildren(next); return; }
+    art.classList.add("recolor");
+    setTimeout(() => { art.replaceChildren(next); art.classList.remove("recolor"); }, 380);
+  }
+  document.dispatchEvent(new Event("cover-season"));
+}
+function coverSVG(uid, animate = false) {
   const V = C.cover || {};
-  const themes = { harvest: "harvest", cranberry: "cranberry", sage: "sage", maple: "maple", cider: "cider", mist: "mist", juniper: "juniper", dusk: "dusk" };
+  const names = String(V.showNames) !== "false";
   return window.CardRender.renderCard({
-    icons: V.icons || [], palette: V.palette || themes[C.theme] || "harvest", style: V.style || "sticker",
-    title: V.title || "Happy Holidays", tagline: V.tagline || "", seed: V.seed || 3, titleCase: V.titleCase !== false,
-    to: V.showNames === false ? "" : C.to, from: V.showNames === false ? "" : C.from,
+    icons: V.icons || [], palette: V.palette || themePalette(), style: V.style || "sticker",
+    title: V.title || "Happy Holidays", tagline: V.tagline || "", seed: V.seed || 3, titleCase: V.titleCase !== false, kicker: V.kicker || undefined,
+    to: names ? C.to : "", from: names ? C.from : "", ...(names ? coverPersonal() : {}), animate: animate && !reduced,
   }, uid);
 }
 
@@ -3168,7 +3474,7 @@ const builders = {
     if (!coverOn() || coverSeen) return showLetter();
     // The card's cover comes first; "open the card" flips it to reveal the letter.
     const wrap = el("div", { class: "cover-wrap" }, el("h2", { id: "sheetTitle", class: "vh", text: "A Card for You" }));
-    const art = el("div", { class: "cover-art" }); art.append(svgEl(coverSVG("lc")));
+    const art = el("div", { class: "cover-art" }); art.append(svgEl(coverSVG("lc", true)));
     const open = el("button", { class: "btn", text: "Open the Card →", onclick: () => {
       coverSeen = true; wrap.classList.add("flip");
       setTimeout(() => { body.replaceChildren(showLetter()); sheet.scrollTop = 0; $(".close", modal).focus({ preventScroll: true }); }, reduced ? 0 : 480);
@@ -3267,17 +3573,78 @@ const builders = {
   globe() {
     const G = C.globe || {};
     const scene = G.scene === "tree" ? "tree" : "cabin";
-    const stage = el("div", { class: "globe-stage", role: "button", tabindex: "0", "aria-label": "Shake the Snow Globe" });
+    const mode = globeMode(), memories = mode === "photo" ? globeMemories() : [];
+    const stage = el("div", { class: `globe-stage mode-${mode}`, role: "button", tabindex: "0", "aria-label": "Shake the Snow Globe" });
     const cv = el("canvas", { "aria-hidden": "true" });
     const front = globeSVG("gf", scene, "front"); front.classList.add("g-front");
-    stage.append(globeSVG("gb", scene, "back"), cv, front);
+    // Inside the glass: the photo (or the frost), with the snowy mound in front so the photo can sink into it
+    const inside = el("div", { class: "g-inside", "aria-hidden": "true" });
+    let photo = null, img = null, frost = null, ink = null;
+    if (mode === "photo") {
+      img = el("img", { alt: "" });
+      photo = el("div", { class: "g-photo" }, el("div", { class: "g-pic" }, img));
+      inside.append(photo);
+    }
+    inside.append(globeSVG("gm", scene, "mound"));
+    if (mode === "frost") {
+      const words = frostWords(), fs = Math.max(11, Math.min(24, 150 / Math.max(3, Array.from(words).length)));
+      frost = svgEl(`<svg class="g-frost" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <defs>
+          <radialGradient id="gzFog" cx=".5" cy=".45" r=".55"><stop offset=".55" stop-color="#eef4fb" stop-opacity=".74"/><stop offset="1" stop-color="#f6f9fd" stop-opacity=".92"/></radialGradient>
+          <clipPath id="gzWipe"><rect class="g-wipe" x="0" y="0" width="100" height="100"/></clipPath>
+          <mask id="gzMask"><rect width="100" height="100" fill="#fff"/>
+            <g clip-path="url(#gzWipe)"><text x="50" y="${46 + fs * 0.32}" text-anchor="middle" font-size="${fs.toFixed(1)}" font-family="Caveat, 'Segoe Print', cursive" font-weight="600" fill="#000" stroke="#000" stroke-width="1.1" stroke-linejoin="round"></text></g></mask>
+        </defs>
+        <rect width="100" height="100" fill="url(#gzFog)" mask="url(#gzMask)"/>
+        <g clip-path="url(#gzWipe)"><text class="g-rim" x="50" y="${46 + fs * 0.32}" text-anchor="middle" font-size="${fs.toFixed(1)}" font-family="Caveat, 'Segoe Print', cursive" font-weight="600" fill="none" stroke="#9fb6d2" stroke-opacity=".75" stroke-width=".7" stroke-linejoin="round"></text></g>
+        <g class="g-drips" clip-path="url(#gzWipe)" stroke="#eef4fb" stroke-opacity=".9" stroke-width="1.1" stroke-linecap="round"><path d="M${50 - fs * 0.9} ${54 + fs * 0.3} v6"/><path d="M${50 + fs * 0.5} ${54 + fs * 0.3} v9"/></g>
+      </svg>`);
+      $$("text", frost).forEach((t) => { t.textContent = words; });
+      inside.append(frost);
+    }
+    const plaque = el("div", { class: "globe-plaque", "aria-live": "polite" });
+    stage.append(globeSVG("gb", scene, "back"), inside, cv, front, plaque);
     const msg = el("p", { class: "globe-msg", text: G.text || "" });
-    const again = el("button", { class: "btn secondary", type: "button", text: "↻ Shake It Again" });
+    const dots = el("div", { class: "globe-dots", "aria-hidden": "true" }, memories.length > 1 ? memories.map(() => el("i")) : []);
+    const hint = el("p", { class: "globe-hint ed-note" });
+    const again = el("button", { class: "btn secondary", type: "button", text: memories.length > 1 ? "↻ Shake for the Next One" : "↻ Shake It Again" });
     // Snow on the winter desk; on the fall desk, leaves swirl instead
     const leafy = currentSeason !== "winter";
     const N = leafy ? 48 : 150, COLORS = ["#e0782f", "#c8452c", "#e9a43a", "#a8322a", "#d9a441"];
     const ctx = cv.getContext("2d");
-    let W = 0, dpr = 1, raf = 0, last = 0, swirl = 0, shookAt = 0, revealed = false;
+    let W = 0, dpr = 1, raf = 0, last = 0, swirl = 0, shookAt = 0;
+    // What the settling snow reveals: "sunk" → "risen" (photo up / glass fogged) → "developed" (photo clear / name written)
+    let idx = -1, phase = "sunk", timers = [];
+    const later = (ms, fn) => timers.push(setTimeout(fn, reduced ? 0 : ms));
+    const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
+    function setPhoto(i) {
+      if (!img) return;
+      const m = memories[i];
+      img.src = m.src;
+      plaque.textContent = m.caption || "";
+      plaque.classList.toggle("empty", !m.caption);
+      [...dots.children].forEach((d, k) => d.classList.toggle("on", k === i));
+    }
+    function reveal() {
+      if (phase !== "sunk") return;
+      phase = "risen";
+      if (mode === "photo") { idx = (idx + 1) % memories.length; setPhoto(idx); }
+      stage.classList.add("risen");
+      later(mode === "photo" ? 700 : 900, () => {
+        phase = "developed"; stage.classList.add("developed");
+        if (mode === "photo") { globeKeepsake = memories[idx].src; globeDrawn = ""; paintGlobe(); }
+        later(mode === "photo" ? 2600 : 1900, () => {
+          msg.classList.add("show");
+          if (memories.length > 1) hint.textContent = `${idx + 1} of ${memories.length}. Shake for the next one.`;
+        });
+      });
+    }
+    function sink() {
+      clearTimers();
+      if (phase === "sunk") return;
+      phase = "sunk";
+      stage.classList.remove("risen", "developed");
+    }
     // Ground line inside the globe (the snowy mound in the drawing), in units of the globe's radius
     const ground = (x) => { const t = Math.min(1, Math.max(0, (70 + x * 50 - 18) / 104)); return (93 - 28 * t * (1 - t) - 64) / 50; };
     const parts = Array.from({ length: N }, () => {
@@ -3323,13 +3690,19 @@ const builders = {
         if (p.y >= gy && p.vy > 0 && Math.abs(swirl) < 1.2) { p.y = gy; p.rest = true; p.vx = p.vy = 0; }
       }
       draw();
-      if (!revealed && (moving < N * 0.3 || now - shookAt > 6000)) { revealed = true; msg.classList.add("show"); }
+      // The snow is settling: bring up the photo (or fog the glass) while the last flakes are still falling
+      const age = now - shookAt;
+      if (phase === "sunk" && age > 1200 && (moving < N * 0.75 || age > 3200)) {
+        if (mode === "message") { phase = "developed"; msg.classList.add("show"); } else reveal();
+      }
       raf = moving ? requestAnimationFrame(loop) : 0;
+      if (!raf && phase === "sunk") { if (mode === "message") { phase = "developed"; msg.classList.add("show"); } else reveal(); }
     }
     const run = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } };
     function shake(strength = 1) {
-      if (reduced) { revealed = true; msg.classList.add("show"); return; }
+      if (reduced) { if (phase === "developed") { sink(); } reveal(); if (mode === "message") msg.classList.add("show"); return; }
       shookAt = performance.now();
+      if (mode !== "message") sink();
       stage.classList.remove("shake"); void stage.offsetWidth; stage.classList.add("shake");
       swirl = (Math.random() < 0.5 ? -1 : 1) * 3.2 * strength;
       for (const p of parts) {
@@ -3337,7 +3710,7 @@ const builders = {
       }
       run();
     }
-    // Tap / Enter shakes it; dragging side to side sloshes the snow around
+    // Tap / Enter shakes it; dragging side to side sloshes the snow around (and stirs the photo back under)
     let down = null, moved = false, lastKick = 0;
     stage.addEventListener("pointerdown", (e) => { down = { x: e.clientX }; moved = false; });
     stage.addEventListener("pointermove", (e) => {
@@ -3347,6 +3720,7 @@ const builders = {
       const now = performance.now();
       if (moved && Math.abs(e.movementX || 0) > 4 && now - lastKick > 120) {
         lastKick = now; shookAt = now; swirl += (e.movementX || 0) * 0.04;
+        if (mode !== "message" && Math.abs(swirl) > 1.6) sink();
         for (const p of parts) { p.rest = false; p.vx += (e.movementX || 0) * 0.03 * (0.6 + Math.random() * 0.8); p.vy -= Math.random() * 0.5; }
         run();
       }
@@ -3368,8 +3742,9 @@ const builders = {
     addEventListener("resize", size);
     const t0 = setTimeout(() => shake(1), 420); // as if they just picked it up
     requestAnimationFrame(size);
-    cleanup = () => { cancelAnimationFrame(raf); raf = 0; clearTimeout(t0); removeEventListener("devicemotion", motion); removeEventListener("resize", size); };
-    return el("div", {}, el("h2", { id: "sheetTitle", text: G.title || "shake the snow globe" }), stage, msg, reduced ? null : again);
+    if (mode === "photo") memories.forEach((m) => { const pre = new Image(); pre.src = m.src; }); // so the next photo is ready when it rises
+    cleanup = () => { cancelAnimationFrame(raf); raf = 0; clearTimeout(t0); clearTimers(); removeEventListener("devicemotion", motion); removeEventListener("resize", size); };
+    return el("div", {}, el("h2", { id: "sheetTitle", text: G.title || "shake the snow globe" }), stage, dots, msg, hint, reduced && memories.length < 2 ? null : again);
   },
   music() {
     const M = C.music, btn = el("button", { "aria-label": "Play / Pause" });
@@ -3519,6 +3894,7 @@ function setSeason(next, { user = false, quiet = false } = {}) {
   if (user) clearTimeout(seasonTimer);
   if (!same) setTimeout(() => document.body.classList.remove("season-morphing"), reduce ? 0 : 900);
   paintGreeting(resolveHeaderGreeting());
+  if (!same) refreshCover();
   if (!quiet && !same && next === "winter" && !isThanksgiving()) {
     const kind = C.greetingKind || "holidays";
     const msg = kind === "christmas" ? "❄ Merry Christmas" : kind === "newyear" ? "❄ Happy New Year" : "❄ Winter is here";
@@ -3804,6 +4180,7 @@ function blankCard(withCover) {
   }
   if (c.giftcard) { c.giftcard.code = ""; c.giftcard.link = ""; c.giftcard.brand = ""; c.giftcard.enabled = false; }
   if (c.photos) c.photos.items = [];
+  if (c.globe) c.globe.items = []; // a new card's globe shows their photos, or their name in the frost
   if (c.ticket) { c.ticket.when = ""; c.ticket.where = ""; c.ticket.date = ""; c.ticket.enabled = false; }
   return c;
 }
@@ -3901,6 +4278,7 @@ function initEditor(opts = {}) {
     }, 400);
   };
   let coverPreview = null;
+  document.addEventListener("cover-season", () => { if (coverPreview) coverPreview(); }); // Fall / Winter taps recolor the preview
   const changed = () => { applyConfig(); if (coverPreview) coverPreview(); saveDraft(); };
 
   function compress(file, max = 1400, q = 0.85) {
@@ -3978,7 +4356,7 @@ function initEditor(opts = {}) {
       target.items = target.items || [];
       const list = el("div");
       const draw = () => list.replaceChildren(...target.items.map((p, i) => el("div", { class: "ph-row" },
-        el("img", { src: safeUrl(p.src), alt: "" }),
+        el("img", { src: photoSrc(p.src), alt: "" }),
         el("input", { type: "text", value: p.caption || "", placeholder: "caption", oninput: (e) => { p.caption = e.target.value; changed(); } }),
         el("button", { class: "mini", title: "Move up", text: "↑", onclick: (e) => { e.preventDefault(); if (i) { target.items.splice(i - 1, 0, target.items.splice(i, 1)[0]); draw(); changed(); } } }),
         el("button", { class: "mini", title: "Remove", text: "✕", onclick: (e) => { e.preventDefault(); target.items.splice(i, 1); draw(); changed(); } }))));
@@ -3991,7 +4369,9 @@ function initEditor(opts = {}) {
         el("div", { class: "ph-row" }, el("input", { type: "text", placeholder: "or paste an image link (https://…)", onkeydown: (e) => { if (e.key === "Enter") { e.preventDefault(); e.target.nextSibling.click(); } } }),
           el("button", { class: "mini", text: "Add", onclick: (e) => { e.preventDefault(); const i = e.target.previousSibling, v = i.value.trim();
             if (!/^https:\/\//i.test(v)) return toast("Use a direct https:// image link"); target.items.push({ src: v, caption: "" }); i.value = ""; draw(); changed(); } })),
-        el("div", { class: "ed-note", text: "Photos stay in the downloaded file. Private share links can only carry https image links." }));
+        el("div", { class: "ed-note", text: target === C.globe
+          ? "Each photo rises out of the snow and develops like an instant photo; its caption goes on the brass plaque. Leave this empty to use your Photos gift. With no photos at all, their name appears in the frost."
+          : "Photos stay in the downloaded file. Private share links can only carry https image links." }));
     } else if (type === "drink") {
       const row = el("div", { class: "drink-row", role: "group", "aria-label": label });
       const drawRow = () => row.replaceChildren(...Object.entries(DRINKS).map(([k, d]) => {
@@ -4358,7 +4738,7 @@ function initEditor(opts = {}) {
     C.cover.enabled = true;
     const presets = el("div", { class: "ed-presets" });
     COVER_PRESETS.forEach((p, i) => {
-      const state = { title: (C.cover && C.cover.title) || (isThanksgiving() ? "Happy Thanksgiving" : "Happy Holidays"), tagline: p.tagline, icons: p.icons, palette: p.palette, style: "sticker", seed: p.seed, to: C.to || "", from: C.from || "" };
+      const state = { title: (C.cover && C.cover.title) || (isThanksgiving() ? "Happy Thanksgiving" : "Happy Holidays"), tagline: p.tagline, icons: p.icons, palette: p.palette, style: "sticker", seed: p.seed, to: C.to || "", from: C.from || "", ...coverPersonal() };
       const b = el("button", { class: "ed-preset", type: "button", onclick: () => applyPreset(p) },
         svgEl(window.CardRender.renderCard(state, "ps" + i)),
         el("b", { text: p.name }));
@@ -4367,8 +4747,11 @@ function initEditor(opts = {}) {
     return el("div", { class: "ed-pane" },
       presets,
       field(C.cover, ["title", "Cover Title"]),
+      field(C.cover, ["kicker", "Small Line Above the Title", "text", isThanksgiving() ? "With Gratitude" : "Warm Wishes"]),
       field(C.cover, ["tagline", "Line Under the Icons"]),
-      field(C.cover, ["palette", "Cover Colors", "select", [["", "Match Page Theme"], ["harvest", "Harvest"], ["pumpkin", "Pumpkin"], ["cranberry", "Cranberry"], ["sage", "Sage"], ["maple", "Maple"], ["cider", "Cider"], ["mist", "Soft Mist"], ["juniper", "Juniper"], ["ocean", "Ocean"], ["sunny", "Sunny"], ["lavender", "Petal"], ["dusk", "Dusk"]]]),
+      field(C.cover, ["showNames", "Name Ribbon & Details", "select", [["true", "Show: Their Name, Your Name, Town & Year"], ["false", "Hide"]]]),
+      el("div", { class: "ed-note", text: "The ribbon carries their name. The seal under the title uses Wax Seal Initials, and the town comes from Postmark Place (both in Write)." }),
+      field(C.cover, ["palette", "Cover Colors", "select", [["", "Match Page Theme (Fall, Then Winter)"], ["frost", "Frost"], ["evergreen", "Evergreen"], ["hearth", "Hearth"], ["candlelight", "Candlelight"], ["nordic", "Nordic Night"], ["harvest", "Harvest"], ["pumpkin", "Pumpkin"], ["cranberry", "Cranberry"], ["sage", "Sage"], ["maple", "Maple"], ["cider", "Cider"], ["mist", "Soft Mist"], ["juniper", "Juniper"], ["ocean", "Ocean"], ["sunny", "Sunny"], ["lavender", "Petal"], ["dusk", "Dusk"]]]),
       field(C.cover, ["style", "Icon Style", "select", [["sticker", "Stickers"], ["tinted", "Tinted"], ["plain", "Plain"]]]),
       field(C.cover, ["icons", "Icons (First One Is the Spotlight)", "icons"]),
       el("button", { class: "mini", type: "button", text: "Prefer No Cover — Use Default Letter", onclick: () => { applyPath("default"); go("gifts"); } }));
@@ -4393,7 +4776,11 @@ function initEditor(opts = {}) {
       giftSection("photos", "Photos", [["title", "Title"], ["items", "Photos", "photos"]]),
       giftSection("giftcard", "Gift Card", [["title", "Title"], ["brand", "Store Name"], ["amount", "Amount"], ["code", "Gift Code"], ["link", "Redeem Link (https://…)"], ["image", "Card Picture", "image"], ["note", "Note", "textarea"]]),
       giftSection("music", "Music", [["title", "Song Title"], ["artist", "Artist / Subtitle"], ["tune", "Built-In Song", "select", [["lullaby", "Winter Lullaby (Original)"], ["silentnight", "Silent Night"], ["jinglebells", "Jingle Bells"], ["deckthehalls", "Deck the Halls"], ["auldlangsyne", "Auld Lang Syne (New Year)"]]], ["mode", "Built-In Sound", "select", [["both", "Melody + Fireplace"], ["melody", "Melody Only"], ["fireside", "Fireplace + Soft Pad"]]], ["src", "Your Own Audio (Optional)", "audio"]]),
-      giftSection("globe", "Snow Globe", [["scene", "Scene Inside", "select", [["cabin", "Cozy Cabin"], ["tree", "Little Tree"]]], ["title", "Title"], ["text", "Message (Appears When the Snow Settles)", "textarea"]]),
+      giftSection("globe", "Snow Globe", [["scene", "Scene Inside", "select", [["cabin", "Cozy Cabin"], ["tree", "Little Tree"]]],
+        ["reveal", "When the Snow Settles", "select", [["photo", "A Photo Rises Out of the Snow"], ["frost", "Their Name Appears in the Frost"], ["message", "Just the Message"]]],
+        ["items", "Photos in the Globe (Each Shake Brings Up the Next)", "photos"],
+        ["frost", "Words in the Frost (Blank = Their Name)", "text", "Sam ♡"],
+        ["title", "Title"], ["text", "Message (Appears When the Snow Settles)", "textarea"]]),
       giftSection("finale", "Gift Box Finale", [["title", "Title"], ["text", "Closing Message", "textarea"], ["signoff", "Sign-Off"]]));
   }
 

@@ -30,7 +30,7 @@ MAX_MB = 8  # warn above this per file
 
 
 def to_data_uri(path_str: str, base: Path) -> str:
-    if not path_str or re.match(r"^(https?:|data:)", path_str, re.I):
+    if not path_str or re.match(r"^(https?:|data:|art:)", path_str, re.I):
         return path_str
     p = (base / path_str).expanduser()
     if not p.is_file():
@@ -82,6 +82,8 @@ def main() -> None:
     base = args.person_json.resolve().parent
 
     for item in cfg.get("photos", {}).get("items", []):
+        item["src"] = to_data_uri(item.get("src", ""), base)
+    for item in cfg.get("globe", {}).get("items", []):
         item["src"] = to_data_uri(item.get("src", ""), base)
     if cfg.get("music", {}).get("src"):
         cfg["music"]["src"] = to_data_uri(cfg["music"]["src"], base)
