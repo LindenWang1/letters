@@ -4,7 +4,30 @@ A holiday card that opens in fall and turns into winter while the person reads i
 **Create → Customize → Send** desk as the [Thanksgiving card](../../thanksgiving/) and is private by default.
 For how to use it, see the [README](../README.md).
 
-## Update 7: A Photo in the Snow Globe, and a New Cover (Current)
+## Update 8: Your Voice, and Notes on the Back (Current)
+
+- **A voice note in the letter:** record one right in the editor (Write → **A Voice Note**), or attach an audio file.
+  In the letter it sits by your sign-off as a little voice memo: a play button, a waveform drawn from your
+  recording, and a timer. The waveform fills in as it plays, and the background music pauses and comes back after.
+  **Words Beside the Play Button** defaults to "hear it in my voice". Up to 3 minutes. It's saved inside the
+  downloaded card (private links can't carry it, and the editor says so).
+
+![The voice note by the sign-off](media/hol-voice-note.png)
+
+- **Take the photo out of the snow globe:** once a photo has developed, tap it (or **Take the Photo Out**) and it
+  lifts out of the glass, bigger, so it's easy to see.
+- **A note on the back:** give a globe photo a note and a little folded corner shows on it. Tap the lifted photo to
+  turn it over and read your handwriting on the back; tap again to put it back in the snow. Shaking (or Escape) puts
+  it back too. Longer notes get smaller handwriting so they always fit, up to 220 characters. Add notes in Gifts →
+  Snow Globe, under each photo.
+- **Recording details:** leaving the Write step mid-recording stops the microphone and keeps what you recorded,
+  and a voice note playing in the editor stops when you change steps. Recordings from browsers that don't report a
+  length (some Chrome versions) still show the right time and waveform.
+- **Fix:** private links now leave out uploaded snow globe photos (and say so) instead of making the link huge.
+
+![Taking the photo out and turning it over](media/hol-globe-note.png)
+
+## Update 7: A Photo in the Snow Globe, and a New Cover
 
 - **A photo rises out of the snow:** shake the snow globe, and as the snow settles an instant photo rises out of the
   snowy mound inside the glass. It starts dark and blurry and slowly develops into full color while the last flakes

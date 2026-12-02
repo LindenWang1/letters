@@ -37,7 +37,9 @@
   "letter": {
     "text": "Hey You,\n\nWrite your holiday note here.\n\nOpen the rest in any order.",
     "signoff": "— Me",
-    "signature": ""
+    "signature": "",
+    "voice": "",
+    "voiceLabel": ""
   },
   "cider": {
     "art": "cocoa",
@@ -81,7 +83,8 @@
     "items": [
       {
         "src": "photos/first-snow.jpg",
-        "caption": ""
+        "caption": "",
+        "note": ""
       }
     ],
     "frost": ""

@@ -54,7 +54,9 @@ window.CARD = {
   "letter": {
     "text": "Hey You,\n\nThanksgiving always makes me stop and think about the people who made my year better, and you're right at the top of that list.\n\nThanks for showing up, for the late-night talks, and for always having my back. I put together a few little things for you. Open them in any order.",
     "signoff": "— Me",
-    "signature": ""
+    "signature": "",
+    "voice": "",
+    "voiceLabel": ""
   },
   "cider": {
     "title": "a warm drink, on me",
@@ -542,6 +544,28 @@ body.editing:not(.ed-collapsed) .modal{right:min(440px,42vw)}
 .seal-init text{font-size:var(--seal-fs,17px)}
 .letter-foot{display:flex; align-items:flex-end; justify-content:space-between; gap:14px; margin-top:4px}
 .letter-foot .sign-col{flex:1; min-width:0}
+/* Voice note: a little memo by the sign-off */
+.voice-memo{display:flex; align-items:center; gap:10px; margin:0 0 12px auto; width:min(320px,100%); padding:8px 12px 8px 8px; border-radius:999px;
+  background:linear-gradient(180deg,#fffdf9,#f6efe3); color:var(--ink,#3a2c25); box-shadow:0 1px 0 rgba(255,255,255,.8) inset, 0 4px 14px rgba(60,35,15,.12); border:1px solid rgba(120,80,40,.12);
+  font-family:var(--hand); animation:ink .7s both; animation-delay:calc(var(--i,0) * .35s + .15s)}
+.vm-play{flex:0 0 40px; width:40px; height:40px; border-radius:50%; border:0; cursor:pointer; background:var(--accent,#c0452c); color:#fff; position:relative;
+  box-shadow:0 3px 8px rgba(0,0,0,.18)}
+.vm-play::before{content:""; position:absolute; left:15px; top:12px; border-left:13px solid #fff; border-top:8px solid transparent; border-bottom:8px solid transparent}
+.voice-memo.playing .vm-play::before{left:13px; top:13px; width:4px; height:14px; border:0; background:#fff; box-shadow:9px 0 0 #fff}
+.vm-play:focus-visible{outline:3px solid var(--accent-2,#e9a43a); outline-offset:2px}
+.vm-mid{flex:1; min-width:0; display:flex; flex-direction:column; gap:3px}
+.vm-label{font-size:1.15rem; line-height:1; color:var(--muted,#8b7463); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.vm-bars{display:flex; align-items:center; gap:2px; height:22px}
+.vm-bars i{flex:1; height:calc(var(--h,.4) * 100%); min-height:3px; border-radius:2px; background:currentColor; opacity:.28; color:var(--ink,#3a2c25); transition:opacity .15s, background .15s}
+.vm-bars i.on{opacity:1; background:var(--accent,#c0452c)}
+.voice-memo.playing .vm-bars i:not(.on){opacity:.35}
+.vm-time{font-family:var(--sans,'Source Sans 3',sans-serif); font-size:.8rem; font-variant-numeric:tabular-nums; color:var(--muted,#8b7463); min-width:2.6em; text-align:right}
+.vf .voice-memo{margin:6px 0 8px; animation:none}
+.vf-row{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:6px 0}
+.vf-dot{width:10px; height:10px; border-radius:50%; background:#d23b2f; animation:vfblink 1s infinite}
+@keyframes vfblink{50%{opacity:.25}}
+.vf-rec-time{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){ .vf-dot{animation:none} }
 .pm-big{width:96px; height:auto; flex:none; color:color-mix(in srgb, var(--accent) 70%, #1a1008); opacity:0; transform:rotate(-11deg) scale(1.25);
   animation:stampIn .5s cubic-bezier(.3,1.5,.5,1) forwards; animation-delay:calc(var(--i,0) * .35s + .5s); margin:0 0 4px -2px}
 @keyframes stampIn{to{opacity:.85; transform:rotate(-11deg) scale(1)}}
@@ -2390,6 +2414,80 @@ function signatureSVG(sig, delay) {
   return svgEl(`<svg class="signature" viewBox="0 0 300 100" role="img" aria-label="Signature">${paths.join("")}</svg>`);
 }
 
+/* ---------- voice note: a short recording that plays beside the sign-off ---------- */
+// The waveform is drawn from the recording itself; until it's decoded (or if it can't be), a gentle placeholder shows.
+const VOICE_BARS = 34;
+const voicePeaks = new Map();
+async function voiceShape(src) {
+  if (voicePeaks.has(src)) return voicePeaks.get(src);
+  const job = (async () => {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+    const buf = await (await fetch(src)).arrayBuffer();
+    const ac = new AC();
+    try {
+      const audio = await new Promise((res, rej) => { const p = ac.decodeAudioData(buf, res, rej); if (p && p.then) p.then(res, rej); });
+      const data = audio.getChannelData(0), step = Math.max(1, Math.floor(data.length / VOICE_BARS)), peaks = [];
+      for (let b = 0; b < VOICE_BARS; b++) {
+        let sum = 0; const from = b * step, to = Math.min(data.length, from + step);
+        for (let k = from; k < to; k += 16) sum += data[k] * data[k];
+        peaks.push(Math.sqrt(sum / Math.max(1, (to - from) / 16)));
+      }
+      const top = Math.max(...peaks) || 1;
+      return { peaks: peaks.map((v) => Math.max(0.15, Math.min(1, (v / top) ** 0.55))), secs: audio.duration };
+    } finally { try { ac.close(); } catch {} }
+  })().catch(() => null);
+  voicePeaks.set(src, job);
+  return job;
+}
+const fmtTime = (s) => (isFinite(s) && s > 0 ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}` : "0:00");
+let voiceAudio = null; // only one plays at a time
+function voiceMemo(V, i = 0) {
+  const src = safeUrl((V && V.src) || "");
+  if (!src) return null;
+  const bars = el("div", { class: "vm-bars", "aria-hidden": "true" }, Array.from({ length: VOICE_BARS }, (_, k) => el("i", { style: `--h:${(0.3 + 0.55 * Math.abs(Math.sin(k * 1.7) * Math.cos(k * 0.6))).toFixed(2)}` })));
+  const time = el("span", { class: "vm-time", text: "0:00" });
+  const btn = el("button", { class: "vm-play", type: "button", "aria-label": "Play Voice Note" });
+  const memo = el("div", { class: "voice-memo", style: `--i:${i}` }, btn,
+    el("div", { class: "vm-mid" }, el("span", { class: "vm-label", text: V.label || "hear it in my voice" }), bars), time);
+  voiceShape(src).then((r) => {
+    if (!r) return;
+    [...bars.children].forEach((b, k) => b.style.setProperty("--h", r.peaks[k].toFixed(2)));
+    if (!memo.classList.contains("playing")) time.textContent = fmtTime(r.secs);
+  });
+  let audio = null, resumeMusic = false, raf = 0, known = 0;
+  voiceShape(src).then((r) => { if (r) known = r.secs; });
+  const length = () => (audio && isFinite(audio.duration) && audio.duration > 0 ? audio.duration : known);
+  const paint = () => {
+    if (!audio) return;
+    const d = length(), p = d > 0 ? Math.min(1, audio.currentTime / d) : 0;
+    const lit = Math.round(p * VOICE_BARS);
+    [...bars.children].forEach((b, k) => b.classList.toggle("on", k < lit));
+    time.textContent = fmtTime(audio.currentTime);
+    raf = requestAnimationFrame(paint);
+  };
+  const stop = (ended) => {
+    cancelAnimationFrame(raf); memo.classList.remove("playing"); btn.setAttribute("aria-label", "Play Voice Note");
+    if (ended) { [...bars.children].forEach((b) => b.classList.remove("on")); time.textContent = fmtTime(length()); }
+    if (resumeMusic) { resumeMusic = false; if (!Music.playing) Music.toggle(); }
+  };
+  btn.addEventListener("click", () => {
+    if (!audio) {
+      audio = new Audio(src);
+      audio.addEventListener("ended", () => { audio.currentTime = 0; stop(true); });
+      audio.addEventListener("pause", () => { if (!audio.ended) stop(false); });
+    }
+    if (!audio.paused) { audio.pause(); return; }
+    if (voiceAudio && voiceAudio !== audio) voiceAudio.pause();
+    voiceAudio = audio;
+    if (Music.playing) { resumeMusic = true; Music.stop(); } // the music steps aside while you talk
+    audio.play().then(() => { memo.classList.add("playing"); btn.setAttribute("aria-label", "Pause Voice Note"); paint(); })
+      .catch(() => { toast("This browser couldn't play the voice note"); stop(false); });
+  });
+  return memo;
+}
+// Stop any voice note when its sheet closes
+function stopVoice() { if (voiceAudio && !voiceAudio.paused) voiceAudio.pause(); }
+
 /* ---------- time-of-day light ---------- */
 // "auto" follows the reader's clock: morning sunbeams, plain afternoon, golden evening, lamp-lit night.
 const DAYLIGHT = ["morning", "afternoon", "evening", "night"];
@@ -2699,6 +2797,7 @@ const builders = {
       el("div", { class: "body" }, stagger(paras(L.text))),
       el("div", { class: "letter-foot" }, postmarkBig(paras(L.text).length),
         el("div", { class: "sign-col" },
+          voiceMemo({ src: L.voice, label: L.voiceLabel }, paras(L.text).length),
           el("p", { class: "sign", style: `--i:${paras(L.text).length}`, text: L.signoff || (C.from ? `— ${C.from}` : "") }),
           signatureSVG(L.signature, paras(L.text).length * 0.35 + 0.75))),
       coverOn() && el("button", { class: "btn ghost cover-again", text: "↺ See the Cover", onclick: () => { coverSeen = false; body.replaceChildren(builders.letter()); sheet.scrollTop = 0; } }));
@@ -2837,7 +2936,7 @@ function openSheet(kind) {
 }
 function closeSheet() {
   if (modal.hidden) return;
-  modal.hidden = true; if (cleanup) { cleanup(); cleanup = null; }
+  modal.hidden = true; stopVoice(); if (cleanup) { cleanup(); cleanup = null; }
   if (current === "letter" && !unlocked) unlock();
   current = null; if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
 }
@@ -3099,7 +3198,7 @@ function initEditor(opts = {}) {
         localStorage.setItem(DRAFT, JSON.stringify({ path, card: C }));
         note.textContent = "Draft Saved on This Device Only.";
       } catch {
-        note.textContent = "Too big to autosave (photos). Download the card to keep your work.";
+        note.textContent = "Too big to autosave (photos or voice note). Download the card to keep your work.";
       }
     }, 400);
   };
@@ -3168,6 +3267,61 @@ function initEditor(opts = {}) {
       el("div", { class: "ed-note", text: "Draw with your mouse or finger. It appears under your sign-off and writes itself in, stroke by stroke." }));
   }
 
+  // Record a voice note right here (or attach an audio file). Saved inside the card as a small audio file.
+  function voiceField(target, label) {
+    const MAX_SECS = 180;
+    const box = el("div", { class: "vf" });
+    let rec = null, stream = null, chunks = [], t0 = 0, tick = 0;
+    const canRecord = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+    const pickType = () => ["audio/mp4;codecs=mp4a.40.2", "audio/mp4", "audio/webm;codecs=opus", "audio/webm"].find((t) => { try { return MediaRecorder.isTypeSupported(t); } catch { return false; } }) || "";
+    const save = async (blob) => {
+      if (blob.size > 6e6) toast("That's a long note, so the card will be large");
+      target.voice = await readAsData(blob); Music.stop(); changed(); draw();
+    };
+    async function start() {
+      try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+      catch { toast("Microphone access was blocked. Allow it in the browser, or attach an audio file."); return; }
+      const type = pickType();
+      rec = new MediaRecorder(stream, type ? { mimeType: type, audioBitsPerSecond: 64000 } : { audioBitsPerSecond: 64000 });
+      chunks = [];
+      rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+      rec.onstop = () => {
+        stream.getTracks().forEach((tr) => tr.stop()); clearInterval(tick);
+        const blob = new Blob(chunks, { type: rec.mimeType || type || "audio/webm" }); rec = null;
+        if (blob.size) save(blob); else draw();
+      };
+      Music.stop(); rec.start(250); t0 = Date.now(); draw();
+      tick = setInterval(() => {
+        const s = (Date.now() - t0) / 1000, n = $(".vf-rec-time", box);
+        if (n) n.textContent = `${fmtTime(s)} / ${fmtTime(MAX_SECS)}`;
+        if (s >= MAX_SECS || !box.isConnected) stopRec(); // time's up, or they left this step: keep what was recorded
+      }, 250);
+    }
+    const stopRec = () => { if (rec && rec.state !== "inactive") rec.stop(); };
+    function draw() {
+      const kids = [el("label", { text: label })];
+      if (rec) {
+        kids.push(el("div", { class: "vf-row" }, el("span", { class: "vf-dot", "aria-hidden": "true" }), el("span", { class: "vf-rec-time", text: `0:00 / ${fmtTime(MAX_SECS)}` }),
+          el("button", { class: "mini", type: "button", text: "■ Stop", onclick: (e) => { e.preventDefault(); stopRec(); } })));
+      } else if (target.voice) {
+        kids.push(voiceMemo({ src: target.voice, label: target.voiceLabel }),
+          el("div", { class: "vf-row" },
+            canRecord && el("button", { class: "mini", type: "button", text: "● Record Again", onclick: (e) => { e.preventDefault(); stopVoice(); start(); } }),
+            el("button", { class: "mini", type: "button", text: "Remove", onclick: (e) => { e.preventDefault(); stopVoice(); target.voice = ""; changed(); draw(); } })));
+      } else {
+        kids.push(el("div", { class: "vf-row" },
+          canRecord ? el("button", { class: "mini vf-rec", type: "button", text: "● Record a Voice Note", onclick: (e) => { e.preventDefault(); start(); } })
+            : el("span", { class: "ed-note", text: "Recording needs the online version of the editor. " }),
+          fileBtn("Attach Audio", "audio/*", false, async ([f]) => { try { await save(f); } catch { toast("Couldn't read that file"); } })));
+      }
+      kids.push(field(target, ["voiceLabel", "Words Beside the Play Button", "text", "hear it in my voice"]),
+        el("div", { class: "ed-note", text: "Read your letter aloud, or say something just for them (up to 3 minutes). It plays by your sign-off, and the music pauses while it does. It stays in the downloaded file; private links can't carry it." }));
+      box.replaceChildren(...kids.filter(Boolean));
+    }
+    draw();
+    return box;
+  }
+
   function field(target, [name, label, type = "text", extra], opts = {}) {
     const wrap = el("label", { text: label });
     let input;
@@ -3177,6 +3331,7 @@ function initEditor(opts = {}) {
     else if (type === "datetime-local") input = el("input", { type: "datetime-local", value: target[name] || "" });
     else if (type === "date") input = el("input", { type: "date", value: target[name] || "" });
     else if (type === "signature") return signaturePad(target, label);
+    else if (type === "voice") return voiceField(target, label);
     else if (type === "photos") {
       target.items = target.items || [];
       const list = el("div");
@@ -3402,6 +3557,7 @@ function initEditor(opts = {}) {
     if (card.cider && card.cider.image && !web(card.cider.image)) { card.cider.image = ""; dropped.push("the drink photo (the drawing shows instead)"); }
     if (card.giftcard && card.giftcard.image && !web(card.giftcard.image)) { card.giftcard.image = ""; dropped.push("the gift card picture"); }
     if (card.music && card.music.src && !web(card.music.src)) { card.music.src = ""; dropped.push("your audio file (built-in music plays instead)"); }
+    if (card.letter && card.letter.voice && !web(card.letter.voice)) { card.letter.voice = ""; dropped.push("your voice note"); }
     const url = base.replace(/\/?$/, "/") + "#" + (await encodeCard(card));
     const box = el("input", { type: "text", readonly: "", value: url, onfocus: (e) => e.target.select(), "aria-label": "Private Share Link" });
     linkOut.replaceChildren(box,
@@ -3507,6 +3663,7 @@ function initEditor(opts = {}) {
       field(C.letter, ["text", "Your Letter (Blank Line = New Paragraph)", "textarea"], { tall: true }),
       field(C.letter, ["signoff", "Sign-Off"]),
       field(C.letter, ["signature", "Your Signature (Optional)", "signature"]),
+      field(C.letter, ["voice", "A Voice Note (Optional)", "voice"]),
       field(C.postmark, ["place", "Postmark Place", "text", "e.g., Berkeley, CA"]),
       field(C.postmark, ["date", "Postmark Date (Blank = the Day You Send It)", "date"]));
   }
@@ -3597,6 +3754,7 @@ function initEditor(opts = {}) {
   }
 
   function render() {
+    stopVoice();
     const steps = visibleSteps();
     stepsEl.replaceChildren(...steps.map((s) => el("button", {
       class: "ed-step", type: "button", "aria-current": step === s.id ? "step" : null,

@@ -85,6 +85,8 @@ def main() -> None:
         item["src"] = to_data_uri(item.get("src", ""), base)
     for item in cfg.get("globe", {}).get("items", []):
         item["src"] = to_data_uri(item.get("src", ""), base)
+    if cfg.get("letter", {}).get("voice"):
+        cfg["letter"]["voice"] = to_data_uri(cfg["letter"]["voice"], base)
     if cfg.get("music", {}).get("src"):
         cfg["music"]["src"] = to_data_uri(cfg["music"]["src"], base)
     if cfg.get("cider", {}).get("image"):

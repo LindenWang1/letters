@@ -3,7 +3,15 @@
 A unified **Create → Customize → Send** experience on top of the cozy desk card. Private by default: nothing
 about a card is uploaded to a server. For how to use it, see the [README](../README.md).
 
-## Update 11: A New Cover (Current)
+## Update 12: A Voice Note (Current)
+
+- **Your voice in the letter:** record a voice note right in the editor (Write → **A Voice Note**), or attach an audio
+  file. It sits by your sign-off as a little voice memo with a play button, a waveform drawn from your recording,
+  and a timer. The background music pauses while it plays. Up to 3 minutes, saved inside the downloaded card.
+
+![The voice note by the sign-off](media/tg-voice-note.png)
+
+## Update 11: A New Cover
 
 - **The cover is now a small illustrated scene:** a garland of autumn leaves with warm fairy lights across the top,
   rolling fall hills with little trees, a fine double-line frame, and die-cut stickers with soft shadows. The

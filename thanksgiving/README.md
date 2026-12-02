@@ -109,6 +109,7 @@ Every card is one JSON object: the `CONFIG` block in `index.html`, the JSON file
 | `cover.kicker` | The small line above the cover title (default "With Gratitude") |
 | `letter.text`, `letter.signoff` | The main note. Blank lines start new paragraphs. |
 | `letter.signature` | Your drawn signature, made in the editor. Leave it `""` in hand-written JSON. |
+| `letter.voice`, `letter.voiceLabel` | A voice note by the sign-off: path to an audio file (embedded by `make_card.py`), and the words beside the play button |
 | `seal.initials` | Letters on the wax seal. Blank uses their initials from `to`. |
 | `postmark.place`, `postmark.date` | Town on the postmark, and `YYYY-MM-DD`. A blank date is stamped with today's date. |
 | `light` | Time-of-day light: `auto` (reader's clock) · `morning` · `afternoon` · `evening` · `night` · `off` |

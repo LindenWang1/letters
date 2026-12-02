@@ -64,7 +64,9 @@ window.CARD = {
   "letter": {
     "text": "Hey You,\n\nAs the year turns colder, I keep thinking about the people who made it warmer — and you're right at the top of that list.\n\nThanks for showing up. I put together a few little things for you. Open them in any order.",
     "signoff": "— Me",
-    "signature": ""
+    "signature": "",
+    "voice": "",
+    "voiceLabel": ""
   },
   "cider": {
     "art": "cocoa",
@@ -786,6 +788,28 @@ body[data-season="winter"] .winter-sparkle{opacity:.7}
 .seal-init text{font-size:var(--seal-fs,17px)}
 .letter-foot{display:flex; align-items:flex-end; justify-content:space-between; gap:14px; margin-top:4px}
 .letter-foot .sign-col{flex:1; min-width:0}
+/* Voice note: a little memo by the sign-off */
+.voice-memo{display:flex; align-items:center; gap:10px; margin:0 0 12px auto; width:min(320px,100%); padding:8px 12px 8px 8px; border-radius:999px;
+  background:linear-gradient(180deg,#fffdf9,#f6efe3); color:var(--ink,#3a2c25); box-shadow:0 1px 0 rgba(255,255,255,.8) inset, 0 4px 14px rgba(60,35,15,.12); border:1px solid rgba(120,80,40,.12);
+  font-family:var(--hand); animation:ink .7s both; animation-delay:calc(var(--i,0) * .35s + .15s)}
+.vm-play{flex:0 0 40px; width:40px; height:40px; border-radius:50%; border:0; cursor:pointer; background:var(--accent,#c0452c); color:#fff; position:relative;
+  box-shadow:0 3px 8px rgba(0,0,0,.18)}
+.vm-play::before{content:""; position:absolute; left:15px; top:12px; border-left:13px solid #fff; border-top:8px solid transparent; border-bottom:8px solid transparent}
+.voice-memo.playing .vm-play::before{left:13px; top:13px; width:4px; height:14px; border:0; background:#fff; box-shadow:9px 0 0 #fff}
+.vm-play:focus-visible{outline:3px solid var(--accent-2,#e9a43a); outline-offset:2px}
+.vm-mid{flex:1; min-width:0; display:flex; flex-direction:column; gap:3px}
+.vm-label{font-size:1.15rem; line-height:1; color:var(--muted,#8b7463); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.vm-bars{display:flex; align-items:center; gap:2px; height:22px}
+.vm-bars i{flex:1; height:calc(var(--h,.4) * 100%); min-height:3px; border-radius:2px; background:currentColor; opacity:.28; color:var(--ink,#3a2c25); transition:opacity .15s, background .15s}
+.vm-bars i.on{opacity:1; background:var(--accent,#c0452c)}
+.voice-memo.playing .vm-bars i:not(.on){opacity:.35}
+.vm-time{font-family:var(--sans,'Source Sans 3',sans-serif); font-size:.8rem; font-variant-numeric:tabular-nums; color:var(--muted,#8b7463); min-width:2.6em; text-align:right}
+.vf .voice-memo{margin:6px 0 8px; animation:none}
+.vf-row{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:6px 0}
+.vf-dot{width:10px; height:10px; border-radius:50%; background:#d23b2f; animation:vfblink 1s infinite}
+@keyframes vfblink{50%{opacity:.25}}
+.vf-rec-time{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){ .vf-dot{animation:none} }
 .pm-big{width:96px; height:auto; flex:none; color:color-mix(in srgb, var(--accent) 70%, #1a1008); opacity:0; transform:rotate(-11deg) scale(1.25);
   animation:stampIn .5s cubic-bezier(.3,1.5,.5,1) forwards; animation-delay:calc(var(--i,0) * .35s + .5s); margin:0 0 4px -2px}
 @keyframes stampIn{to{opacity:.85; transform:rotate(-11deg) scale(1)}}
@@ -876,6 +900,31 @@ body[data-season="fall"] .globe .gflakes circle{fill:#e0782f; stroke:none}
 .globe-dots i{width:7px; height:7px; border-radius:50%; background:currentColor; opacity:.22; transition:opacity .3s, transform .3s}
 .globe-dots i.on{opacity:.75; transform:scale(1.25)}
 .globe-stage.mode-photo,.globe-stage.mode-frost{width:min(340px,80vw)}
+.globe-stage.over-photo,.globe-stage.lifted{cursor:pointer}
+/* A folded corner says "there's something on the back" */
+.g-photo.has-note::after{content:""; position:absolute; right:0; top:0; border-style:solid; border-width:0 9px 9px 0; border-color:transparent #e9dcc4 #f4ead8 transparent; box-shadow:-1px 1px 1px rgba(60,40,20,.15)}
+/* The photo, taken out of the globe */
+.g-lift{position:absolute; left:17%; top:2%; width:66%; z-index:3; visibility:hidden; perspective:1000px; pointer-events:none}
+.globe-stage.lifted .g-lift{visibility:visible; pointer-events:auto}
+.globe-stage.lifted .g-photo{visibility:hidden}
+.g-card{position:relative; transform-style:preserve-3d; transition:transform .7s cubic-bezier(.45,.05,.25,1)}
+.g-lift.flipped .g-card{transform:rotateY(180deg)}
+.gl-face{background:#fffdf8; padding:5.5% 5.5% 3%; border-radius:2px; box-shadow:0 16px 34px rgba(40,25,10,.34), 0 0 0 .5px rgba(60,40,20,.15); backface-visibility:hidden; -webkit-backface-visibility:hidden}
+.gl-front .g-pic img{filter:none; opacity:1}
+.gl-front .g-pic::after{display:none}
+.gl-cap{font-family:var(--hand); font-size:clamp(1.05rem,4vw,1.3rem); text-align:center; color:#3a2c25; margin:6px 0 2px; min-height:1.4em; line-height:1.2}
+.gl-back{position:absolute; inset:0; transform:rotateY(180deg); display:flex; align-items:center; justify-content:center; padding:12% 10%;
+  background:#fbf6ec radial-gradient(120% 90% at 50% 40%, #fffdf7 0%, #f6eedd 100%)}
+/* Ruled lines sit under each line of the writing, like a note card */
+.gl-note{font-family:var(--hand); font-size:clamp(1.15rem,4.6vw,1.5rem); line-height:var(--lh,28px); color:#3a2c25; text-align:center; margin:0; white-space:pre-line; overflow-wrap:anywhere;
+  width:100%; padding:0 2px; background:repeating-linear-gradient(transparent 0 calc(var(--lh,28px) - 2px), rgba(120,90,60,.16) calc(var(--lh,28px) - 2px) calc(var(--lh,28px) - 1px), transparent calc(var(--lh,28px) - 1px) var(--lh,28px))}
+.globe-actions{display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:10px}
+.sheet-globe .globe-actions .btn{display:inline-block; margin:0}
+.globe-actions .g-take{visibility:hidden}
+.globe-stage.can-lift ~ .globe-actions .g-take{visibility:visible}
+.ph-row{flex-wrap:wrap}
+.ph-row .ph-note{flex:1 1 100%; margin-left:60px; min-height:0; font:inherit; font-size:.9rem; padding:6px 8px; border-radius:8px; border:1px solid rgba(0,0,0,.15); resize:vertical}
+@media (prefers-reduced-motion:reduce){ .g-card{transition:none} }
 @media (prefers-reduced-motion:reduce){ .g-photo,.g-pic img,.g-pic::after,.g-frost,.g-frost .g-wipe,.globe-plaque{transition:none !important} }
 .sheet-globe .btn{display:block; margin:10px auto 0}
 @media (max-width:720px){ .globe{width:30vw} }
@@ -2938,6 +2987,80 @@ function signatureSVG(sig, delay) {
   return svgEl(`<svg class="signature" viewBox="0 0 300 100" role="img" aria-label="Signature">${paths.join("")}</svg>`);
 }
 
+/* ---------- voice note: a short recording that plays beside the sign-off ---------- */
+// The waveform is drawn from the recording itself; until it's decoded (or if it can't be), a gentle placeholder shows.
+const VOICE_BARS = 34;
+const voicePeaks = new Map();
+async function voiceShape(src) {
+  if (voicePeaks.has(src)) return voicePeaks.get(src);
+  const job = (async () => {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+    const buf = await (await fetch(src)).arrayBuffer();
+    const ac = new AC();
+    try {
+      const audio = await new Promise((res, rej) => { const p = ac.decodeAudioData(buf, res, rej); if (p && p.then) p.then(res, rej); });
+      const data = audio.getChannelData(0), step = Math.max(1, Math.floor(data.length / VOICE_BARS)), peaks = [];
+      for (let b = 0; b < VOICE_BARS; b++) {
+        let sum = 0; const from = b * step, to = Math.min(data.length, from + step);
+        for (let k = from; k < to; k += 16) sum += data[k] * data[k];
+        peaks.push(Math.sqrt(sum / Math.max(1, (to - from) / 16)));
+      }
+      const top = Math.max(...peaks) || 1;
+      return { peaks: peaks.map((v) => Math.max(0.15, Math.min(1, (v / top) ** 0.55))), secs: audio.duration };
+    } finally { try { ac.close(); } catch {} }
+  })().catch(() => null);
+  voicePeaks.set(src, job);
+  return job;
+}
+const fmtTime = (s) => (isFinite(s) && s > 0 ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}` : "0:00");
+let voiceAudio = null; // only one plays at a time
+function voiceMemo(V, i = 0) {
+  const src = safeUrl((V && V.src) || "");
+  if (!src) return null;
+  const bars = el("div", { class: "vm-bars", "aria-hidden": "true" }, Array.from({ length: VOICE_BARS }, (_, k) => el("i", { style: `--h:${(0.3 + 0.55 * Math.abs(Math.sin(k * 1.7) * Math.cos(k * 0.6))).toFixed(2)}` })));
+  const time = el("span", { class: "vm-time", text: "0:00" });
+  const btn = el("button", { class: "vm-play", type: "button", "aria-label": "Play Voice Note" });
+  const memo = el("div", { class: "voice-memo", style: `--i:${i}` }, btn,
+    el("div", { class: "vm-mid" }, el("span", { class: "vm-label", text: V.label || "hear it in my voice" }), bars), time);
+  voiceShape(src).then((r) => {
+    if (!r) return;
+    [...bars.children].forEach((b, k) => b.style.setProperty("--h", r.peaks[k].toFixed(2)));
+    if (!memo.classList.contains("playing")) time.textContent = fmtTime(r.secs);
+  });
+  let audio = null, resumeMusic = false, raf = 0, known = 0;
+  voiceShape(src).then((r) => { if (r) known = r.secs; });
+  const length = () => (audio && isFinite(audio.duration) && audio.duration > 0 ? audio.duration : known);
+  const paint = () => {
+    if (!audio) return;
+    const d = length(), p = d > 0 ? Math.min(1, audio.currentTime / d) : 0;
+    const lit = Math.round(p * VOICE_BARS);
+    [...bars.children].forEach((b, k) => b.classList.toggle("on", k < lit));
+    time.textContent = fmtTime(audio.currentTime);
+    raf = requestAnimationFrame(paint);
+  };
+  const stop = (ended) => {
+    cancelAnimationFrame(raf); memo.classList.remove("playing"); btn.setAttribute("aria-label", "Play Voice Note");
+    if (ended) { [...bars.children].forEach((b) => b.classList.remove("on")); time.textContent = fmtTime(length()); }
+    if (resumeMusic) { resumeMusic = false; if (!Music.playing) Music.toggle(); }
+  };
+  btn.addEventListener("click", () => {
+    if (!audio) {
+      audio = new Audio(src);
+      audio.addEventListener("ended", () => { audio.currentTime = 0; stop(true); });
+      audio.addEventListener("pause", () => { if (!audio.ended) stop(false); });
+    }
+    if (!audio.paused) { audio.pause(); return; }
+    if (voiceAudio && voiceAudio !== audio) voiceAudio.pause();
+    voiceAudio = audio;
+    if (Music.playing) { resumeMusic = true; Music.stop(); } // the music steps aside while you talk
+    audio.play().then(() => { memo.classList.add("playing"); btn.setAttribute("aria-label", "Pause Voice Note"); paint(); })
+      .catch(() => { toast("This browser couldn't play the voice note"); stop(false); });
+  });
+  return memo;
+}
+// Stop any voice note when its sheet closes
+function stopVoice() { if (voiceAudio && !voiceAudio.paused) voiceAudio.pause(); }
+
 /* ---------- time-of-day light ---------- */
 // "auto" follows the reader's clock: morning sunbeams, plain afternoon, golden evening, lamp-lit night.
 const DAYLIGHT = ["morning", "afternoon", "evening", "night"];
@@ -2997,7 +3120,7 @@ const photoSrc = (src) => artSrc(src) || safeUrl(src || "");
 // What rises out of the snow: the globe's own photos, else the Photos gift's, else nothing (their name in the frost instead)
 function globeMemories() {
   const G = C.globe || {};
-  const own = (G.items || []).map((p) => ({ src: photoSrc(p.src), caption: p.caption || "" })).filter((p) => p.src);
+  const own = (G.items || []).map((p) => ({ src: photoSrc(p.src), caption: p.caption || "", note: String(p.note || "").trim() })).filter((p) => p.src);
   if (own.length) return own;
   if (on("photos")) return ((C.photos && C.photos.items) || []).map((p) => ({ src: photoSrc(p.src), caption: p.caption || "" })).filter((p) => p.src);
   return [];
@@ -3315,7 +3438,7 @@ function icsFor(T) {
 /* ---------- modal content ---------- */
 const playIcon = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
 const pauseIcon = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
-let cleanup = null;
+let cleanup = null, escHook = null; // escHook: lets an open gift handle Escape first
 
 /* ---------- card cover ---------- */
 let coverSeen = false;
@@ -3468,6 +3591,7 @@ const builders = {
       el("div", { class: "body" }, stagger(paras(L.text))),
       el("div", { class: "letter-foot" }, postmarkBig(paras(L.text).length),
         el("div", { class: "sign-col" },
+          voiceMemo({ src: L.voice, label: L.voiceLabel }, paras(L.text).length),
           el("p", { class: "sign", style: `--i:${paras(L.text).length}`, text: L.signoff || (C.from ? `— ${C.from}` : "") }),
           signatureSVG(L.signature, paras(L.text).length * 0.35 + 0.75))),
       coverOn() && el("button", { class: "btn ghost cover-again", text: "↺ See the Cover", onclick: () => { coverSeen = false; body.replaceChildren(builders.letter()); sheet.scrollTop = 0; } }));
@@ -3603,11 +3727,59 @@ const builders = {
       inside.append(frost);
     }
     const plaque = el("div", { class: "globe-plaque", "aria-live": "polite" });
-    stage.append(globeSVG("gb", scene, "back"), inside, cv, front, plaque);
+    // Tap the developed photo to take it out of the globe; tap again to turn it over and read the back
+    const liftImg = el("img", { alt: "" }), liftCap = el("p", { class: "gl-cap" }), liftNote = el("p", { class: "gl-note" });
+    const lift = el("div", { class: "g-lift" }, el("div", { class: "g-card" },
+      el("div", { class: "gl-face gl-front" }, el("div", { class: "g-pic" }, liftImg), liftCap),
+      el("div", { class: "gl-face gl-back" }, liftNote)));
+    stage.append(globeSVG("gb", scene, "back"), inside, cv, front, plaque, lift);
     const msg = el("p", { class: "globe-msg", text: G.text || "" });
     const dots = el("div", { class: "globe-dots", "aria-hidden": "true" }, memories.length > 1 ? memories.map(() => el("i")) : []);
-    const hint = el("p", { class: "globe-hint ed-note" });
+    const hint = el("p", { class: "globe-hint ed-note", "aria-live": "polite" });
     const again = el("button", { class: "btn secondary", type: "button", text: memories.length > 1 ? "↻ Shake for the Next One" : "↻ Shake It Again" });
+    const takeOut = el("button", { class: "btn ghost g-take", type: "button", text: "Take the Photo Out" });
+    let lifted = false, flipped = false, liftAnim = null;
+    const cur = () => (idx >= 0 ? memories[idx] : null);
+    function liftLabel() {
+      const m = cur();
+      takeOut.textContent = !lifted ? "Take the Photo Out" : m && m.note && !flipped ? "Turn It Over" : "Put It Back";
+      if (lifted) hint.textContent = m && m.note && !flipped ? "Tap the photo to turn it over." : "Tap the photo to put it back.";
+    }
+    function liftOut() {
+      const m = cur(); if (!m || lifted) return;
+      liftImg.src = m.src; liftCap.textContent = m.caption || ""; liftNote.textContent = m.note || "";
+      const len = (m.note || "").length; // longer notes get smaller handwriting so they fit on the back
+      liftNote.style.fontSize = len > 150 ? "clamp(.85rem,3.2vw,1.05rem)" : len > 90 ? "clamp(.98rem,3.8vw,1.25rem)" : "";
+      lift.style.setProperty("--lh", len > 150 ? "20px" : len > 90 ? "24px" : "28px");
+      lift.classList.toggle("has-cap", !!m.caption);
+      lifted = true; flipped = false; lift.classList.remove("flipped"); stage.classList.add("lifted");
+      if (!reduced && lift.animate) {
+        const a = photo.getBoundingClientRect(), b = lift.getBoundingClientRect();
+        const dx = a.left + a.width / 2 - (b.left + b.width / 2), dy = a.top + a.height / 2 - (b.top + b.height / 2), k = a.width / b.width;
+        liftAnim = lift.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${k}) rotate(-4deg)` }, { transform: "translate(0, 0) scale(1) rotate(-2deg)" }],
+          { duration: 650, easing: "cubic-bezier(.2,.85,.25,1)", fill: "both" });
+      }
+      liftLabel();
+    }
+    function putBack(instant = false) {
+      if (!lifted) return;
+      const done = () => { lifted = false; flipped = false; stage.classList.remove("lifted"); lift.classList.remove("flipped"); if (liftAnim) { liftAnim.cancel(); liftAnim = null; } liftLabel(); if (phase === "developed") hint.textContent = photoHint(); };
+      if (instant || reduced || !liftAnim) return done();
+      const back = () => { liftAnim.reverse(); liftAnim.onfinish = done; };
+      if (flipped) { lift.classList.remove("flipped"); flipped = false; setTimeout(back, 520); } else back();
+    }
+    function liftStep() {
+      if (!lifted) return liftOut();
+      const m = cur();
+      if (m && m.note && !flipped) { flipped = true; lift.classList.add("flipped"); liftLabel(); return; }
+      putBack();
+    }
+    const photoHint = () => {
+      const m = cur(); if (!m) return "";
+      const n = memories.length > 1 ? `${idx + 1} of ${memories.length}. ` : "";
+      return n + (m.note ? "Tap the photo to take it out. There's something on the back." : "Tap the photo to take it out.") + (memories.length > 1 ? " Shake for the next one." : "");
+    };
+    takeOut.addEventListener("click", liftStep);
     // Snow on the winter desk; on the fall desk, leaves swirl instead
     const leafy = currentSeason !== "winter";
     const N = leafy ? 48 : 150, COLORS = ["#e0782f", "#c8452c", "#e9a43a", "#a8322a", "#d9a441"];
@@ -3628,21 +3800,21 @@ const builders = {
     function reveal() {
       if (phase !== "sunk") return;
       phase = "risen";
-      if (mode === "photo") { idx = (idx + 1) % memories.length; setPhoto(idx); }
+      if (mode === "photo") { idx = (idx + 1) % memories.length; setPhoto(idx); photo.classList.toggle("has-note", !!memories[idx].note); }
       stage.classList.add("risen");
       later(mode === "photo" ? 700 : 900, () => {
         phase = "developed"; stage.classList.add("developed");
         if (mode === "photo") { globeKeepsake = memories[idx].src; globeDrawn = ""; paintGlobe(); }
         later(mode === "photo" ? 2600 : 1900, () => {
           msg.classList.add("show");
-          if (memories.length > 1) hint.textContent = `${idx + 1} of ${memories.length}. Shake for the next one.`;
+          if (mode === "photo") { hint.textContent = photoHint(); stage.classList.add("can-lift"); }
         });
       });
     }
     function sink() {
-      clearTimers();
+      clearTimers(); putBack(true); stage.classList.remove("can-lift");
       if (phase === "sunk") return;
-      phase = "sunk";
+      phase = "sunk"; hint.textContent = "";
       stage.classList.remove("risen", "developed");
     }
     // Ground line inside the globe (the snowy mound in the drawing), in units of the globe's radius
@@ -3712,7 +3884,7 @@ const builders = {
     }
     // Tap / Enter shakes it; dragging side to side sloshes the snow around (and stirs the photo back under)
     let down = null, moved = false, lastKick = 0;
-    stage.addEventListener("pointerdown", (e) => { down = { x: e.clientX }; moved = false; });
+    stage.addEventListener("pointerdown", (e) => { down = lifted ? null : { x: e.clientX }; moved = false; });
     stage.addEventListener("pointermove", (e) => {
       if (!down || reduced) return;
       const dx = e.clientX - down.x;
@@ -3727,9 +3899,18 @@ const builders = {
     });
     const up = () => { down = null; };
     stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", up); stage.addEventListener("pointerleave", up);
-    stage.addEventListener("click", () => { if (!moved) shake(1); moved = false; });
-    stage.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); shake(1); } });
+    const onPhoto = (e) => {
+      if (mode !== "photo" || phase !== "developed") return false;
+      if (lifted) return true;
+      const r = photo.getBoundingClientRect(), pad = 10;
+      return e.clientX >= r.left - pad && e.clientX <= r.right + pad && e.clientY >= r.top - pad && e.clientY <= r.bottom + pad;
+    };
+    stage.addEventListener("click", (e) => { if (!moved) { if (onPhoto(e)) liftStep(); else shake(1); } moved = false; });
+    stage.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (lifted) liftStep(); else shake(1); }
+    });
     again.addEventListener("click", () => shake(1.1));
+    stage.addEventListener("mousemove", (e) => stage.classList.toggle("over-photo", onPhoto(e)));
     // Phones: a real shake works too
     let lastMag = 0, lastShake = 0;
     const motion = (e) => {
@@ -3743,8 +3924,10 @@ const builders = {
     const t0 = setTimeout(() => shake(1), 420); // as if they just picked it up
     requestAnimationFrame(size);
     if (mode === "photo") memories.forEach((m) => { const pre = new Image(); pre.src = m.src; }); // so the next photo is ready when it rises
-    cleanup = () => { cancelAnimationFrame(raf); raf = 0; clearTimeout(t0); clearTimers(); removeEventListener("devicemotion", motion); removeEventListener("resize", size); };
-    return el("div", {}, el("h2", { id: "sheetTitle", text: G.title || "shake the snow globe" }), stage, dots, msg, hint, reduced && memories.length < 2 ? null : again);
+    escHook = () => (lifted ? (putBack(), true) : false); // Escape puts a lifted photo back before closing the globe
+    cleanup = () => { escHook = null; cancelAnimationFrame(raf); raf = 0; clearTimeout(t0); clearTimers(); removeEventListener("devicemotion", motion); removeEventListener("resize", size); };
+    return el("div", {}, el("h2", { id: "sheetTitle", text: G.title || "shake the snow globe" }), stage, dots, msg, hint,
+      el("div", { class: "globe-actions" }, mode === "photo" ? takeOut : null, reduced && memories.length < 2 ? null : again));
   },
   music() {
     const M = C.music, btn = el("button", { "aria-label": "Play / Pause" });
@@ -3796,14 +3979,14 @@ function openSheet(kind) {
 }
 function closeSheet() {
   if (modal.hidden) return;
-  modal.hidden = true; if (cleanup) { cleanup(); cleanup = null; }
+  modal.hidden = true; stopVoice(); if (cleanup) { cleanup(); cleanup = null; }
   if (current === "letter" && !unlocked) unlock();
   current = null; if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
   arriveIfPending();
 }
 modal.addEventListener("click", (e) => { if (e.target.closest("[data-close]")) closeSheet(); });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") closeSheet();
+  if (e.key === "Escape") { if (escHook && escHook()) { e.preventDefault(); return; } closeSheet(); } // a gift can use Escape first
   if (e.key === "Tab" && !modal.hidden) {
     const f = $$("button, a[href]", sheet); if (!f.length) return;
     if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
@@ -4273,7 +4456,7 @@ function initEditor(opts = {}) {
         localStorage.setItem(DRAFT, JSON.stringify({ path, card: C }));
         note.textContent = "Draft Saved on This Device Only.";
       } catch {
-        note.textContent = "Too big to autosave (photos). Download the card to keep your work.";
+        note.textContent = "Too big to autosave (photos or voice note). Download the card to keep your work.";
       }
     }, 400);
   };
@@ -4343,6 +4526,61 @@ function initEditor(opts = {}) {
       el("div", { class: "ed-note", text: "Draw with your mouse or finger. It appears under your sign-off and writes itself in, stroke by stroke." }));
   }
 
+  // Record a voice note right here (or attach an audio file). Saved inside the card as a small audio file.
+  function voiceField(target, label) {
+    const MAX_SECS = 180;
+    const box = el("div", { class: "vf" });
+    let rec = null, stream = null, chunks = [], t0 = 0, tick = 0;
+    const canRecord = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+    const pickType = () => ["audio/mp4;codecs=mp4a.40.2", "audio/mp4", "audio/webm;codecs=opus", "audio/webm"].find((t) => { try { return MediaRecorder.isTypeSupported(t); } catch { return false; } }) || "";
+    const save = async (blob) => {
+      if (blob.size > 6e6) toast("That's a long note, so the card will be large");
+      target.voice = await readAsData(blob); Music.stop(); changed(); draw();
+    };
+    async function start() {
+      try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+      catch { toast("Microphone access was blocked. Allow it in the browser, or attach an audio file."); return; }
+      const type = pickType();
+      rec = new MediaRecorder(stream, type ? { mimeType: type, audioBitsPerSecond: 64000 } : { audioBitsPerSecond: 64000 });
+      chunks = [];
+      rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+      rec.onstop = () => {
+        stream.getTracks().forEach((tr) => tr.stop()); clearInterval(tick);
+        const blob = new Blob(chunks, { type: rec.mimeType || type || "audio/webm" }); rec = null;
+        if (blob.size) save(blob); else draw();
+      };
+      Music.stop(); rec.start(250); t0 = Date.now(); draw();
+      tick = setInterval(() => {
+        const s = (Date.now() - t0) / 1000, n = $(".vf-rec-time", box);
+        if (n) n.textContent = `${fmtTime(s)} / ${fmtTime(MAX_SECS)}`;
+        if (s >= MAX_SECS || !box.isConnected) stopRec(); // time's up, or they left this step: keep what was recorded
+      }, 250);
+    }
+    const stopRec = () => { if (rec && rec.state !== "inactive") rec.stop(); };
+    function draw() {
+      const kids = [el("label", { text: label })];
+      if (rec) {
+        kids.push(el("div", { class: "vf-row" }, el("span", { class: "vf-dot", "aria-hidden": "true" }), el("span", { class: "vf-rec-time", text: `0:00 / ${fmtTime(MAX_SECS)}` }),
+          el("button", { class: "mini", type: "button", text: "■ Stop", onclick: (e) => { e.preventDefault(); stopRec(); } })));
+      } else if (target.voice) {
+        kids.push(voiceMemo({ src: target.voice, label: target.voiceLabel }),
+          el("div", { class: "vf-row" },
+            canRecord && el("button", { class: "mini", type: "button", text: "● Record Again", onclick: (e) => { e.preventDefault(); stopVoice(); start(); } }),
+            el("button", { class: "mini", type: "button", text: "Remove", onclick: (e) => { e.preventDefault(); stopVoice(); target.voice = ""; changed(); draw(); } })));
+      } else {
+        kids.push(el("div", { class: "vf-row" },
+          canRecord ? el("button", { class: "mini vf-rec", type: "button", text: "● Record a Voice Note", onclick: (e) => { e.preventDefault(); start(); } })
+            : el("span", { class: "ed-note", text: "Recording needs the online version of the editor. " }),
+          fileBtn("Attach Audio", "audio/*", false, async ([f]) => { try { await save(f); } catch { toast("Couldn't read that file"); } })));
+      }
+      kids.push(field(target, ["voiceLabel", "Words Beside the Play Button", "text", "hear it in my voice"]),
+        el("div", { class: "ed-note", text: "Read your letter aloud, or say something just for them (up to 3 minutes). It plays by your sign-off, and the music pauses while it does. It stays in the downloaded file; private links can't carry it." }));
+      box.replaceChildren(...kids.filter(Boolean));
+    }
+    draw();
+    return box;
+  }
+
   function field(target, [name, label, type = "text", extra], opts = {}) {
     const wrap = el("label", { text: label });
     let input;
@@ -4352,12 +4590,14 @@ function initEditor(opts = {}) {
     else if (type === "datetime-local") input = el("input", { type: "datetime-local", value: target[name] || "" });
     else if (type === "date") input = el("input", { type: "date", value: target[name] || "" });
     else if (type === "signature") return signaturePad(target, label);
+    else if (type === "voice") return voiceField(target, label);
     else if (type === "photos") {
       target.items = target.items || [];
       const list = el("div");
       const draw = () => list.replaceChildren(...target.items.map((p, i) => el("div", { class: "ph-row" },
         el("img", { src: photoSrc(p.src), alt: "" }),
-        el("input", { type: "text", value: p.caption || "", placeholder: "caption", oninput: (e) => { p.caption = e.target.value; changed(); } }),
+        el("input", { type: "text", value: p.caption || "", placeholder: target === C.globe ? "caption (on the brass plaque)" : "caption", oninput: (e) => { p.caption = e.target.value; changed(); } }),
+        target === C.globe && el("textarea", { class: "ph-note", rows: 2, maxlength: 220, value: p.note || "", placeholder: "note on the back (optional), e.g. the night we stayed up talking ♡", oninput: (e) => { p.note = e.target.value; changed(); } }),
         el("button", { class: "mini", title: "Move up", text: "↑", onclick: (e) => { e.preventDefault(); if (i) { target.items.splice(i - 1, 0, target.items.splice(i, 1)[0]); draw(); changed(); } } }),
         el("button", { class: "mini", title: "Remove", text: "✕", onclick: (e) => { e.preventDefault(); target.items.splice(i, 1); draw(); changed(); } }))));
       draw();
@@ -4370,7 +4610,7 @@ function initEditor(opts = {}) {
           el("button", { class: "mini", text: "Add", onclick: (e) => { e.preventDefault(); const i = e.target.previousSibling, v = i.value.trim();
             if (!/^https:\/\//i.test(v)) return toast("Use a direct https:// image link"); target.items.push({ src: v, caption: "" }); i.value = ""; draw(); changed(); } })),
         el("div", { class: "ed-note", text: target === C.globe
-          ? "Each photo rises out of the snow and develops like an instant photo; its caption goes on the brass plaque. Leave this empty to use your Photos gift. With no photos at all, their name appears in the frost."
+          ? "Each photo rises out of the snow and develops like an instant photo; its caption goes on the brass plaque. Tapping it takes it out of the globe, and a note on the back shows when they turn it over. Leave this empty to use your Photos gift. With no photos at all, their name appears in the frost."
           : "Photos stay in the downloaded file. Private share links can only carry https image links." }));
     } else if (type === "drink") {
       const row = el("div", { class: "drink-row", role: "group", "aria-label": label });
@@ -4611,6 +4851,8 @@ function initEditor(opts = {}) {
     if (card.cider && card.cider.image && !web(card.cider.image)) { card.cider.image = ""; dropped.push("the drink photo (the drawing shows instead)"); }
     if (card.giftcard && card.giftcard.image && !web(card.giftcard.image)) { card.giftcard.image = ""; dropped.push("the gift card picture"); }
     if (card.music && card.music.src && !web(card.music.src)) { card.music.src = ""; dropped.push("your audio file (built-in music plays instead)"); }
+    if (card.letter && card.letter.voice && !web(card.letter.voice)) { card.letter.voice = ""; dropped.push("your voice note"); }
+    if (card.globe && card.globe.items) { const n = card.globe.items.length; card.globe.items = card.globe.items.filter((x) => web(x.src) || /^art:/.test(x.src || "")); if (card.globe.items.length < n) dropped.push(`${n - card.globe.items.length} snow globe photo(s)`); }
     const url = base.replace(/\/?$/, "/") + "#" + (await encodeCard(card));
     const box = el("input", { type: "text", readonly: "", value: url, onfocus: (e) => e.target.select(), "aria-label": "Private Share Link" });
     linkOut.replaceChildren(box,
@@ -4729,6 +4971,7 @@ function initEditor(opts = {}) {
       field(C.letter, ["text", "Your Letter (Blank Line = New Paragraph)", "textarea"], { tall: true }),
       field(C.letter, ["signoff", "Sign-Off"]),
       field(C.letter, ["signature", "Your Signature (Optional)", "signature"]),
+      field(C.letter, ["voice", "A Voice Note (Optional)", "voice"]),
       field(C.postmark, ["place", "Postmark Place", "text", "e.g., Berkeley, CA"]),
       field(C.postmark, ["date", "Postmark Date (Blank = the Day You Send It)", "date"]));
   }
@@ -4824,6 +5067,7 @@ function initEditor(opts = {}) {
   }
 
   function render() {
+    stopVoice();
     const steps = visibleSteps();
     stepsEl.replaceChildren(...steps.map((s) => el("button", {
       class: "ed-step", type: "button", "aria-current": step === s.id ? "step" : null,

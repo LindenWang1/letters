@@ -28,7 +28,9 @@
   "letter": {
     "text": "Hey You,\n\nWrite your main thank-you note here. Blank lines start a new paragraph.\n\nOpen the rest in any order.",
     "signoff": "— Me",
-    "signature": ""
+    "signature": "",
+    "voice": "",
+    "voiceLabel": ""
   },
   "cider": {
     "art": "cider",

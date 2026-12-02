@@ -16,7 +16,8 @@ to snow, string lights and a pine garland come in, and the cider turns into coco
    - **Season Mode:** timed fall → winter, fall only, or winter only. The reader can always tap Fall / Winter.
    - **Winter Arrives After:** 6 s to 1½ min. If they're reading a gift when it ends, winter waits until they close it.
    - **Fall Page Theme** and **Winter Look** (Frost, Evergreen, Cranberry, Hearth, Candlelight, Nordic Night).
-   - **Personal touches:** their initials on the wax seal, your drawn signature under the letter, a postmark
+   - **Personal touches:** their initials on the wax seal, your drawn signature under the letter, a voice note you
+     record in the editor, a postmark
      with your town and the date, and **Time-of-Day Light** that follows the reader's clock.
 3. **Cover:** start from a holiday cover (Snowfall, Christmas Morning, Evergreen, Fireside, Snow Day, Midnight)
    or pick icons. The **Winter & Holidays** group is at the top of the 128-icon bank. The cover is a small scene: a
@@ -53,13 +54,14 @@ Personal touches:
 
 | Field | Values |
 |---|---|
+| `letter.voice`, `letter.voiceLabel` | A voice note by the sign-off: path to an audio file (embedded by `make_card.py`), and the words beside the play button |
 | `seal.initials` | Letters on the wax seal. Blank uses their initials from `to`. |
 | `postmark.place`, `postmark.date` | Town on the postmark, and `YYYY-MM-DD`. A blank date is stamped with today's date. |
 | `light` | `auto` (reader's clock), `morning`, `afternoon`, `evening`, `night`, `off` |
 | `letter.signature` | Drawn in the editor (saved as path data). Leave it `""` in hand-written JSON. |
 | `globe` | `enabled`, `scene` (`cabin` or `tree`), `title`, `text` (shown when the snow settles) |
 | `globe.reveal` | `photo` (a photo rises from the snow), `frost` (their name in the frost), `message` (message only) |
-| `globe.items` | Photos for the globe: `[{ "src": "photos/us.jpg", "caption": "first snow" }]`. Empty uses the Photos gift; none at all uses the frost. |
+| `globe.items` | Photos for the globe: `[{ "src": "photos/us.jpg", "caption": "first snow", "note": "written on the back" }]`. Empty uses the Photos gift; none at all uses the frost. |
 | `globe.frost` | Words written in the frost. Blank uses their first name and a heart. |
 | `cover.kicker` | The small line above the cover title (default "Warm Wishes") |
 | `cover.palette` | Blank matches the page: the fall theme in fall, the winter look in winter. Or a fixed palette: `frost`, `evergreen`, `cranberry`, `hearth`, `candlelight`, `nordic`, `harvest`, `pumpkin`, `sage`, `maple`, `cider`, `mist`, `juniper`, `ocean`, `sunny`, `lavender`, `dusk` |
