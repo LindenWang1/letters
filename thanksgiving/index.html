@@ -3034,8 +3034,13 @@ const builders = {
 const modal = $("#modal"), sheet = $(".sheet", modal), body = $("#sheetBody");
 let current = null, lastFocus = null;
 let envOpening = false;
+let sheetHist = false; // a history entry was added for the open sheet, so the phone's Back gesture closes it
+let skipPop = 0; // pops we caused ourselves when a sheet closed some other way
 function openSheet(kind) {
-  if (modal.hidden) lastFocus = document.activeElement;
+  if (modal.hidden) {
+    lastFocus = document.activeElement;
+    try { history.pushState({ sheet: 1 }, ""); sheetHist = true; } catch {}
+  }
   current = kind;
   if (cleanup) { cleanup(); cleanup = null; }
   body.replaceChildren(builders[kind]());
@@ -3049,7 +3054,13 @@ function closeSheet() {
   modal.hidden = true; stopVoice(); if (cleanup) { cleanup(); cleanup = null; }
   if (current === "letter" && !unlocked) unlock();
   current = null; if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+  if (sheetHist) { sheetHist = false; try { history.back(); skipPop++; } catch {} } // drop the entry the sheet added
 }
+window.addEventListener("popstate", () => {
+  if (skipPop) { skipPop--; return; }
+  if (!sheetHist || modal.hidden) return;
+  sheetHist = false; closeSheet();
+});
 modal.addEventListener("click", (e) => { if (e.target.closest("[data-close]")) closeSheet(); });
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") closeSheet();
