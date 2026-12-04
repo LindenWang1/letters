@@ -468,6 +468,19 @@ body.editing:not(.ed-collapsed) .toast{left:calc((100% - min(440px,42vw)) / 2)} 
 .ed-nav [hidden]{display:none}
 /* A narrower panel (tablets): the buttons fill even rows instead of leaving Continue alone on a second line */
 @media (min-width:721px) and (max-width:1000px){ .ed-nav .spacer{display:none} .ed-nav .btn{flex:1 1 auto; padding:9px 12px} }
+/* Short landscape screens (a phone turned sideways): a compact header and one row of buttons leave room to edit */
+@media (min-width:721px) and (max-height:500px){
+  .ed-head{padding:10px 16px 8px}
+  .ed-head h2{font-size:1.15rem; padding-right:40px}
+  .ed-head .ed-lede{display:none}
+  .ed-steps{margin-top:6px}
+  .ed-step{padding:3px 2px}
+  .ed-step .n{display:inline; margin:0 3px 0 0; font-size:.9rem}
+  .ed-privacy{margin-top:6px; padding:6px 9px}
+  .ed-nav{padding:8px 12px; gap:4px; justify-content:space-between}
+  .ed-nav .spacer{display:none}
+  .ed-nav .btn{flex:0 1 auto; padding:7px 8px; font-size:.8rem}
+}
 .ed-body{overflow:auto; padding:8px 18px 28px; flex:1}
 .ed-pane h3{font-family:var(--serif); font-weight:500; font-size:1.25rem; margin:8px 0 4px}
 .ed-pane .ed-intro{color:var(--muted); color:color-mix(in srgb, var(--muted) 72%, var(--ink)); font-size:.86rem; margin:0 0 14px}
