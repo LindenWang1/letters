@@ -526,7 +526,7 @@ body.editing:not(.ed-collapsed) .modal{right:min(440px,42vw)}
 /* ---------- card cover: the first thing inside the letter ---------- */
 .cover-wrap{display:flex; flex-direction:column; align-items:center; gap:16px; perspective:1400px; padding-top:22px}
 .cover-art{transition:transform .5s cubic-bezier(.5,0,.3,1), opacity .5s; transform-origin:left center}
-.cover-art{width:min(100%, calc(min(58vh,520px) * 5 / 7))}
+.cover-art{width:min(100%, calc(min(58vh, 100vh - 214px, 520px) * 5 / 7))} /* short landscape screens keep "Open the Card" in view */
 .cover-art svg{display:block; width:100%; height:auto; border-radius:14px; box-shadow:0 14px 30px rgba(60,35,15,.2)}
 .cover-wrap.flip .cover-art{transform:rotateY(-100deg); opacity:0}
 .cover-wrap .btn{animation:rise .5s .3s both}
