@@ -3635,6 +3635,11 @@ const DRINK_TEXTS = {
   boba: "Boba, your usual order. Next time we're both home, the first round is mine.",
 };
 const DRINK_TITLES = { cider: "a warm drink, on me", matcha: "a matcha treat, on me", coffee: "a coffee, on me", cocoa: "a hot cocoa, on me", tea: "a cup of tea, on me", boba: "a boba run, on me" };
+// "Saturday, Nov 28 · 6 PM": keep each short part on one line so a narrow ticket breaks at the "·", never inside a date
+const whenParts = (s) => String(s).split(" · ").flatMap((part, i, all) => {
+  const text = i < all.length - 1 ? part + " ·" : part;
+  return [i ? " " : "", part.length <= 24 ? el("span", { style: "white-space:nowrap", text }) : text];
+}).filter(Boolean);
 function drinkSVG(kind, uid) {
   if (DRINKS[kind] && DRINKS[kind].draw) return svgEl(`<svg viewBox="0 0 140 170">${DRINKS[kind].draw(uid)}</svg>`);
   return $(".cider svg").cloneNode(true); // the desk's own cider mug
@@ -3689,7 +3694,7 @@ const builders = {
         el("div", { class: "stub", text: T.stub || "ADMIT ONE" }),
         el("p", { class: "hand", style: "margin:10px 0 4px", text: T.text || "" }),
         (T.when || T.where) && el("div", { class: "row" },
-          T.when && el("div", {}, el("b", { text: "When" }), T.when),
+          T.when && el("div", {}, el("b", { text: "When" }), ...whenParts(T.when)),
           T.where && el("div", { style: "text-align:right" }, el("b", { text: "Where" }), T.where))),
       ics && el("div", { class: "actions" }, el("button", { class: "btn", text: "Add to Calendar", onclick: () => download("invite.ics", ics, "text/calendar") })));
   },
