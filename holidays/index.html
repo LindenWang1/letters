@@ -261,6 +261,9 @@ header p{font-family:var(--hand); font-size:clamp(1.25rem,2.6vw,1.6rem); color:v
 .modal{position:fixed; inset:0; z-index:55; display:grid; place-items:center; padding:18px;
   padding:max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left))}
 .modal[hidden]{display:none}
+/* While a gift is open, scrolling stays inside it instead of moving the desk behind it (touch screens, where hiding the scrollbar shifts nothing) */
+.sheet{overscroll-behavior:contain}
+@media (pointer:coarse){ body:has(#modal:not([hidden])){overflow:hidden} }
 .backdrop{position:absolute; inset:0; background:rgba(60,40,28,.28); backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px); animation:fade .3s}
 /* Phone browsers count 100vh with the address bar hidden, so sizes that must fit on screen use the small viewport */
 :root{--svh:1vh}
