@@ -3295,6 +3295,10 @@ function layoutDesk() {
   }
   stageEl.style.gridTemplateAreas = rows.map((r) => `"${r}"`).join(" ");
   stageEl.style.gridTemplateColumns = cols;
+  // The four everyday gifts that are on fill the spots around the envelope first, alternating left and right,
+  // so turning one off doesn't leave a hole beside the envelope
+  const CORE = [["cider", "cider"], ["gratitude", "bag"], ["music", "music"], ["photos", "photos"]];
+  [...CORE.filter(([k]) => on(k)), ...CORE.filter(([k]) => !on(k))].forEach(([k], i) => { $(GIFTS[k]).style.gridArea = CORE[i][1]; });
 }
 addEventListener("resize", layoutDesk);
 

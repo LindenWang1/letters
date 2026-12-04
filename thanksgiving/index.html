@@ -2569,6 +2569,10 @@ function applyConfig() {
     b.tabIndex = on(k) ? 0 : -1;
     $(".tag", b).textContent = k === "finale" ? TAGS.finale : (C[k] && C[k].title) || TAGS[k];
   }
+  // The gifts that are on fill the side spots first, alternating left and right, so a desk with a few gifts
+  // turned off stays balanced instead of keeping holes where those gifts would be
+  const SIDE = [["cider", "cider"], ["gratitude", "bag"], ["music", "music"], ["ticket", "ticket"], ["photos", "photos"], ["giftcard", "giftcard"]];
+  [...SIDE.filter(([k]) => on(k)), ...SIDE.filter(([k]) => !on(k))].forEach(([k], i) => { $(GIFTS[k]).style.gridArea = SIDE[i][1]; });
   $("#ticketStub").textContent = (C.ticket && C.ticket.stub) || "ADMIT ONE";
   $("#envTo").textContent = C.to ? `for ${C.to}` : "for you";
   fitEnvTo();
