@@ -241,7 +241,7 @@ header p{font-family:var(--hand); font-size:clamp(1.25rem,2.6vw,1.6rem); color:v
 .footer-hint{display:inline-block; margin-top:16px; font-family:var(--sans); font-size:.78rem; letter-spacing:.12em; text-transform:uppercase;
   color:var(--accent); background:var(--pill); border:1px solid color-mix(in srgb, var(--accent) 25%, transparent); padding:7px 15px; border-radius:99px}
 
-.music-toggle{position:fixed; top:14px; right:14px; z-index:50; width:46px; height:46px; border-radius:50%;
+.music-toggle{position:fixed; top:14px; right:calc(14px + env(safe-area-inset-right, 0px)); z-index:50; width:46px; height:46px; border-radius:50%;
   border:1px solid rgba(58,44,37,.15); background:rgba(255,250,242,.85); backdrop-filter:blur(6px);
   cursor:pointer; display:grid; place-items:center; box-shadow:0 4px 14px rgba(80,45,20,.12); color:#3a2c25}
 .music-toggle svg{width:22px; height:22px}
@@ -254,13 +254,14 @@ header p{font-family:var(--hand); font-size:clamp(1.25rem,2.6vw,1.6rem); color:v
 .toast.show{opacity:1; transform:translate(-50%,0)}
 
 /* ---------- modal ---------- */
-.modal{position:fixed; inset:0; z-index:55; display:grid; place-items:center; padding:18px}
+.modal{position:fixed; inset:0; z-index:55; display:grid; place-items:center; padding:18px;
+  padding:max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left))}
 .modal[hidden]{display:none}
 .backdrop{position:absolute; inset:0; background:rgba(60,40,28,.28); backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px); animation:fade .3s}
 /* Phone browsers count 100vh with the address bar hidden, so sizes that must fit on screen use the small viewport */
 :root{--svh:1vh}
 @supports (height:1svh){ :root{--svh:1svh} }
-.sheet{position:relative; width:min(540px,100%); max-height:calc(100 * var(--svh) - 36px); overflow:auto; background:var(--sheet);
+.sheet{position:relative; width:min(540px,100%); max-height:calc(100 * var(--svh) - max(18px, env(safe-area-inset-top)) - max(18px, env(safe-area-inset-bottom))); overflow:auto; background:var(--sheet);
   border-radius:20px; padding:clamp(26px,5vw,42px); box-shadow:0 30px 80px rgba(60,35,15,.3), 0 2px 0 rgba(255,255,255,.7) inset;
   animation:rise .45s cubic-bezier(.2,.9,.25,1.15)}
 @keyframes fade{from{opacity:0}}
@@ -398,7 +399,7 @@ header p{font-family:var(--hand); font-size:clamp(1.25rem,2.6vw,1.6rem); color:v
 
 /* ---------- create CTA on the public sample ---------- */
 .create-bar{
-  position:fixed; top:14px; left:14px; z-index:50; display:flex; gap:8px; align-items:center; flex-wrap:wrap;
+  position:fixed; top:14px; left:calc(14px + env(safe-area-inset-left, 0px)); z-index:50; display:flex; gap:8px; align-items:center; flex-wrap:wrap;
   max-width:calc(100vw - 80px);
 }
 .create-bar a,.create-bar button{
@@ -437,20 +438,22 @@ body[data-season="winter"][data-winter-theme="candlelight"] .music-toggle{
 .skip-link:focus{left:14px}
 
 /* ---------- guided create / editor ---------- */
-body.editing{padding-right:min(440px,42vw)}
+/* The editor panel; on a landscape iPhone it grows by the notch's inset so its contents keep their width */
+:root{--ed-w:calc(min(440px,42vw) + env(safe-area-inset-right, 0px))}
+body.editing{padding-right:var(--ed-w)}
 body.editing.ed-collapsed{padding-right:0}
-body.editing .music-toggle{right:calc(min(440px,42vw) + 14px)}
-body.editing.ed-collapsed .music-toggle{right:14px}
-body.editing:not(.ed-collapsed) .modal{right:min(440px,42vw)}
-body.editing:not(.ed-collapsed) .toast{left:calc((100% - min(440px,42vw)) / 2)} /* center toasts over the card, not under the editor */
-.editor{position:fixed; top:0; right:0; bottom:0; width:min(440px,42vw); z-index:58; background:#fffaf2; color:var(--ink);
+body.editing .music-toggle{right:calc(var(--ed-w) + 14px)}
+body.editing.ed-collapsed .music-toggle{right:calc(14px + env(safe-area-inset-right, 0px))}
+body.editing:not(.ed-collapsed) .modal{right:var(--ed-w)}
+body.editing:not(.ed-collapsed) .toast{left:calc((100% - var(--ed-w)) / 2)} /* center toasts over the card, not under the editor */
+.editor{position:fixed; top:0; right:0; bottom:0; width:var(--ed-w); padding-right:env(safe-area-inset-right, 0px); z-index:58; background:#fffaf2; color:var(--ink);
   border-left:1px solid rgba(58,44,37,.12); box-shadow:-12px 0 40px rgba(60,35,15,.12); display:flex; flex-direction:column;
   font:14px/1.45 var(--sans); transition:transform .35s cubic-bezier(.3,.9,.3,1)}
 .ed-collapsed .editor{transform:translateX(100%)}
 .ed-head{padding:16px 18px 12px; border-bottom:1px solid rgba(58,44,37,.1); flex:0 0 auto}
 .ed-head h2{font-family:var(--serif); font-weight:500; margin:0; font-size:1.4rem}
 .ed-head .ed-lede{margin:4px 0 0; color:var(--muted); color:color-mix(in srgb, var(--muted) 72%, var(--ink)); font-size:.8rem}
-.ed-x{position:absolute; top:12px; right:12px}
+.ed-x{position:absolute; top:12px; right:calc(12px + env(safe-area-inset-right, 0px))}
 .ed-steps{display:flex; gap:4px; margin:14px 0 0}
 .ed-step{
   flex:1 1 0; min-width:0; border:0; background:transparent; padding:6px 4px; cursor:pointer; color:var(--muted); color:color-mix(in srgb, var(--muted) 72%, var(--ink));
@@ -700,7 +703,7 @@ body.season-morphing .winter-lights,
 body.season-morphing .frost-vignette,
 body.season-morphing .snow-ground{transition-duration: .85s}
 .season-bar{
-  position:fixed; z-index:51; top:max(62px, calc(env(safe-area-inset-top) + 52px)); left:14px;
+  position:fixed; z-index:51; top:max(62px, calc(env(safe-area-inset-top) + 52px)); left:calc(14px + env(safe-area-inset-left, 0px));
   display:flex; gap:6px; align-items:center;
   padding:6px 8px; border-radius:999px; background:var(--pill); backdrop-filter:blur(10px);
   border:1px solid rgba(58,44,37,.12); box-shadow:0 8px 24px rgba(40,30,20,.12);
