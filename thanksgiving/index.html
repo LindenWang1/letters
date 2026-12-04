@@ -2925,8 +2925,10 @@ const builders = {
 /* ---------- modal open/close ---------- */
 const modal = $("#modal"), sheet = $(".sheet", modal), body = $("#sheetBody");
 let current = null, lastFocus = null;
+let envOpening = false;
 function openSheet(kind) {
-  lastFocus = document.activeElement; current = kind;
+  if (modal.hidden) lastFocus = document.activeElement;
+  current = kind;
   if (cleanup) { cleanup(); cleanup = null; }
   body.replaceChildren(builders[kind]());
   sheet.className = `sheet sheet-${kind}`;
@@ -2967,10 +2969,11 @@ function resetExperience() {
 $$(".stage .item").forEach((b) => b.addEventListener("click", () => {
   const kind = b.dataset.open;
   if (kind === "letter") {
+    if (envOpening) return; // a second tap while the flap is lifting would open the letter twice
     if (env.classList.contains("open")) return openSheet("letter");
-    env.classList.add("open");
+    env.classList.add("open"); envOpening = true;
     setTimeout(() => flapWrap.append(flap), 280);
-    setTimeout(() => openSheet("letter"), reduced ? 50 : 1050);
+    setTimeout(() => { envOpening = false; openSheet("letter"); }, reduced ? 50 : 1050);
     return;
   }
   if (!unlocked) {
