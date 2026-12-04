@@ -195,7 +195,9 @@ header p{font-family:var(--hand); font-size:clamp(1.25rem,2.6vw,1.6rem); color:v
   filter:drop-shadow(0 16px 14px rgba(80,45,20,.16)) drop-shadow(0 3px 3px rgba(80,45,20,.12));
   -webkit-tap-highlight-color:transparent;
 }
-.item:hover,.item:focus-visible{transform:translateY(-10px) rotate(calc(var(--r) * .4)) scale(1.05)}
+.item:focus-visible{transform:translateY(-10px) rotate(calc(var(--r) * .4)) scale(1.05)}
+/* Only real pointers lift a gift on hover: on a touch screen the hover sticks after a tap, leaving the gift raised */
+@media (hover:hover){ .item:hover{transform:translateY(-10px) rotate(calc(var(--r) * .4)) scale(1.05)} }
 .item:focus-visible{outline:2px dashed var(--accent); outline-offset:6px; border-radius:14px}
 .item .float{display:block; animation:bob 6s ease-in-out infinite; animation-delay:var(--d,0s)}
 .item svg{display:block; width:100%; height:auto; overflow:visible}
@@ -203,7 +205,8 @@ header p{font-family:var(--hand); font-size:clamp(1.25rem,2.6vw,1.6rem); color:v
   position:absolute; left:50%; bottom:-12px; transform:translateX(-50%); white-space:nowrap;
   font-family:var(--hand); font-size:1.15rem; color:var(--muted); color:color-mix(in srgb, var(--muted) 72%, var(--ink)); opacity:0; transition:opacity .3s;
 }
-.item:hover .tag,.item:focus-visible .tag{opacity:1}
+.item:focus-visible .tag{opacity:1}
+@media (hover:hover){ .item:hover .tag{opacity:1} }
 .unlocked .item:not(.env) .tag{opacity:1}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 
