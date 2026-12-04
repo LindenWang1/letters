@@ -1,0 +1,135 @@
+#!/usr/bin/env node
+// Browser smoke test for Little Letters.
+//
+// Serves the repo on a local port, opens every page at desktop and phone sizes (and once with reduced motion),
+// opens the letter and every gift on each card, builds a card in the editor and downloads it, and fails on any
+// console error, page error, failed request, or broken step.
+//
+//   npm install --no-save playwright && npx playwright install chromium
+//   node tests/smoke.js
+//
+// Set CHROMIUM_PATH to use a Chromium that is already installed. Pass card names (for example `holidays`) to
+// test only those cards.
+
+const http = require("http");
+const fs = require("fs");
+const path = require("path");
+const { chromium } = require("playwright");
+
+const ROOT = path.resolve(__dirname, "..");
+const CARDS = process.argv.slice(2).length ? process.argv.slice(2) : ["thanksgiving", "holidays"];
+const SIZES = {
+  desktop: { viewport: { width: 1366, height: 820 } },
+  phone: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
+};
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".json": "application/json", ".svg": "image/svg+xml" };
+
+const failures = [];
+const check = (ok, message) => { if (!ok) failures.push(message); };
+
+function serve() {
+  const server = http.createServer((req, res) => {
+    let file = path.join(ROOT, decodeURIComponent(new URL(req.url, "http://x").pathname));
+    if (!file.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
+    if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, "index.html");
+    if (!fs.existsSync(file)) { res.writeHead(404); return res.end(); }
+    res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" });
+    fs.createReadStream(file).pipe(res);
+  });
+  return new Promise((resolve) => server.listen(0, "127.0.0.1", () => resolve(server)));
+}
+
+async function newContext(browser, size, extra = {}) {
+  const context = await browser.newContext({ ...SIZES[size], acceptDownloads: true, ...extra });
+  context.errors = [];
+  context.on("page", (page) => {
+    page.on("console", (m) => { if (m.type() === "error") context.errors.push(`${page.url()} :: ${m.text()}`); });
+    page.on("pageerror", (e) => context.errors.push(`${page.url()} :: ${e.message}`));
+    page.on("requestfailed", (r) => { if (!/fonts\.(googleapis|gstatic)/.test(r.url())) context.errors.push(`request failed: ${r.url()}`); });
+    page.on("response", (r) => { if (r.status() >= 400) context.errors.push(`HTTP ${r.status()}: ${r.url()}`); });
+  });
+  return context;
+}
+
+async function openEverything(page, label) {
+  await page.click(".item.env");
+  await page.waitForSelector("#modal:not([hidden])");
+  await page.waitForTimeout(600);
+  await page.click("#modal .close");
+  await page.waitForTimeout(700);
+  check(await page.isHidden("#modal"), `${label}: the letter closes`);
+  const gifts = await page.$$eval(".stage .item:not(.env)", (els) => els.filter((e) => e.offsetParent).map((e) => e.dataset.open));
+  check(gifts.length >= 4, `${label}: the desk shows its gifts (found ${gifts.length})`);
+  for (const gift of gifts) {
+    await page.click(`.stage .item[data-open="${gift}"]`);
+    await page.waitForTimeout(700);
+    check(!(await page.isHidden("#modal")), `${label}: ${gift} opens`);
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(400);
+    if (!(await page.isHidden("#modal"))) { await page.keyboard.press("Escape"); await page.waitForTimeout(400); }
+    check(await page.isHidden("#modal"), `${label}: Escape closes ${gift}`);
+  }
+}
+
+async function buildAndDownload(page, base, card, label, outDir) {
+  await page.goto(`${base}/${card}/#create`, { waitUntil: "networkidle" });
+  await page.waitForTimeout(600);
+  await page.click(".ed-choice button:nth-child(2)");
+  await page.waitForTimeout(400);
+  await page.locator(".editor input[type=text]").first().fill("Sam");
+  for (let i = 0; i < 4; i++) {
+    const next = page.locator('.ed-nav .btn:has-text("Continue")');
+    if (await next.isVisible()) await next.click();
+    await page.waitForTimeout(400);
+  }
+  const button = page.locator('button:has-text("Download Private Card")');
+  if (!(await button.count())) return check(false, `${label}: the Send step has a download button`);
+  const [download] = await Promise.all([page.waitForEvent("download"), button.click()]);
+  const file = path.join(outDir, `${card}-download.html`);
+  await download.saveAs(file);
+  const html = fs.readFileSync(file, "utf8");
+  check(/"to": "Sam"/.test(html), `${label}: the download carries the name`);
+  check(!/id="createBar"/.test(html), `${label}: the download has no create buttons`);
+}
+
+(async () => {
+  const server = await serve();
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const outDir = fs.mkdtempSync(path.join(require("os").tmpdir(), "letters-smoke-"));
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH || undefined,
+    args: ["--autoplay-policy=no-user-gesture-required"],
+  });
+  try {
+    for (const size of Object.keys(SIZES)) {
+      const context = await newContext(browser, size);
+      const page = await context.newPage();
+      for (const url of ["/", ...CARDS.flatMap((c) => [`/${c}/create.html`, `/${c}/customize.html`])]) {
+        await page.goto(base + url, { waitUntil: "networkidle" });
+      }
+      for (const card of CARDS) {
+        await page.goto(`${base}/${card}/`, { waitUntil: "networkidle" });
+        await openEverything(page, `${card} (${size})`);
+        await buildAndDownload(page, base, card, `${card} editor (${size})`, outDir);
+      }
+      failures.push(...context.errors.map((e) => `${size}: ${e}`));
+      await context.close();
+    }
+    const context = await newContext(browser, "phone", { reducedMotion: "reduce" });
+    const page = await context.newPage();
+    for (const card of CARDS) {
+      await page.goto(`${base}/${card}/`, { waitUntil: "networkidle" });
+      await openEverything(page, `${card} (reduced motion)`);
+    }
+    failures.push(...context.errors.map((e) => `reduced motion: ${e}`));
+  } finally {
+    await browser.close();
+    server.close();
+    fs.rmSync(outDir, { recursive: true, force: true });
+  }
+  if (failures.length) {
+    console.error(`${failures.length} problem(s):\n- ${failures.join("\n- ")}`);
+    process.exit(1);
+  }
+  console.log(`All clear: ${CARDS.join(" and ")} at desktop, phone, and reduced motion.`);
+})().catch((e) => { console.error(e); process.exit(1); });
