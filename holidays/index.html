@@ -4258,7 +4258,7 @@ const embers = Array.from({ length: innerWidth < 720 ? 12 : 22 }, () => ({ x: ra
 function drawEmbers() {
   lx.save(); lx.globalCompositeOperation = "lighter";
   for (const e of embers) {
-    e.y -= e.vy; e.x += Math.sin(t * 0.01 + e.ph) * 0.35 + wind * 0.2;
+    e.y -= e.vy * K; e.x += (Math.sin(t * 0.01 + e.ph) * 0.35 + wind * 0.2) * K;
     if (e.y < -10) { e.y = innerHeight + 10; e.x = rand(0, innerWidth); }
     const a = 0.35 + 0.35 * Math.sin(t * e.tw + e.ph);
     const g = lx.createRadialGradient(e.x, e.y, 0, e.x, e.y, e.r * 4);
@@ -4267,29 +4267,35 @@ function drawEmbers() {
   }
   lx.restore();
 }
-let t = 0;
-(function loop() {
-  t += 1;
-  if (!document.hidden) {
-    if (--nextGust <= 0) { gust = rand(1.2, 2.6) * (Math.random() < 0.5 ? -1 : 1); nextGust = rand(700, 1400); }
-    gust *= 0.992; wind = Math.sin(t * 0.004) * 0.25 + gust;
+// Motion is tuned per 60 Hz frame; K scales each step by the real frame time so 90/120 Hz screens don't run fast.
+let t = 0, K = 1, lastT = 0, frameNo = 0, painted = false;
+(function loop(now) {
+  K = lastT && now ? Math.min(3, Math.max(0.25, (now - lastT) / (1000 / 60))) : 1; lastT = now || 0;
+  t += K; frameNo++;
+  // Nothing to draw (leaves off or reduced motion, no burst running): leave the canvases alone
+  const idle = !leaves.length && !bursts.length && !painted;
+  if (!document.hidden && !idle) {
+    if ((nextGust -= K) <= 0) { gust = rand(1.2, 2.6) * (Math.random() < 0.5 ? -1 : 1); nextGust = rand(700, 1400); }
+    gust *= Math.pow(0.992, K); wind = Math.sin(t * 0.004) * 0.25 + gust;
     lx.clearRect(0, 0, innerWidth, innerHeight);
-    if (t % 20 === 1) { const hb = ($("#subtitle") || $("#greeting")).getBoundingClientRect().bottom; headlineBottom = hb > 0 ? hb + 6 : 0; }
+    if (frameNo % 20 === 1) { const hb = ($("#subtitle") || $("#greeting")).getBoundingClientRect().bottom; headlineBottom = hb > 0 ? hb + 6 : 0; }
     for (const L of leaves) {
-      L.y += L.vy * (1 + Math.abs(gust) * 0.15);
-      L.x += L.vx + wind * L.z + Math.sin(t * 0.012 + L.ph) * 0.5 * L.z;
-      L.r += L.vr + Math.sin(t * 0.01 + L.ph) * 0.004 + gust * 0.002;
-      if (L.kind !== "snow") L.flip += 0.01 + 0.02 * L.z;
-      else L.x += Math.sin(t * 0.01 + L.ph) * 0.15;
+      L.y += L.vy * (1 + Math.abs(gust) * 0.15) * K;
+      L.x += (L.vx + wind * L.z + Math.sin(t * 0.012 + L.ph) * 0.5 * L.z) * K;
+      L.r += (L.vr + Math.sin(t * 0.01 + L.ph) * 0.004 + gust * 0.002) * K;
+      if (L.kind !== "snow") L.flip += (0.01 + 0.02 * L.z) * K;
+      else L.x += Math.sin(t * 0.01 + L.ph) * 0.15 * K;
       const dx = L.x - px, dy = L.y - py, d2 = dx * dx + dy * dy;
-      if (d2 < 9000) { const d = Math.sqrt(d2) || 1, k = (1 - d / 95) * 3 * L.z; L.x += (dx / d) * k; L.y += (dy / d) * k * 0.6; L.vr += 0.002; }
+      if (d2 < 9000) { const d = Math.sqrt(d2) || 1, k = (1 - d / 95) * 3 * L.z * K; L.x += (dx / d) * k; L.y += (dy / d) * k * 0.6; L.vr += 0.002 * K; }
       if (L.y > innerHeight + 40 || L.x < -80 || L.x > innerWidth + 80) Object.assign(L, newLeaf(false), { z: L.z, s: L.s, vy: L.vy, a: L.a });
       drawLeaf(lx, L);
     }
     if (!reduced && density !== "off" && document.body.dataset.theme === "dusk" && document.body.dataset.season !== "winter") drawEmbers();
     bx.clearRect(0, 0, innerWidth, innerHeight);
     bursts = bursts.filter((L) => L.y < innerHeight + 60 && L.a > 0.02);
-    for (const L of bursts) { L.vy += 0.18; L.vx *= 0.985; L.vy *= 0.985; L.x += L.vx; L.y += L.vy; L.r += L.vr; L.flip += 0.08; L.life++; if (L.life > 90) L.a *= 0.97; drawLeaf(bx, L); }
+    const damp = Math.pow(0.985, K);
+    for (const L of bursts) { L.vy += 0.18 * K; L.vx *= damp; L.vy *= damp; L.x += L.vx * K; L.y += L.vy * K; L.r += L.vr * K; L.flip += 0.08 * K; L.life += K; if (L.life > 90) L.a *= Math.pow(0.97, K); drawLeaf(bx, L); }
+    painted = leaves.length > 0 || bursts.length > 0;
   }
   requestAnimationFrame(loop);
 })();
