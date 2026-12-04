@@ -12,6 +12,7 @@ uploaded.
 | [`index.html`](index.html) | The landing page that links to the cards | |
 | [`tools/new_card.py`](tools/new_card.py) | Starts a new card (for example graduation) as a copy of the holiday card | |
 | [`docs/ADDING-A-CARD.md`](docs/ADDING-A-CARD.md) | Step-by-step guide to adding a card, with graduation as the example | |
+| [`tests/smoke.js`](tests/smoke.js) | Browser smoke test that opens every page, gift, and editor download | |
 
 Each card is self-contained: its own `index.html`, create flow, example JSON, `tools/make_card.py`, and docs.
 They're separate copies on purpose so one card can change without affecting another. A fix to the shared desk
@@ -35,6 +36,16 @@ python -m http.server 3847 --bind 127.0.0.1
 
 Then open `http://127.0.0.1:3847/`, `/thanksgiving/`, or `/holidays/`. (On macOS or Linux, use `python3` in
 these commands.)
+
+## Test
+
+```bash
+npm install --no-save playwright && npx playwright install chromium
+node tests/smoke.js
+```
+
+It opens every page at desktop and phone sizes and with reduced motion, opens the letter and every gift, downloads a
+card from the editor, and fails on any console error or broken step.
 
 ## Build a Private Card From JSON
 
