@@ -925,8 +925,9 @@ body[data-season="fall"] .globe .gflakes circle{fill:#e0782f; stroke:none}
   width:100%; padding:0 2px; background:repeating-linear-gradient(transparent 0 calc(var(--lh,28px) - 2px), rgba(120,90,60,.16) calc(var(--lh,28px) - 2px) calc(var(--lh,28px) - 1px), transparent calc(var(--lh,28px) - 1px) var(--lh,28px))}
 .globe-actions{display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:10px}
 .sheet-globe .globe-actions .btn{display:inline-block; margin:0}
-.globe-actions .g-take{visibility:hidden}
-.globe-stage.can-lift ~ .globe-actions .g-take{visibility:visible}
+/* Hidden (not just invisible) until a photo can come out, so Shake stays centered on its own */
+.sheet-globe .globe-actions .g-take{display:none}
+.sheet-globe .globe-stage.can-lift ~ .globe-actions .g-take{display:inline-block}
 .ph-row{flex-wrap:wrap}
 .ph-row .ph-note{flex:1 1 100%; margin-left:60px; min-height:0; font:inherit; font-size:.9rem; padding:6px 8px; border-radius:8px; border:1px solid rgba(0,0,0,.15); resize:vertical}
 @media (prefers-reduced-motion:reduce){ .g-card{transition:none} }
