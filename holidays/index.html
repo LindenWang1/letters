@@ -3556,6 +3556,13 @@ function icsFor(T) {
 const playIcon = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
 const pauseIcon = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
 let cleanup = null, escHook = null; // escHook: lets an open gift handle Escape first
+// iPhones send shake (motion) events only after the reader allows them, and the request must come from a tap
+let motionAsked = false;
+const askForMotion = () => {
+  if (motionAsked) return; motionAsked = true;
+  const D = window.DeviceMotionEvent;
+  if (D && typeof D.requestPermission === "function") try { D.requestPermission().catch(() => {}); } catch {}
+};
 
 /* ---------- card cover ---------- */
 let coverSeen = false;
@@ -4027,11 +4034,11 @@ const builders = {
       const r = photo.getBoundingClientRect(), pad = 10;
       return e.clientX >= r.left - pad && e.clientX <= r.right + pad && e.clientY >= r.top - pad && e.clientY <= r.bottom + pad;
     };
-    stage.addEventListener("click", (e) => { if (!moved) { if (onPhoto(e)) liftStep(); else shake(1); } moved = false; });
+    stage.addEventListener("click", (e) => { askForMotion(); if (!moved) { if (onPhoto(e)) liftStep(); else shake(1); } moved = false; });
     stage.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (lifted) liftStep(); else shake(1); }
     });
-    again.addEventListener("click", () => shake(1.1));
+    again.addEventListener("click", () => { askForMotion(); shake(1.1); });
     stage.addEventListener("mousemove", (e) => stage.classList.toggle("over-photo", onPhoto(e)));
     // Phones: a real shake works too
     let lastMag = 0, lastShake = 0;
