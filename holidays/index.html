@@ -5112,7 +5112,7 @@ function initEditor(opts = {}) {
     const i = ids.indexOf(step);
     backBtn.hidden = i <= 0;
     nextBtn.style.display = step === "send" ? "none" : "";
-    sendBtn.style.display = step === "send" ? "none" : "";
+    sendBtn.style.display = step === "send" || step === "gifts" ? "none" : ""; // on Gifts, Continue already goes to Send
     nextBtn.textContent = step === "gifts" ? "Continue to Send →" : "Continue →";
   }
 
