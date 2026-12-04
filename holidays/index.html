@@ -259,7 +259,7 @@ header p{font-family:var(--hand); font-size:clamp(1.25rem,2.6vw,1.6rem); color:v
   animation:rise .45s cubic-bezier(.2,.9,.25,1.15)}
 @keyframes fade{from{opacity:0}}
 @keyframes rise{from{opacity:0; transform:translateY(24px) scale(.96)}}
-.close{position:absolute; top:12px; right:12px; width:34px; height:34px; border-radius:50%; border:0; background:rgba(58,44,37,.08);
+.close{position:absolute; z-index:6; top:12px; right:12px; width:34px; height:34px; border-radius:50%; border:0; background:rgba(58,44,37,.08);
   font-size:1.2rem; line-height:1; cursor:pointer; color:var(--ink)}
 .close:hover{background:rgba(58,44,37,.16)}
 .close:focus-visible{outline:2px dashed var(--accent); outline-offset:2px}
