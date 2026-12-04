@@ -3778,7 +3778,9 @@ function initEditor(opts = {}) {
   function renderSend() {
     const name = (C.to || "them").trim() || "them";
     const coverEmpty = path === "cover" && !(C.cover && Array.isArray(C.cover.icons) && C.cover.icons.length);
+    const noPhotos = on("photos") && !((C.photos && C.photos.items) || []).some((p) => photoSrc(p.src));
     return el("div", { class: "ed-pane" },
+      noPhotos && el("div", { class: "ed-note ed-warn", text: "The Photos gift has no photos yet, so it will show an empty frame. Add a few in Gifts, or turn that gift off." }),
       coverEmpty && el("div", { class: "ed-note ed-warn", text: "Cover path has no icons — the letter will open without a cover front. Add icons in Cover, or switch to Quick Thank-You." }),
       el("ul", { class: "ed-checklist" },
         el("li", { text: "No account, no upload, no server copy of your words" }),
