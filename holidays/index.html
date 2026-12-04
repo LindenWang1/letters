@@ -524,6 +524,8 @@ body.editing:not(.ed-collapsed) .toast{left:calc((100% - min(440px,42vw)) / 2)} 
 .ed-body input:focus,.ed-body textarea:focus,.ed-body select:focus{outline:2px solid color-mix(in srgb, var(--accent) 35%, transparent); border-color:var(--accent)}
 .ed-body textarea{min-height:96px; resize:vertical}
 .ed-body textarea.tall{min-height:160px}
+/* Touch screens: under 16px, iPhone and iPad Safari zoom the whole page in each time a field is tapped */
+@media (pointer:coarse){ .ed-body input:not([type=checkbox]):not([type=file]),.ed-body textarea,.ed-body select{font-size:16px} }
 .ed-toggle{display:flex; align-items:center; gap:8px; font-size:.82rem; color:var(--ink); margin-top:8px}
 .ed-toggle input{accent-color:var(--accent); width:16px; height:16px}
 .ed-off .ed-fields{opacity:.45; pointer-events:none}
