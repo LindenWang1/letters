@@ -494,7 +494,7 @@ body.editing:not(.ed-collapsed) .toast{left:calc((100% - var(--ed-w)) / 2)} /* c
   .ed-nav .spacer{display:none}
   .ed-nav .btn{flex:0 1 auto; padding:7px 8px; font-size:.8rem}
 }
-.ed-body{overflow:auto; padding:8px 18px 28px; flex:1}
+.ed-body{overflow:auto; overscroll-behavior:contain; padding:8px 18px 28px; flex:1} /* reaching the end of a step doesn't scroll the desk */
 .ed-pane h3{font-family:var(--serif); font-weight:500; font-size:1.25rem; margin:8px 0 4px}
 .ed-pane .ed-intro{color:var(--muted); color:color-mix(in srgb, var(--muted) 72%, var(--ink)); font-size:.86rem; margin:0 0 14px}
 .ed-choice{display:grid; gap:10px; margin:12px 0 18px}
