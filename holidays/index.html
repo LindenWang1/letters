@@ -4167,7 +4167,7 @@ function desiredStartSeason() {
 }
 const SEASON_DEFAULT_MS = 10000, SEASON_MIN_MS = 4000;
 const seasonDelay = () => Math.max(SEASON_MIN_MS, Number(C.seasonAfterMs) || SEASON_DEFAULT_MS);
-let winterPending = false; // timer fired while a gift was open; arrive when it closes
+let winterPending = false; // timer fired while a gift was open or the tab was hidden; arrive when they're back
 function syncSeasonControls() {
   const fallBtn = $("#btnSeasonFall"), winterBtn = $("#btnSeasonWinter"), label = $("#seasonLabel");
   if (!fallBtn) return;
@@ -4238,8 +4238,8 @@ function scheduleSeasonMorph({ forceRestart = false } = {}) {
   if (currentSeason === "winter") return;
   seasonTimer = setTimeout(() => {
     if ((C.season || "auto") !== "auto") return;
-    // Don't change the season behind an open gift or letter: wait until it closes.
-    if (!modal.hidden) { winterPending = true; return; }
+    // Don't change the season behind an open gift or letter, or in a tab nobody is looking at: wait for them.
+    if (!modal.hidden || document.hidden) { winterPending = true; return; }
     setSeason("winter");
   }, seasonDelay());
 }
@@ -4248,6 +4248,7 @@ function arriveIfPending() {
   winterPending = false;
   setTimeout(() => setSeason("winter"), reduced ? 0 : 450);
 }
+document.addEventListener("visibilitychange", () => { if (!document.hidden && modal.hidden) arriveIfPending(); });
 $("#btnSeasonFall")?.addEventListener("click", () => setSeason("fall", { user: true }));
 $("#btnSeasonWinter")?.addEventListener("click", () => setSeason("winter", { user: true }));
 
