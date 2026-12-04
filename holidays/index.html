@@ -2839,7 +2839,8 @@ const safeUrl = (u) => {
   return "";
 };
 const on = (k) => !!C[k] && C[k].enabled !== false;
-const slug = (s) => String(s || "card").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "card";
+// File-name part from a name: accents dropped ("José" -> "jose"), anything else non-alphanumeric becomes a dash
+const slug = (s) => String(s || "card").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "card";
 const LEAF_D = $("#leaf path").getAttribute("d");
 const leafIcon = (color) => svgEl(`<svg viewBox="0 0 100 100"><path d="${LEAF_D}" fill="${color}"/></svg>`);
 const flakeIcon = (color) => svgEl(`<svg viewBox="0 0 100 100"><g stroke="${color}" stroke-width="9" stroke-linecap="round" fill="none">${
