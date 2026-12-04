@@ -77,7 +77,13 @@ def main() -> None:
     ap.add_argument("-o", "--out", type=Path, help="output .html (default: next to the JSON)")
     args = ap.parse_args()
 
-    cfg = json.loads(args.person_json.read_text(encoding="utf-8"))
+    try:
+        cfg = json.loads(args.person_json.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        sys.exit(f"Can't find {args.person_json}. Check the path, or copy people.example.json to start one.")
+    except json.JSONDecodeError as e:
+        sys.exit(f"{args.person_json} isn't valid JSON (line {e.lineno}, column {e.colno}): {e.msg}. "
+                 "Look for a missing comma or quote just before that spot.")
     base = args.person_json.resolve().parent
 
     for item in cfg.get("photos", {}).get("items", []):
