@@ -455,7 +455,7 @@ body.editing:not(.ed-collapsed) .toast{left:calc((100% - min(440px,42vw)) / 2)} 
   .ed-step{padding:3px 2px}
   .ed-step .n{display:inline; margin:0 3px 0 0; font-size:.9rem}
   .ed-privacy{margin-top:6px; padding:6px 9px}
-  .ed-nav{padding:8px 12px; gap:4px; justify-content:space-between}
+  .ed-nav{padding:8px 12px calc(8px + env(safe-area-inset-bottom, 0px)); gap:4px; justify-content:space-between}
   .ed-nav .spacer{display:none}
   .ed-nav .btn{flex:0 1 auto; padding:7px 8px; font-size:.8rem}
 }
@@ -520,7 +520,7 @@ details:not(.ed-off) > summary .ed-off-badge{display:none} /* the gift list show
 .ed-warn{color:#9b2335}
 .ed-pane > .ed-warn{margin:0 0 10px; padding:8px 11px; border-radius:10px; background:#9b23350d; border:1px solid #9b233529} /* Send-step warnings read as a callout, apart from the checklist */
 .file-btn input{display:none}
-.ed-fab{position:fixed; right:16px; bottom:16px; z-index:57; display:none; gap:8px; flex-wrap:wrap; justify-content:flex-end}
+.ed-fab{position:fixed; right:calc(16px + env(safe-area-inset-right, 0px)); bottom:calc(16px + env(safe-area-inset-bottom, 0px)); z-index:57; display:none; gap:8px; flex-wrap:wrap; justify-content:flex-end}
 .ed-collapsed .ed-fab{display:inline-flex}
 .ed-fab .btn{min-height:42px; box-shadow:0 8px 22px rgba(60,35,15,.2)}
 .ed-fab .btn.send{background:var(--accent-2)}
@@ -541,7 +541,7 @@ details:not(.ed-off) > summary .ed-off-badge{display:none} /* the gift list show
   .ed-step{padding:4px 2px}
   .ed-step .n{display:inline; margin:0 3px 0 0; font-size:.9rem}
   .ed-privacy{margin-top:8px; padding:7px 9px}
-  .ed-nav{padding:10px 14px; gap:6px}
+  .ed-nav{padding:10px 14px calc(10px + env(safe-area-inset-bottom, 0px)); gap:6px} /* clear of the iPhone's home bar */
   .ed-nav .btn{padding:8px 13px}
   /* Full-width row instead of left:50% + translateX: the softIn animation's fill would wipe the transform and push the bar off-center */
   .create-bar{top:auto; bottom:calc(14px + env(safe-area-inset-bottom, 0px)); left:12px; right:12px; max-width:none; justify-content:center; flex-wrap:nowrap; pointer-events:none}
