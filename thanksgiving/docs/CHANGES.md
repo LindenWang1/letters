@@ -3,7 +3,22 @@
 A unified **Create → Customize → Send** experience on top of the cozy desk card. Private by default: nothing
 about a card is uploaded to a server. For how to use it, see the [README](../README.md).
 
-## Update 12: A Voice Note (Current)
+## Update 13: Polish and Fixes (Current)
+
+- **Photos in the sample:** the sample card's Photos gift now shows illustrated snapshots instead of an empty frame,
+  so the desk looks finished before you add your own. Making a card still starts with no photos.
+- **A heads-up before sending an empty Photos gift:** if Photos is on but has no pictures, the Send step says so and
+  suggests adding a few or turning the gift off.
+- **Smoother on fast screens:** falling leaves now move at the same speed on 60 Hz and 120 Hz screens, and the
+  desk stops redrawing when nothing is moving.
+- **Fix:** the close button on the letter is tappable again on phones (the letter's cover was sitting over it).
+- **Fix:** tapping the envelope twice quickly no longer opens the letter twice.
+- **Fix:** on phones, **Create a Card** and its partner button sit centered in one row at the bottom instead of
+  sliding off to the side.
+- **Fix:** on the Dusk theme, the create buttons are readable (they were light text on a light button).
+- **Fix:** the Gifts step in the editor no longer shows a second Send button next to Continue.
+
+## Update 12: A Voice Note
 
 - **Your voice in the letter:** record a voice note right in the editor (Write → **A Voice Note**), or attach an audio
   file. It sits by your sign-off as a little voice memo with a play button, a waveform drawn from your recording,

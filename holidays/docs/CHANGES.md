@@ -4,7 +4,27 @@ A holiday card that opens in fall and turns into winter while the person reads i
 **Create → Customize → Send** desk as the [Thanksgiving card](../../thanksgiving/) and is private by default.
 For how to use it, see the [README](../README.md).
 
-## Update 8: Your Voice, and Notes on the Back (Current)
+## Update 9: Polish and Fixes (Current)
+
+- **Photos in the sample:** the sample card's Photos gift now shows illustrated snapshots instead of an empty frame,
+  so the desk looks finished before you add your own. Making a card still starts with no photos.
+- **A heads-up before sending an empty Photos gift:** if Photos is on but has no pictures, the Send step says so and
+  suggests adding a few or turning the gift off.
+- **Snow globe on wide screens:** with the ticket and gift card off (the default), the snow globe sits beside the
+  gift box in the bottom row instead of leaving a gap.
+- **Smoother on fast screens:** falling leaves and snow now move at the same speed on 60 Hz and 120 Hz screens, and
+  the desk stops redrawing when nothing is moving. Crystal snowflakes are drawn once and reused, which keeps heavy
+  snowfall smooth.
+- **Fix:** the close button on the letter is tappable again on phones (the letter's cover was sitting over it).
+- **Fix:** tapping the envelope twice quickly no longer opens the letter twice.
+- **Fix:** on phones, **Create a Card** and its partner button sit centered in one row at the bottom instead of
+  sliding off to the side.
+- **Fix:** on the Dusk theme, the create buttons are readable (they were light text on a light button).
+- **Fix:** the Gifts step in the editor no longer shows a second Send button next to Continue.
+- **Fix:** the snow globe's **Shake It Again** button is centered until there's a photo to take out, instead of
+  sitting beside an empty space.
+
+## Update 8: Your Voice, and Notes on the Back
 
 - **A voice note in the letter:** record one right in the editor (Write → **A Voice Note**), or attach an audio file.
   In the letter it sits by your sign-off as a little voice memo: a play button, a waveform drawn from your
