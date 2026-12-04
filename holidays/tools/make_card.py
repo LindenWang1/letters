@@ -20,6 +20,7 @@ import json
 import mimetypes
 import re
 import sys
+import unicodedata
 from datetime import date
 from pathlib import Path
 
@@ -69,6 +70,8 @@ def make_private(html: str) -> str:
 
 
 def slugify(s: str) -> str:
+    """File-name part from a name, matching the editor: accents dropped ("José" -> "jose")."""
+    s = "".join(c for c in unicodedata.normalize("NFKD", str(s)) if not unicodedata.combining(c))
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-") or "card"
 
 
