@@ -29,7 +29,7 @@ MAX_MB = 8  # warn above this per file
 
 
 def to_data_uri(path_str: str, base: Path) -> str:
-    if not path_str or re.match(r"^(https?:|data:)", path_str, re.I):
+    if not path_str or re.match(r"^(https?:|data:|art:)", path_str, re.I):
         return path_str
     p = (base / path_str).expanduser()
     if not p.is_file():
