@@ -3486,6 +3486,17 @@ mt.addEventListener("click", Music.toggle);
 Music.sub((p) => { mt.classList.toggle("on", p); mt.setAttribute("aria-label", p ? "Pause Music" : "Play Music"); mt.title = p ? "Pause Music" : "Play Music"; });
 
 /* ---------- calendar invite ---------- */
+// The calendar entry's name: "Friendsgiving" from "Friendsgiving: good food, …" reads better than the ticket's "you're invited"
+function eventName(T) {
+  const m = /^([^:\n]{1,40}):/.exec(String(T.text || "").trim());
+  return m ? m[1].trim() : T.title;
+}
+// Calendar lines over 75 characters are folded onto continuation lines that start with a space (RFC 5545)
+const fold = (line) => {
+  const ch = [...line], out = [ch.slice(0, 75).join("")];
+  for (let i = 75; i < ch.length; i += 74) out.push(" " + ch.slice(i, i + 74).join(""));
+  return out.join("\r\n");
+};
 function icsFor(T) {
   const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(T.date || "");
   if (!m) return null;
@@ -3495,8 +3506,8 @@ function icsFor(T) {
   const esc = (s) => String(s || "").replace(/[\\;,]/g, (c) => "\\" + c).replace(/\n/g, "\\n");
   return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//lindenwang1 letters holidays//EN", "BEGIN:VEVENT",
     `UID:${Date.now()}@letters.lindenwang1.github.io`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`,
-    `DTSTART:${fmt(start)}`, `DTEND:${fmt(end)}`, `SUMMARY:${esc(T.title || "Holiday Hang")}`,
-    `DESCRIPTION:${esc(T.text)}`, `LOCATION:${esc(T.where)}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+    `DTSTART:${fmt(start)}`, `DTEND:${fmt(end)}`, `SUMMARY:${esc(eventName(T) || "Holiday Hang")}`,
+    `DESCRIPTION:${esc(T.text)}`, `LOCATION:${esc(T.where)}`, "END:VEVENT", "END:VCALENDAR"].map(fold).join("\r\n");
 }
 
 /* ---------- modal content ---------- */
