@@ -242,7 +242,7 @@ header p{font-family:var(--hand); font-size:clamp(1.25rem,2.6vw,1.6rem); color:v
   color:var(--accent); background:var(--pill); border:1px solid color-mix(in srgb, var(--accent) 25%, transparent); padding:7px 15px; border-radius:99px}
 
 .music-toggle{position:fixed; top:14px; right:calc(14px + env(safe-area-inset-right, 0px)); z-index:50; width:46px; height:46px; border-radius:50%;
-  border:1px solid rgba(58,44,37,.15); background:rgba(255,250,242,.85); backdrop-filter:blur(6px);
+  border:1px solid rgba(58,44,37,.15); background:rgba(255,250,242,.85); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
   cursor:pointer; display:grid; place-items:center; box-shadow:0 4px 14px rgba(80,45,20,.12); color:#3a2c25}
 .music-toggle svg{width:22px; height:22px}
 .music-toggle.on{background:var(--accent); color:#fff; border-color:transparent}
@@ -405,7 +405,7 @@ header p{font-family:var(--hand); font-size:clamp(1.25rem,2.6vw,1.6rem); color:v
 .create-bar a,.create-bar button{
   display:inline-flex; align-items:center; gap:6px; border-radius:99px; padding:10px 16px; font:600 .84rem var(--sans); min-height:40px;
   text-decoration:none; border:1px solid rgba(58,44,37,.15); background:rgba(255,250,242,.88); color:var(--ink);
-  backdrop-filter:blur(6px); box-shadow:0 4px 14px rgba(80,45,20,.1); cursor:pointer;
+  backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); box-shadow:0 4px 14px rgba(80,45,20,.1); cursor:pointer;
 }
 .create-bar .primary{background:var(--accent); color:#fff; border-color:transparent}
 /* Dusk's ink is cream, so the light pills need dark text (and the pale orange accent needs dark text too) */
@@ -705,7 +705,7 @@ body.season-morphing .snow-ground{transition-duration: .85s}
 .season-bar{
   position:fixed; z-index:51; top:max(62px, calc(env(safe-area-inset-top) + 52px)); left:calc(14px + env(safe-area-inset-left, 0px));
   display:flex; gap:6px; align-items:center;
-  padding:6px 8px; border-radius:999px; background:var(--pill); backdrop-filter:blur(10px);
+  padding:6px 8px; border-radius:999px; background:var(--pill); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
   border:1px solid rgba(58,44,37,.12); box-shadow:0 8px 24px rgba(40,30,20,.12);
   font-family:var(--sans); font-size:.78rem;
   max-width:calc(100vw - 90px);
