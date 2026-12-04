@@ -533,7 +533,9 @@ body.editing:not(.ed-collapsed) .modal{right:min(440px,42vw)}
   .ed-privacy{margin-top:8px; padding:7px 9px}
   .ed-nav{padding:10px 14px; gap:6px}
   .ed-nav .btn{padding:8px 13px}
-  .create-bar{top:auto; bottom:18px; left:50%; transform:translateX(-50%); max-width:92vw; justify-content:center}
+  /* Full-width row instead of left:50% + translateX: the softIn animation's fill would wipe the transform and push the bar off-center */
+  .create-bar{top:auto; bottom:calc(14px + env(safe-area-inset-bottom, 0px)); left:12px; right:12px; max-width:none; justify-content:center; flex-wrap:nowrap; pointer-events:none}
+  .create-bar > *{pointer-events:auto; padding:9px 14px}
   body.editing .create-bar{display:none}
 }
 @media (prefers-reduced-motion:reduce){
