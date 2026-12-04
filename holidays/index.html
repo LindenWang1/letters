@@ -4193,7 +4193,22 @@ function drawSnowflake(cx, L) {
     cx.fillStyle = g; cx.beginPath(); cx.arc(0, 0, L.s, 0, Math.PI * 2); cx.fill();
     return;
   }
-  const R = L.s, arms = L.arms || 6, br = L.branch || 0.45;
+  // Crystals are drawn once into a small sprite and then stamped: the glow (shadowBlur) is costly to redraw every frame.
+  const br = Math.round((L.branch || 0.45) * 20) / 20, R = Math.max(2, Math.round(L.s));
+  const key = `${darkWinter ? L.c : "light"}|${R}|${br}|${L.arms || 6}`; // light looks ignore the flake color
+  let spr = FLAKE_SPRITES.get(key);
+  if (!spr) {
+    if (FLAKE_SPRITES.size > 600) FLAKE_SPRITES.clear();
+    const d = Math.min(devicePixelRatio || 1, 2), half = Math.ceil(R + 10);
+    spr = document.createElement("canvas"); spr.width = spr.height = half * 2 * d;
+    const sx = spr.getContext("2d"); sx.setTransform(d, 0, 0, d, half, half);
+    paintCrystal(sx, R, L.arms || 6, br, L.c, darkWinter);
+    spr.half = half; FLAKE_SPRITES.set(key, spr);
+  }
+  cx.drawImage(spr, -spr.half, -spr.half, spr.half * 2, spr.half * 2);
+}
+const FLAKE_SPRITES = new Map();
+function paintCrystal(cx, R, arms, br, color, darkWinter) {
   // Soft ink edge on light themes so crystals read against cream paper
   if (!darkWinter) {
     cx.save();
@@ -4206,7 +4221,7 @@ function drawSnowflake(cx, L) {
     cx.restore();
   }
   // Light looks: a soft blue crystal (pure white vanishes on pale paper); dark looks keep white.
-  const ink = darkWinter ? L.c : "#c3d6ee";
+  const ink = darkWinter ? color : "#c3d6ee";
   cx.strokeStyle = ink; cx.fillStyle = ink;
   cx.lineWidth = Math.max(1.1, R * 0.1); cx.lineCap = "round";
   cx.shadowColor = darkWinter ? "rgba(200,230,255,.55)" : "rgba(255,255,255,.95)";
