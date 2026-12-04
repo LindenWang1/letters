@@ -289,6 +289,9 @@ header p{font-family:var(--hand); font-size:clamp(1.25rem,2.6vw,1.6rem); color:v
 .sheet-letter .body{padding-top:0; margin-top:8px}
 .sheet-letter .sign{font-family:var(--hand); font-size:1.9rem; text-align:right; margin:0}
 
+/* A very long word or link wraps inside the sheet instead of running past its edge */
+.sheet{overflow-wrap:break-word}
+.gratitude-list li > *{min-width:0}
 .gratitude-list{list-style:none; padding:0; margin:0}
 .gratitude-list li{display:flex; gap:12px; align-items:flex-start; font-family:var(--hand); font-size:1.55rem; line-height:1.3; padding:8px 0; border-bottom:1px dashed rgba(58,44,37,.15)}
 .gratitude-list li:last-child{border:0}
