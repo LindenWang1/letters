@@ -3230,6 +3230,10 @@ function layoutDesk() {
     // All three on: the globe sits beside the gift box, so the desk still fits one screen
     rows = ["cider envelope envelope bag", "music envelope envelope photos", "ticket globe box giftcard"];
     cols = "1fr .5fr .75fr 1fr";
+  } else if (innerWidth > 720 && on("globe") && !on("ticket") && !on("giftcard")) {
+    // Globe alone: pair it with the gift box in the middle instead of leaving one bottom corner empty
+    rows = ["cider envelope envelope bag", "music envelope envelope photos", ". globe box ."];
+    cols = "1fr .5fr .75fr 1fr";
   } else if (innerWidth > 720) {
     rows = ["cider envelope bag", "music envelope photos", L || R ? `${L || "."} box ${R || "."}` : "box box box"];
   } else {
