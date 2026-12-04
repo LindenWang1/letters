@@ -15,6 +15,48 @@ For how to use it, see the [README](../README.md).
 - **Smoother on fast screens:** falling leaves and snow now move at the same speed on 60 Hz and 120 Hz screens, and
   the desk stops redrawing when nothing is moving. Crystal snowflakes are drawn once and reused, which keeps heavy
   snowfall smooth.
+- **A balanced desk with gifts off:** turn off a few gifts and the rest fill the spots around the envelope,
+  alternating left and right, instead of leaving holes where the missing gifts would be.
+- **Off gifts are marked in the editor:** the Gifts step shows a small **Off** badge beside each gift that's turned
+  off, so you can see what's included without opening every row.
+- **Clearer warnings before sending:** heads-ups on the Send step, like an empty Photos gift, sit in their own tinted
+  box instead of running into the privacy checklist.
+- **Calendar invites:** the invitation's **Add to Calendar** file is named after the event when
+  your message starts with one (for example "Cookie Swap" from "Cookie Swap: bring a dozen"),
+  and folds long lines so every calendar app reads it.
+- **Music:** after you switch away from the page and come back, the music picks up where it was instead of rushing
+  through the notes it missed.
+- **Winter waits for the reader:** if they switch to another tab before winter arrives, the change waits until
+  they're back, so they see it happen.
+- **Back closes a gift:** on a phone, pressing Back or swiping back closes the open gift instead of leaving
+  the card.
+- **Tidier line breaks:** on narrow phones, the subtitle no longer leaves one word on a line of its own.
+- **Easier to read and use:** the music player's **Menu** label has stronger contrast, the editor's step bar is
+  announced as navigation to screen readers, and the Fall and Winter switch is a labeled region they can jump to.
+- **Clearer card-maker errors:** `tools/make_card.py` now says when it can't find the person's file, or where a typo
+  breaks the JSON (line and column), instead of printing a Python traceback.
+- **Fix:** making a card on a tablet, the desk now fits beside the editor panel instead of hiding its right-hand
+  gifts under it, and the panel's steps and buttons no longer wrap awkwardly.
+- **Fix:** on an iPhone or iPad, shaking the phone shakes the snow globe. The first tap on the globe asks to
+  allow motion, as iOS requires; tapping works either way.
+- **Fix:** on an iPhone or iPad, tapping a field in the editor no longer zooms the whole page in.
+- **Fix:** on phones, a tall gift and the editor fit the space above the address bar instead of running under it.
+- **Fix:** on iPhones, the editor's buttons sit above the home bar, and turned sideways, the corner buttons
+  and the editor stay clear of the notch.
+- **Fix:** on iPhones, text keeps its size when the phone is turned sideways, and on older iPhones the corner
+  buttons keep their frosted look.
+- **Fix:** a card for a name with accents keeps its letters in the file name (José → `-jose.html`), whether
+  downloaded from the editor or made with `tools/make_card.py`.
+- **Fix:** on phones, scrolling inside an open gift or the editor no longer moves the desk behind it.
+- **Fix:** on phones, a gift you've opened and closed settles back onto the desk instead of staying raised.
+- **Fix:** on a phone turned sideways, the editor's header and buttons take less room, leaving more space to
+  write and pick gifts.
+- **Fix:** on landscape phones, the letter's cover shrinks so **Open the Card** stays on screen.
+- **Fix:** on narrow screens, the invitation's date and time break between parts instead of splitting a date
+  across lines.
+- **Fix:** notices in the editor (like **Private Link Copied**) no longer sit under the editor panel or its buttons.
+- **Fix:** a very long word or link in a gift, like a line in the grateful list, wraps instead of
+  running off the sheet.
 - **Fix:** the close button on the letter is tappable again on phones (the letter's cover was sitting over it).
 - **Fix:** tapping the envelope twice quickly no longer opens the letter twice.
 - **Fix:** on phones, **Create a Card** and its partner button sit centered in one row at the bottom instead of
