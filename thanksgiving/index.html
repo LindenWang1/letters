@@ -3863,7 +3863,7 @@ function initEditor(opts = {}) {
   const note = el("div", { class: "ed-note" });
   const linkOut = el("div", { class: "ed-link" });
   const edBody = el("div", { class: "ed-body", tabindex: "-1", "aria-live": "polite" });
-  const stepsEl = el("div", { class: "ed-steps", role: "tablist", "aria-label": "Create Steps" });
+  const stepsEl = el("nav", { class: "ed-steps", "aria-label": "Create Steps" });
   const titleEl = el("h2", { text: "Create a Thank-You" });
   const ledeEl = el("p", { class: "ed-lede", text: "Changes show live. Everything stays on this device." });
   const fileInput = el("input", { type: "file", accept: ".html,.json", hidden: "", onchange: (e) => { const fs = [...e.target.files]; e.target.value = ""; if (fs[0]) openFile(fs); } });
