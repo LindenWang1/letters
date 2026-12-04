@@ -3441,6 +3441,9 @@ const Music = (() => {
   }
   function tick() {
     const M = mode(), music = M !== "fireside", fire = M !== "melody";
+    // After a stall (a throttled background tab, a busy phone) pick up from now instead of playing every missed note at once
+    if (next < ctx.currentTime) next = ctx.currentTime + 0.05;
+    if (nextPop < ctx.currentTime) nextPop = ctx.currentTime + 0.05;
     while (next < ctx.currentTime + 0.3) {
       const T = tune(), MEL = T.mel, L = T.bar, s = step % MEL.length, ch = T.chords[Math.floor(s / L) % T.chords.length];
       if (s % L === 0) { pad(ch, next, E * (L + 1), music ? 0.010 : 0.007); if (music) bell(ch[0] - 12, next, E * (L - 1), 0.05); }
