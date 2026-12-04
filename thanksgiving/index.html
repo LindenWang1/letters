@@ -81,7 +81,10 @@ window.CARD = {
   },
   "photos": {
     "title": "us, this year",
-    "items": []
+    "items": [
+      { "src": "art:walk", "caption": "that long fall walk" },
+      { "src": "art:table", "caption": "pie night, again" }
+    ]
   },
   "giftcard": {
     "title": "dinner, on me",
@@ -2259,6 +2262,50 @@ const safeUrl = (u) => {
   return "";
 };
 const on = (k) => !!C[k] && C[k].enabled !== false;
+/* Built-in snapshots for the public sample's Photos gift ("art:walk"). Real cards use their own photos. */
+const SAMPLE_ART = {
+  table: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+    <defs>
+      <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d6a8"/><stop offset="1" stop-color="#e9bd84"/></linearGradient>
+      <radialGradient id="flame" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe3a0" stop-opacity=".95"/><stop offset="1" stop-color="#ffe3a0" stop-opacity="0"/></radialGradient>
+      <linearGradient id="cloth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8582e"/><stop offset="1" stop-color="#a8432a"/></linearGradient>
+    </defs>
+    <rect width="300" height="300" fill="url(#wall)"/>
+    <rect x="186" y="28" width="86" height="96" rx="3" fill="#a9c7d8"/><path d="M229 28 V124 M186 76 H272" stroke="#fbf2e2" stroke-width="6"/><rect x="182" y="24" width="94" height="104" rx="4" fill="none" stroke="#fbf2e2" stroke-width="7"/>
+    <path d="M18 40 Q60 64 102 40 Q144 64 160 44" fill="none" stroke="#6e4024" stroke-width="1.6"/>
+    ${[[30, 48, "#d9682e"], [52, 56, "#e9a43a"], [76, 54, "#c8452c"], [100, 44, "#e0782f"], [122, 52, "#e9a43a"], [146, 52, "#c8452c"]].map(([x, y, c]) => `<path d="M${x} ${y} l-6 9 l6 9 l6 -9z" fill="${c}"/>`).join("")}
+    <rect x="0" y="168" width="300" height="132" fill="url(#cloth)"/>
+    <path d="M0 168 H300" stroke="#e9a43a" stroke-width="4"/><path d="M0 196 H300 M0 248 H300" stroke="#e09a5a" stroke-width="3" opacity=".6"/>
+    <g transform="translate(150 206)"><ellipse cx="0" cy="12" rx="78" ry="16" fill="#8f3a24" opacity=".45"/><ellipse cx="0" cy="6" rx="74" ry="18" fill="#fbf6ea"/><ellipse cx="0" cy="2" rx="56" ry="13" fill="#e4a24c"/><ellipse cx="0" cy="-2" rx="48" ry="10" fill="#c97a2c"/>
+      ${[-30, -15, 0, 15, 30].map((x) => `<path d="M${x - 6} -4 q6 -6 12 0" stroke="#f0c070" stroke-width="2.4" fill="none"/>`).join("")}<path d="M-6 -8 q6 -4 12 0 q-6 4 -12 0z" fill="#fff8ea"/></g>
+    ${[[62, 168], [238, 168]].map(([x, y]) => `<circle cx="${x}" cy="${y - 52}" r="20" fill="url(#flame)"/><rect x="${x - 6}" y="${y - 44}" width="12" height="40" rx="2" fill="#fbf2e2"/><path d="M${x} ${y - 58} q6 8 0 13 q-6 -5 0 -13z" fill="#ffb648"/><rect x="${x - 10}" y="${y - 6}" width="20" height="6" rx="2" fill="#c9a24c"/>`).join("")}
+    <g transform="translate(36 250)"><circle cx="0" cy="0" r="18" fill="#e0782f"/><path d="M-10 -12 q10 -6 20 0 M0 -18 q2 -6 6 -8" stroke="#a8501e" stroke-width="2.4" fill="none"/><path d="M0 -18 q4 -8 2 -12" stroke="#5f7a3a" stroke-width="3" fill="none"/></g>
+    <g transform="translate(262 254)"><circle cx="0" cy="0" r="13" fill="#e9a43a"/><path d="M0 -13 q2 -6 6 -7" stroke="#5f7a3a" stroke-width="3" fill="none"/></g>
+  </svg>`,
+  walk: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c88a"/><stop offset=".55" stop-color="#f9dfb2"/><stop offset="1" stop-color="#fbeacb"/></linearGradient>
+      <radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset=".35" stop-color="#fff3d2"/><stop offset="1" stop-color="#fff3d2" stop-opacity="0"/></radialGradient>
+      <linearGradient id="path" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8cfa4"/><stop offset="1" stop-color="#c99f6a"/></linearGradient>
+    </defs>
+    <rect width="300" height="300" fill="url(#sky)"/>
+    <circle cx="208" cy="92" r="54" fill="url(#sun)"/><circle cx="208" cy="92" r="20" fill="#fff6dc"/>
+    <path d="M0 150 Q70 118 150 140 T300 130 V300 H0Z" fill="#e9b47a"/>
+    <path d="M0 176 Q90 150 170 170 T300 162 V300 H0Z" fill="#cf8f52"/>
+    ${[[38, 150, 1.1, "#d9682e"], [86, 144, 0.8, "#e9a43a"], [244, 140, 1.05, "#c8452c"], [282, 152, 0.8, "#e0782f"], [196, 150, 0.7, "#e9a43a"]].map(([x, y, s, c]) => `<rect x="${x - 3 * s}" y="${y - 6 * s}" width="${6 * s}" height="${38 * s}" fill="#6e4024"/><circle cx="${x}" cy="${y - 22 * s}" r="${26 * s}" fill="${c}"/><circle cx="${x - 12 * s}" cy="${y - 10 * s}" r="${16 * s}" fill="${c}"/><circle cx="${x + 13 * s}" cy="${y - 12 * s}" r="${17 * s}" fill="${c}" opacity=".9"/>`).join("")}
+    <path d="M124 300 C140 250 176 226 160 196 C152 182 162 172 176 168 L188 168 C176 176 172 186 182 198 C204 228 198 262 222 300Z" fill="url(#path)"/>
+    <path d="M0 214 Q80 196 150 214 T300 206 V300 H0Z" fill="#b9733e" opacity=".55"/>
+    <g transform="translate(64 214)"><rect x="0" y="0" width="58" height="6" rx="2" fill="#7a4a2c"/><rect x="0" y="-14" width="58" height="5" rx="2" fill="#8a5634"/><rect x="4" y="6" width="4" height="16" fill="#5a3826"/><rect x="50" y="6" width="4" height="16" fill="#5a3826"/><rect x="4" y="-14" width="4" height="16" fill="#5a3826"/><rect x="50" y="-14" width="4" height="16" fill="#5a3826"/></g>
+    ${Array.from({ length: 22 }, (_, i) => { const x = 14 + ((i * 61) % 272), y = 20 + ((i * 97) % 250), r = (i * 37) % 360, c = ["#d9682e", "#e9a43a", "#c8452c", "#a8322a"][i % 4]; return `<ellipse cx="${x}" cy="${y}" rx="${4 + (i % 3)}" ry="${2.2 + (i % 2)}" fill="${c}" transform="rotate(${r} ${x} ${y})" opacity="${0.7 + (i % 3) * 0.1}"/>`; }).join("")}
+    <g transform="translate(168 176)"><circle cx="0" cy="-30" r="5" fill="#6e4024"/><path d="M-6 -24 h12 l3 22 h-18z" fill="#7d8f6a"/><rect x="-5" y="-2" width="4" height="14" fill="#3e3a44"/><rect x="1" y="-2" width="4" height="14" fill="#3e3a44"/></g>
+    <g transform="translate(184 178)"><circle cx="0" cy="-30" r="5" fill="#3a2a22"/><path d="M-6 -24 h12 l3 22 h-18z" fill="#b8453b"/><rect x="-5" y="-2" width="4" height="14" fill="#3e3a44"/><rect x="1" y="-2" width="4" height="14" fill="#3e3a44"/><path d="M-7 -14 L-12 -20" stroke="#b8453b" stroke-width="3" stroke-linecap="round"/></g>
+  </svg>`,
+};
+const artSrc = (src) => {
+  const m = /^art:([a-z-]+)$/.exec(String(src || ""));
+  return m && SAMPLE_ART[m[1]] ? "data:image/svg+xml;charset=utf-8," + encodeURIComponent(SAMPLE_ART[m[1]]()) : "";
+};
+const photoSrc = (src) => artSrc(src) || safeUrl(src || "");
 const slug = (s) => String(s || "card").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "card";
 const LEAF_D = $("#leaf path").getAttribute("d");
 const leafIcon = (color) => svgEl(`<svg viewBox="0 0 100 100"><path d="${LEAF_D}" fill="${color}"/></svg>`);
@@ -2526,7 +2573,7 @@ function applyConfig() {
   paintPostmark();
   applyDaylight();
   $("#gcAmt").textContent = (C.giftcard && C.giftcard.amount) || "";
-  const pics = ((C.photos && C.photos.items) || []).map((x) => safeUrl(x.src)).filter(Boolean);
+  const pics = ((C.photos && C.photos.items) || []).map((x) => photoSrc(x.src)).filter(Boolean);
   [["#polaroidImg", pics[0]], ["#polaroidImg2", pics[1]]].forEach(([sel, src]) => {
     const im = $(sel);
     if (src) { im.setAttribute("href", src); im.style.display = ""; } else { im.removeAttribute("href"); im.style.display = "none"; }
@@ -2846,13 +2893,13 @@ const builders = {
       ics && el("div", { class: "actions" }, el("button", { class: "btn", text: "Add to Calendar", onclick: () => download("invite.ics", ics, "text/calendar") })));
   },
   photos() {
-    const items = (C.photos.items || []).filter((p) => safeUrl(p.src));
+    const items = (C.photos.items || []).map((p) => ({ ...p, src: photoSrc(p.src) })).filter((p) => p.src);
     const wrap = el("div", {}, el("h2", { id: "sheetTitle", text: C.photos.title || "us, this year" }));
     if (!items.length) { wrap.append(el("p", { class: "hand center", text: "(photos of us go here ♡)" })); return wrap; }
     // A loose stack of polaroids: the top one is in front, the next two peek out behind it.
     const TILT = [-3, 4, -6, 2, 5, -4, 3, -2];
     const frames = items.map((p, k) => el("figure", { class: "frame" },
-      el("img", { src: safeUrl(p.src), alt: p.caption || `photo ${k + 1}`, loading: k > 2 ? "lazy" : null }),
+      el("img", { src: p.src, alt: p.caption || `photo ${k + 1}`, loading: k > 2 ? "lazy" : null }),
       el("figcaption", { class: "cap", text: p.caption || "" })));
     const album = el("div", { class: "album", title: items.length > 1 ? "Tap for the next photo" : null }, frames);
     const count = el("span", { class: "count" });
@@ -3350,7 +3397,7 @@ function initEditor(opts = {}) {
       target.items = target.items || [];
       const list = el("div");
       const draw = () => list.replaceChildren(...target.items.map((p, i) => el("div", { class: "ph-row" },
-        el("img", { src: safeUrl(p.src), alt: "" }),
+        el("img", { src: photoSrc(p.src), alt: "" }),
         el("input", { type: "text", value: p.caption || "", placeholder: "caption", oninput: (e) => { p.caption = e.target.value; changed(); } }),
         el("button", { class: "mini", title: "Move up", text: "↑", onclick: (e) => { e.preventDefault(); if (i) { target.items.splice(i - 1, 0, target.items.splice(i, 1)[0]); draw(); changed(); } } }),
         el("button", { class: "mini", title: "Remove", text: "✕", onclick: (e) => { e.preventDefault(); target.items.splice(i, 1); draw(); changed(); } }))));
@@ -3567,7 +3614,7 @@ function initEditor(opts = {}) {
       return;
     }
     const card = stampPostmark(JSON.parse(JSON.stringify(C))), dropped = [], web = (u) => /^https?:/i.test(u || "");
-    if (card.photos && card.photos.items) { const n = card.photos.items.length; card.photos.items = card.photos.items.filter((x) => web(x.src)); if (card.photos.items.length < n) dropped.push(`${n - card.photos.items.length} uploaded photo(s)`); }
+    if (card.photos && card.photos.items) { const n = card.photos.items.length; card.photos.items = card.photos.items.filter((x) => web(x.src) || /^art:/.test(x.src || "")); if (card.photos.items.length < n) dropped.push(`${n - card.photos.items.length} uploaded photo(s)`); }
     if (card.cider && card.cider.image && !web(card.cider.image)) { card.cider.image = ""; dropped.push("the drink photo (the drawing shows instead)"); }
     if (card.giftcard && card.giftcard.image && !web(card.giftcard.image)) { card.giftcard.image = ""; dropped.push("the gift card picture"); }
     if (card.music && card.music.src && !web(card.music.src)) { card.music.src = ""; dropped.push("your audio file (built-in music plays instead)"); }

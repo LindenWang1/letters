@@ -83,7 +83,10 @@ window.CARD = {
     ]
   },
   "ticket": { "enabled": false, "stub": "ADMIT TWO", "title": "you're invited", "text": "", "when": "", "where": "", "date": "" },
-  "photos": { "title": "us, this year", "items": [] },
+  "photos": { "title": "us, this year", "items": [
+    { "src": "art:lights", "caption": "the lights on our street" },
+    { "src": "art:walk", "caption": "that long fall walk" }
+  ] },
   "giftcard": { "enabled": false, "title": "a treat, on me", "brand": "", "amount": "$25", "code": "", "link": "", "image": "", "note": "" },
   "music": {
     "title": "a song for you",
@@ -3078,7 +3081,7 @@ function applyDaylight() {
 setInterval(applyDaylight, 5 * 60 * 1000);
 
 /* ---------- snow globe memories ---------- */
-// Built-in snapshots for the public sample (and anyone without a photo to hand). Real cards use their own photos.
+// Built-in snapshots for the public sample (globe and Photos gift). Real cards use their own photos.
 const GLOBE_ART = {
   window: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
     <defs>
@@ -3116,8 +3119,53 @@ const GLOBE_ART = {
       <path d="M18 -12 q-6 -10 0 -20" stroke="#fff" stroke-opacity=".7" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>
     <g transform="translate(236 214)"><circle cx="8" cy="-10" r="22" fill="url(#bulb)"/><rect x="0" y="0" width="16" height="30" rx="2" fill="#fbf1de"/><path d="M8 -12 q5 6 0 11 q-5 -5 0 -11z" fill="#ffc24a"/><rect x="7.2" y="-3" width="1.6" height="4" fill="#3a2a20"/></g>
   </svg>`,
+  lights: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16213f"/><stop offset=".75" stop-color="#34497a"/><stop offset="1" stop-color="#55699a"/></linearGradient>
+      <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd58a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd58a" stop-opacity="0"/></radialGradient>
+      <radialGradient id="bulb" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="300" height="300" fill="url(#sky)"/>
+    ${[[30, 30], [70, 58], [120, 24], [250, 40], [276, 86], [196, 20], [34, 104], [160, 64]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.3" fill="#fff" opacity=".85"/>`).join("")}
+    <circle cx="246" cy="62" r="15" fill="#fff6dc"/><circle cx="252" cy="57" r="13" fill="#24315a"/>
+    <path d="M0 214 Q80 196 160 208 T300 200 V300 H0Z" fill="#dfe8f5"/>
+    <g transform="translate(70 116)">
+      <rect x="0" y="44" width="150" height="74" fill="#8a4a36"/>
+      <path d="M-14 50 L75 -6 L164 50Z" fill="#5a3a3a"/>
+      <path d="M-16 52 L75 -8 L166 52 L160 56 L75 2 L-10 56Z" fill="#f4f8ff"/>
+      <rect x="18" y="62" width="34" height="30" rx="2" fill="#ffd27a"/><rect x="98" y="62" width="34" height="30" rx="2" fill="#ffd27a"/>
+      <path d="M35 62 V92 M18 77 H52 M115 62 V92 M98 77 H132" stroke="#8a4a36" stroke-width="3"/>
+      <rect x="62" y="74" width="26" height="44" rx="3" fill="#3e2a26"/><circle cx="82" cy="98" r="2" fill="#f2c46a"/>
+      <circle cx="75" cy="66" r="9" fill="none" stroke="#3f7a4a" stroke-width="5"/><path d="M71 74 l4 -3 l4 3" fill="#c8453b"/>
+      <circle cx="35" cy="77" r="30" fill="url(#glow)" opacity=".5"/><circle cx="115" cy="77" r="30" fill="url(#glow)" opacity=".5"/>
+    </g>
+    <path d="M56 168 Q100 150 145 112 Q190 150 236 168" fill="none" stroke="#2c3a34" stroke-width="1.6"/>
+    ${[[64, 166, "#ff6b6b"], [78, 161, "#ffd166"], [92, 154, "#6bd4ff"], [106, 145, "#8cff9b"], [120, 134, "#ff6b6b"], [134, 122, "#ffd166"], [158, 122, "#6bd4ff"], [172, 134, "#8cff9b"], [186, 145, "#ff6b6b"], [200, 154, "#ffd166"], [214, 161, "#6bd4ff"], [228, 166, "#8cff9b"]].map(([x, y, c]) => `<circle cx="${x}" cy="${y + 4}" r="7" fill="${c}" opacity=".35"/><ellipse cx="${x}" cy="${y + 4}" rx="2.6" ry="3.8" fill="${c}"/>`).join("")}
+    <path d="M0 236 Q90 222 170 232 T300 228 V300 H0Z" fill="#f6f9fe"/>
+    <g transform="translate(244 238)"><circle cx="0" cy="0" r="17" fill="#fbfdff"/><circle cx="0" cy="-24" r="12" fill="#fbfdff"/><circle cx="-4" cy="-27" r="1.6" fill="#2a3344"/><circle cx="4" cy="-27" r="1.6" fill="#2a3344"/><path d="M0 -23 l7 2 l-7 1z" fill="#e9803a"/><path d="M-11 -15 h22 v5 h-22z" fill="#c8453b"/><rect x="-9" y="-44" width="18" height="10" rx="1" fill="#2a3344"/><rect x="-13" y="-36" width="26" height="3" fill="#2a3344"/></g>
+    <g transform="translate(36 232)"><path d="M0 0 L14 -40 L28 0Z" fill="#2f6b4a"/><path d="M4 -16 L14 -50 L24 -16Z" fill="#3f7f58"/><rect x="11" y="0" width="6" height="8" fill="#5a3826"/>${[[8, -8, "#ffd166"], [20, -14, "#ff6b6b"], [12, -26, "#6bd4ff"], [18, -34, "#ffd166"]].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="2.2" fill="${c}"/>`).join("")}</g>
+    ${Array.from({ length: 40 }, (_, i) => `<circle cx="${6 + ((i * 53) % 290)}" cy="${8 + ((i * 89) % 280)}" r="${1 + (i % 3) * 0.6}" fill="#fff" opacity="${0.5 + (i % 4) * 0.12}"/>`).join("")}
+  </svg>`,
+  walk: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c88a"/><stop offset=".55" stop-color="#f9dfb2"/><stop offset="1" stop-color="#fbeacb"/></linearGradient>
+      <radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset=".35" stop-color="#fff3d2"/><stop offset="1" stop-color="#fff3d2" stop-opacity="0"/></radialGradient>
+      <linearGradient id="path" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8cfa4"/><stop offset="1" stop-color="#c99f6a"/></linearGradient>
+    </defs>
+    <rect width="300" height="300" fill="url(#sky)"/>
+    <circle cx="208" cy="92" r="54" fill="url(#sun)"/><circle cx="208" cy="92" r="20" fill="#fff6dc"/>
+    <path d="M0 150 Q70 118 150 140 T300 130 V300 H0Z" fill="#e9b47a"/>
+    <path d="M0 176 Q90 150 170 170 T300 162 V300 H0Z" fill="#cf8f52"/>
+    ${[[38, 150, 1.1, "#d9682e"], [86, 144, 0.8, "#e9a43a"], [244, 140, 1.05, "#c8452c"], [282, 152, 0.8, "#e0782f"], [196, 150, 0.7, "#e9a43a"]].map(([x, y, s, c]) => `<rect x="${x - 3 * s}" y="${y - 6 * s}" width="${6 * s}" height="${38 * s}" fill="#6e4024"/><circle cx="${x}" cy="${y - 22 * s}" r="${26 * s}" fill="${c}"/><circle cx="${x - 12 * s}" cy="${y - 10 * s}" r="${16 * s}" fill="${c}"/><circle cx="${x + 13 * s}" cy="${y - 12 * s}" r="${17 * s}" fill="${c}" opacity=".9"/>`).join("")}
+    <path d="M124 300 C140 250 176 226 160 196 C152 182 162 172 176 168 L188 168 C176 176 172 186 182 198 C204 228 198 262 222 300Z" fill="url(#path)"/>
+    <path d="M0 214 Q80 196 150 214 T300 206 V300 H0Z" fill="#b9733e" opacity=".55"/>
+    <g transform="translate(64 214)"><rect x="0" y="0" width="58" height="6" rx="2" fill="#7a4a2c"/><rect x="0" y="-14" width="58" height="5" rx="2" fill="#8a5634"/><rect x="4" y="6" width="4" height="16" fill="#5a3826"/><rect x="50" y="6" width="4" height="16" fill="#5a3826"/><rect x="4" y="-14" width="4" height="16" fill="#5a3826"/><rect x="50" y="-14" width="4" height="16" fill="#5a3826"/></g>
+    ${Array.from({ length: 22 }, (_, i) => { const x = 14 + ((i * 61) % 272), y = 20 + ((i * 97) % 250), r = (i * 37) % 360, c = ["#d9682e", "#e9a43a", "#c8452c", "#a8322a"][i % 4]; return `<ellipse cx="${x}" cy="${y}" rx="${4 + (i % 3)}" ry="${2.2 + (i % 2)}" fill="${c}" transform="rotate(${r} ${x} ${y})" opacity="${0.7 + (i % 3) * 0.1}"/>`; }).join("")}
+    <g transform="translate(168 176)"><circle cx="0" cy="-30" r="5" fill="#6e4024"/><path d="M-6 -24 h12 l3 22 h-18z" fill="#7d8f6a"/><rect x="-5" y="-2" width="4" height="14" fill="#3e3a44"/><rect x="1" y="-2" width="4" height="14" fill="#3e3a44"/></g>
+    <g transform="translate(184 178)"><circle cx="0" cy="-30" r="5" fill="#3a2a22"/><path d="M-6 -24 h12 l3 22 h-18z" fill="#b8453b"/><rect x="-5" y="-2" width="4" height="14" fill="#3e3a44"/><rect x="1" y="-2" width="4" height="14" fill="#3e3a44"/><path d="M-7 -14 L-12 -20" stroke="#b8453b" stroke-width="3" stroke-linecap="round"/></g>
+  </svg>`,
 };
-const GLOBE_ART_NAMES = { window: "Cocoa by the Window" };
+const GLOBE_ART_NAMES = { window: "Cocoa by the Window", lights: "Lights on the House", walk: "A Fall Walk" };
 const artSrc = (src) => {
   const m = /^art:([a-z-]+)$/.exec(String(src || ""));
   return m && GLOBE_ART[m[1]] ? "data:image/svg+xml;charset=utf-8," + encodeURIComponent(GLOBE_ART[m[1]]()) : "";
@@ -3277,7 +3325,7 @@ function applyConfig() {
   paintPostmark();
   applyDaylight();
   $("#gcAmt").textContent = (C.giftcard && C.giftcard.amount) || "";
-  const pics = ((C.photos && C.photos.items) || []).map((x) => safeUrl(x.src)).filter(Boolean);
+  const pics = ((C.photos && C.photos.items) || []).map((x) => photoSrc(x.src)).filter(Boolean);
   [["#polaroidImg", pics[0]], ["#polaroidImg2", pics[1]]].forEach(([sel, src]) => {
     const im = $(sel);
     if (src) { im.setAttribute("href", src); im.style.display = ""; } else { im.removeAttribute("href"); im.style.display = "none"; }
@@ -3646,13 +3694,13 @@ const builders = {
       ics && el("div", { class: "actions" }, el("button", { class: "btn", text: "Add to Calendar", onclick: () => download("invite.ics", ics, "text/calendar") })));
   },
   photos() {
-    const items = (C.photos.items || []).filter((p) => safeUrl(p.src));
+    const items = (C.photos.items || []).map((p) => ({ ...p, src: photoSrc(p.src) })).filter((p) => p.src);
     const wrap = el("div", {}, el("h2", { id: "sheetTitle", text: C.photos.title || "us, this year" }));
     if (!items.length) { wrap.append(el("p", { class: "hand center", text: "(photos of us go here ♡)" })); return wrap; }
     // A loose stack of polaroids: the top one is in front, the next two peek out behind it.
     const TILT = [-3, 4, -6, 2, 5, -4, 3, -2];
     const frames = items.map((p, k) => el("figure", { class: "frame" },
-      el("img", { src: safeUrl(p.src), alt: p.caption || `photo ${k + 1}`, loading: k > 2 ? "lazy" : null }),
+      el("img", { src: p.src, alt: p.caption || `photo ${k + 1}`, loading: k > 2 ? "lazy" : null }),
       el("figcaption", { class: "cap", text: p.caption || "" })));
     const album = el("div", { class: "album", title: items.length > 1 ? "Tap for the next photo" : null }, frames);
     const count = el("span", { class: "count" });
@@ -4881,7 +4929,7 @@ function initEditor(opts = {}) {
       return;
     }
     const card = stampPostmark(JSON.parse(JSON.stringify(C))), dropped = [], web = (u) => /^https?:/i.test(u || "");
-    if (card.photos && card.photos.items) { const n = card.photos.items.length; card.photos.items = card.photos.items.filter((x) => web(x.src)); if (card.photos.items.length < n) dropped.push(`${n - card.photos.items.length} uploaded photo(s)`); }
+    if (card.photos && card.photos.items) { const n = card.photos.items.length; card.photos.items = card.photos.items.filter((x) => web(x.src) || /^art:/.test(x.src || "")); if (card.photos.items.length < n) dropped.push(`${n - card.photos.items.length} uploaded photo(s)`); }
     if (card.cider && card.cider.image && !web(card.cider.image)) { card.cider.image = ""; dropped.push("the drink photo (the drawing shows instead)"); }
     if (card.giftcard && card.giftcard.image && !web(card.giftcard.image)) { card.giftcard.image = ""; dropped.push("the gift card picture"); }
     if (card.music && card.music.src && !web(card.music.src)) { card.music.src = ""; dropped.push("your audio file (built-in music plays instead)"); }
