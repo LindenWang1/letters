@@ -2834,9 +2834,9 @@ const safeUrl = (u) => {
   if (typeof u !== "string" || !u.trim()) return "";
   u = u.trim();
   const scheme = (u.match(/^([a-z][\w+.-]*):/i) || [])[1];
-  if (!scheme) return u; // relative path like photos/us.jpg
-  if (/^https?$/i.test(scheme) || /^data:(image|audio)\//i.test(u) || /^blob$/i.test(scheme)) return u;
-  return "";
+  if (scheme && !/^https?$/i.test(scheme) && !/^data:(image|audio)\//i.test(u) && !/^blob$/i.test(scheme)) return "";
+  // Quotes, angle brackets and spaces are percent-encoded, so an address can never step outside the attribute it's put in
+  return u.replace(/["'<>`\s]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0"));
 };
 const on = (k) => !!C[k] && C[k].enabled !== false;
 // File-name part from a name: accents dropped ("José" -> "jose"), anything else non-alphanumeric becomes a dash
