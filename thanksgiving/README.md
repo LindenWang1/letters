@@ -51,8 +51,10 @@ add `#edit` to the end of its address.
 
 ### Privacy Notes
 - Anyone who has the file or link can see everything in it, including gift-card codes.
+- Photos lose their GPS location and camera details, in the editor and in `make_card.py`.
 - If you host a personal card online, use an unguessable address (for example a Netlify Drop link), not this public repo.
 - For music, use a song you have the rights to share, or leave `src` empty to use the built-in tune.
+- More in [Privacy](../README.md#privacy).
 
 ### Script
 

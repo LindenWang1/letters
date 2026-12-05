@@ -19,6 +19,23 @@ They're separate copies on purpose so one card can change without affecting anot
 has to be made in each card. Each card sets `window.CARD_KIND` near the top of its `index.html`, which names its
 downloads and keeps its drafts separate from the other cards on the same site.
 
+## Privacy
+
+- **Nothing is uploaded.** A card lives inside its HTML file, or in the part of its link after `#`. Browsers never
+  send that part to a server, so GitHub only ever serves the blank sample.
+- **Whoever has the link or file can open it.** There's no password, so send it straight to the person, the way you
+  would a letter. Gift codes travel with the card.
+- **Photos lose their hidden details.** The editor redraws each photo and `make_card.py` strips it, so no GPS
+  location, camera, or time taken goes along with the card. A `make_card.py` JPEG keeps only its rotation.
+- **Links leave uploads out.** Uploaded photos, audio, and voice notes only fit in a downloaded file. The editor lists
+  anything a link leaves out.
+- **Drafts stay in this browser**, one per card, until you choose **Start Over** in the editor.
+- **Downloaded cards ask search engines not to index them.**
+- **What loads from elsewhere:** the fonts, from Google Fonts, and any photo or song you add as a web address, from
+  that site.
+- **A shared link can't run code on the reader's page.** Every address in a card is checked and escaped before it's
+  used, and the smoke test opens a deliberately hostile link on every card to prove it.
+
 ## Adding a Card
 
 ```bash
@@ -45,7 +62,8 @@ node tests/smoke.js
 ```
 
 It opens every page at desktop and phone sizes and with reduced motion, opens the letter and every gift, downloads a
-card from the editor, and fails on any console error or broken step.
+card from the editor, opens a hostile card link to check it stays harmless, and fails on any console error or broken
+step.
 
 ## Build a Private Card From JSON
 

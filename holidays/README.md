@@ -17,8 +17,8 @@ to snow, string lights and a pine garland come in, and the cider turns into coco
    - **Winter Arrives After:** 6 s to 1½ min. If they're reading a gift when it ends, winter waits until they close it.
    - **Fall Page Theme** and **Winter Look** (Frost, Evergreen, Cranberry, Hearth, Candlelight, Nordic Night).
    - **Personal touches:** their initials on the wax seal, your drawn signature under the letter, a voice note you
-     record in the editor, a postmark
-     with your town and the date, and **Time-of-Day Light** that follows the reader's clock.
+     record in the editor, a postmark with your town and the date, and **Time-of-Day Light** that follows the
+     reader's clock.
 3. **Cover:** start from a holiday cover (Snowfall, Christmas Morning, Evergreen, Fireside, Snow Day, Midnight)
    or pick icons. The **Winter & Holidays** group is at the top of the 128-icon bank. The cover is a small scene: a
    garland of lights, snowy hills, a ribbon with their name, their initials on a wax seal, and your town and the year.
@@ -28,8 +28,9 @@ to snow, string lights and a pine garland come in, and the cider turns into coco
    with no photos, their name appears in the frost. Ticket and gift card are off by default; turn them on and they join the bottom row.
 5. **Send:** download one HTML file (photos and music included) or copy a private `#` link.
 
-**Fully private.** Nothing about a card is uploaded. Drafts stay on your device under their own key, separate
-from Thanksgiving drafts.
+**Private by design.** Nothing about a card is uploaded, and photos lose their location details. Drafts stay on
+your device under their own key, separate from Thanksgiving drafts. See [Privacy](../README.md#privacy) for the
+details, including who can open a link.
 
 ## Build a Card From JSON
 
