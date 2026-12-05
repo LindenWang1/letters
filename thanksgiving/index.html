@@ -2417,7 +2417,7 @@ function clearHeader() {
 }
 function fitDesk() {
   clearHeader();
-  stageEl.style.zoom = "";
+  stageEl.style.zoom = ""; stageEl.style.rowGap = ""; stageEl.style.paddingTop = "";
   stageEl.classList.toggle("fitted", innerWidth > 720);
   if (innerWidth <= 720) return;
   const top = stageEl.getBoundingClientRect().top + scrollY;
@@ -2437,6 +2437,15 @@ function fitDesk() {
   const needW = right - box.left + parseFloat(getComputedStyle(stageEl).paddingRight);
   const zoom = Math.min(need > room ? Math.max(0.72, room / need) : 1, needW > box.width ? Math.max(0.6, box.width / needW) : 1);
   if (zoom < 1) stageEl.style.zoom = zoom.toFixed(3);
+  // A tall screen (a tablet held upright) leaves the desk huddled under the header with empty paper below.
+  // Open up the rows and lower the desk a little, so the gifts spread over the page instead.
+  const spare = room - need;
+  if (zoom === 1 && innerHeight > innerWidth && spare > 120) {
+    const cs = getComputedStyle(stageEl), rows = cs.gridTemplateRows.split(" ").length;
+    const add = Math.min(64, (spare * 0.5) / Math.max(1, rows - 1));
+    stageEl.style.rowGap = `${parseFloat(cs.rowGap) + add}px`;
+    stageEl.style.paddingTop = `${parseFloat(cs.paddingTop) + Math.min(70, (spare - add * (rows - 1)) * 0.3)}px`;
+  }
 }
 const scheduleFit = () => { cancelAnimationFrame(fitFrame); fitFrame = requestAnimationFrame(fitDesk); };
 window.fitDeskSoon = scheduleFit;
