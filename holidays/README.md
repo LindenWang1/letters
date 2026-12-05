@@ -55,6 +55,7 @@ Personal touches:
 
 | Field | Values |
 |---|---|
+| `letter.ps` | A P.S. saved for last: it appears under the signature once they've opened every gift, and the envelope glows to call them back. Leave it `""` for none. |
 | `letter.voice`, `letter.voiceLabel` | A voice note by the sign-off: path to an audio file (embedded by `make_card.py`), and the words beside the play button |
 | `seal.initials` | Letters on the wax seal. Blank uses their initials from `to`. |
 | `postmark.place`, `postmark.date` | Town on the postmark, and `YYYY-MM-DD`. A blank date is stamped with today's date. |

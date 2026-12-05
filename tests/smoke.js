@@ -2,8 +2,9 @@
 // Browser smoke test for Little Letters.
 //
 // Serves the repo on a local port, opens every page at desktop and phone sizes (and once with reduced motion),
-// opens the letter and every gift on each card, builds a card in the editor and downloads it, opens a hostile card
-// link to check it can't run code, and fails on any console error, page error, failed request, or broken step.
+// opens the letter and every gift on each card (then the P.S. they unlock), builds a card in the editor and downloads
+// it, opens a hostile card link to check it can't run code, and fails on any console error, page error, failed request,
+// or broken step.
 //
 //   npm install --no-save playwright && npx playwright install chromium
 //   node tests/smoke.js
@@ -69,6 +70,18 @@ async function openEverything(page, label) {
     if (!(await page.isHidden("#modal"))) { await page.keyboard.press("Escape"); await page.waitForTimeout(400); }
     check(await page.isHidden("#modal"), `${label}: Escape closes ${gift}`);
   }
+  // With every gift open, the envelope glows and the letter gains its P.S.
+  await page.waitForTimeout(900);
+  check(await page.$eval(".item.env", (e) => e.classList.contains("next")), `${label}: the envelope glows once every gift is open`);
+  await page.click(".item.env");
+  await page.waitForSelector("#modal:not([hidden])");
+  await page.waitForTimeout(600);
+  const cover = page.locator('#sheetBody button:has-text("Open the Card")'); // a card with a cover shows it before the letter
+  if (await cover.count()) { await cover.click(); await page.waitForTimeout(600); }
+  check(!!(await page.$("#sheetBody .letter-ps")), `${label}: the letter shows its P.S.`);
+  await page.click("#modal .close");
+  await page.waitForTimeout(700);
+  check(!(await page.$eval(".item.env", (e) => e.classList.contains("next"))), `${label}: the envelope settles after the P.S. is read`);
 }
 
 async function buildAndDownload(page, base, card, label, outDir) {

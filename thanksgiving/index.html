@@ -56,7 +56,8 @@ window.CARD = {
     "signoff": "— Me",
     "signature": "",
     "voice": "",
-    "voiceLabel": ""
+    "voiceLabel": "",
+    "ps": "You opened every last one. None of them come close to what you've given me just by being you."
   },
   "cider": {
     "title": "a warm drink, on me",
@@ -393,6 +394,15 @@ header p{font-family:var(--hand); font-size:clamp(1.25rem,2.6vw,1.6rem); color:v
 .item.seen::after{content:"✓"; position:absolute; top:2px; right:2px; width:24px; height:24px; border-radius:50%;
   background:var(--accent); color:#fff; font:600 13px/24px var(--sans); text-align:center; box-shadow:0 3px 8px rgba(80,45,20,.25); animation:pop .4s both}
 .box.next .float{animation:bob 6s ease-in-out infinite, glow 1.8s ease-in-out infinite}
+/* P.S.: once every gift is open, one more line appears at the bottom of the letter */
+.env.next .float{animation:bob 6s ease-in-out infinite, glow 1.8s ease-in-out infinite}
+.env-ps{font-family:var(--hand); font-size:15px; font-weight:600; fill:var(--accent); opacity:0; transform-box:fill-box; transform-origin:center;
+  transform:rotate(-8deg) scale(.4); transition:opacity .5s ease, transform .7s cubic-bezier(.2,.9,.25,1.4)}
+.has-ps .env-ps{opacity:1; transform:rotate(-8deg)}
+.letter-ps{margin:22px 0 0; font-family:var(--hand); font-size:1.5rem; line-height:1.3; white-space:pre-line; overflow-wrap:anywhere;
+  color:var(--accent); color:color-mix(in srgb, var(--accent) 82%, #2a160c); transform:rotate(-1.2deg); transform-origin:left center;
+  animation:ink 1s both; animation-delay:calc(var(--i,0) * .35s + .9s)}
+.letter-ps b{font-weight:600; margin-right:.1em}
 @keyframes glow{0%,100%{filter:drop-shadow(0 0 0 rgba(224,173,74,0))}50%{filter:drop-shadow(0 0 18px rgba(224,173,74,.85))}}
 @keyframes softIn{from{opacity:0; transform:translateY(10px)}to{opacity:1; transform:none}}
 .create-bar{animation:softIn .6s .2s both}
@@ -727,6 +737,7 @@ body[data-season="winter"][data-winter-theme="candlelight"][data-daylight="morni
       <g class="paper">
         <rect x="22" y="14" width="196" height="128" rx="3" fill="#fffdf7"/>
         <path d="M40 38 H180 M40 54 H200 M40 70 H170" stroke="#e5c9b5" stroke-width="2" stroke-linecap="round"/>
+        <text class="env-ps" x="190" y="75" text-anchor="middle" aria-hidden="true">P.S.</text>
         <use href="#leaf" x="176" y="24" width="24" height="24" fill="#d9792b"/>
       </g>
       <path d="M4 10 L112 90 L4 154 Z" fill="#ecdcbd"/>
@@ -2360,6 +2371,26 @@ const GIFTS = { cider: ".cider", gratitude: ".bag", ticket: ".ticket", photos: "
 const TAGS = { cider: "warm drink", gratitude: "thankful for you", ticket: "you're invited", photos: "photos", giftcard: "dinner, on me", music: "a song for you", finale: "one last thing" };
 const seen = new Set();
 let unlocked = false;
+// The P.S. waits until every gift on the desk has been opened, then appears at the bottom of the letter.
+// Its text can start with "P.S." or not; the letter writes that part itself.
+const psText = () => String((C.letter && C.letter.ps) || "").trim().replace(/^(?:p\.\s*s\.?|ps[.:])\s*[:,\-–—]?\s*/i, "");
+const psReady = () => unlocked && !!psText() && Object.keys(GIFTS).filter(on).every((k) => seen.has(k));
+let psRead = false;
+// Writes the P.S. into the letter once it's ready, and marks it read so the envelope stops glowing
+function psNote(i) {
+  if (!psReady()) return null;
+  if (!psRead) { psRead = true; setTimeout(updateProgress); }
+  return el("p", { class: "letter-ps", style: `--i:${i}` }, el("b", { text: "P.S." }), " ", psText());
+}
+// The moment the last gift closes, say so once, and bring the envelope back into view on a phone
+let psAnnounced = false;
+function announcePS() {
+  if (psAnnounced || psRead || !psReady() || !modal.hidden) return;
+  psAnnounced = true;
+  toast("Psst, your letter has a P.S. ♡");
+  const r = $(".env").getBoundingClientRect();
+  if (r.top < 0 || r.bottom > innerHeight) $(".env").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
+}
 
 /* ---------- apply config to the desk ---------- */
 /* ---------- fit the desk to the screen ----------
@@ -2643,7 +2674,12 @@ function updateProgress() {
   const rest = list.filter((k) => k !== "finale" && !seen.has(k));
   for (const [k, sel] of Object.entries(GIFTS)) $(sel).classList.toggle("seen", seen.has(k));
   $(".box").classList.toggle("next", unlocked && on("finale") && !rest.length && !seen.has("finale"));
+  const psWaiting = psReady() && !psRead, envBtn = $(".env");
+  document.body.classList.toggle("has-ps", psReady());
+  envBtn.classList.toggle("next", psWaiting);
+  envBtn.setAttribute("aria-label", !unlocked ? "Open the Letter First" : psWaiting ? "Read the Letter Again: It Has a P.S." : "Read the Letter");
   if (!unlocked) { hint.textContent = "Open the Letter to Begin"; return; }
+  if (psWaiting) { hint.textContent = "One More Thing: Your Letter Has a P.S."; return; }
   const n = list.filter((k) => seen.has(k)).length;
   if (list.length && n === list.length) hint.textContent = "Happy Thanksgiving ♡";
   else if (on("finale") && !rest.length) hint.textContent = "One Last Thing: Open the Box";
@@ -2926,6 +2962,7 @@ const builders = {
           voiceMemo({ src: L.voice, label: L.voiceLabel }, paras(L.text).length),
           el("p", { class: "sign", style: `--i:${paras(L.text).length}`, text: L.signoff || (C.from ? `— ${C.from}` : "") }),
           signatureSVG(L.signature, paras(L.text).length * 0.35 + 0.75))),
+      psNote(paras(L.text).length + 1),
       coverOn() && el("button", { class: "btn ghost cover-again", text: "↺ See the Cover", onclick: () => { coverSeen = false; body.replaceChildren(builders.letter()); sheet.scrollTop = 0; } }));
     if (!coverOn() || coverSeen) return showLetter();
     // The card's cover comes first; "open the card" flips it to reveal the letter.
@@ -3072,6 +3109,7 @@ function closeSheet() {
   modal.hidden = true; stopVoice(); if (cleanup) { cleanup(); cleanup = null; }
   if (current === "letter" && !unlocked) unlock();
   current = null; if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+  setTimeout(announcePS, 450);
   if (sheetHist) { sheetHist = false; try { history.back(); skipPop++; } catch {} } // drop the entry the sheet added
 }
 window.addEventListener("popstate", () => {
@@ -3098,7 +3136,7 @@ const env = $(".env");
 const flap = $(".flap", env), flapFront = $(".flapfront", env), flapWrap = $(".flapwrap", env);
 flapFront.append(flap); // flap sits on top while sealed; tucks behind the letter once open
 function resetExperience() {
-  closeSheet(); seen.clear(); unlocked = false; coverSeen = false;
+  closeSheet(); seen.clear(); unlocked = false; coverSeen = false; psRead = false; psAnnounced = false;
   document.body.classList.add("sealed"); document.body.classList.remove("unlocked");
   env.classList.remove("open"); flapFront.append(flap); $(".box").classList.remove("opened");
   updateProgress(); window.scrollTo({ top: 0, behavior: "smooth" });
@@ -3245,7 +3283,8 @@ function blankCard(withCover) {
   c.subtitle = "a few little things, because I'm grateful for you";
   c.letter = {
     text: "Hey You,\n\nThanksgiving always makes me stop and think about the people who made my year better — and you're right at the top of that list.\n\nThanks for showing up. I put together a few little things for you. Open them in any order.",
-    signoff: "— Me"
+    signoff: "— Me",
+    ps: "You opened every last one. None of them come close to what you've given me just by being you."
   };
   c.cover = {
     enabled: !!withCover,
@@ -3808,6 +3847,8 @@ function initEditor(opts = {}) {
       el("div", { class: "ed-note", text: "Follows their clock: soft sunbeams in the morning, golden light in the evening, a lamp-lit desk at night." }),
       field(C.letter, ["text", "Your Letter (Blank Line = New Paragraph)", "textarea"], { tall: true }),
       field(C.letter, ["signoff", "Sign-Off"]),
+      field(C.letter, ["ps", "A P.S. (Optional)", "textarea"]),
+      el("div", { class: "ed-note", text: "Saved for last: it appears at the bottom of the letter once they've opened every gift, and the envelope glows to call them back." }),
       field(C.letter, ["signature", "Your Signature (Optional)", "signature"]),
       field(C.letter, ["voice", "A Voice Note (Optional)", "voice"]),
       field(C.postmark, ["place", "Postmark Place", "text", "e.g., Berkeley, CA"]),
