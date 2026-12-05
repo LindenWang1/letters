@@ -919,6 +919,10 @@ body[data-season="winter"][data-winter-theme="candlelight"][data-daylight="morni
 
 /* ===== Snow globe ===== */
 .globe{grid-area:globe; width:clamp(96px,min(12vw,18vh),146px); --r:4deg; --d:-3.6s}
+/* Globe and gift box sharing the bottom row: ease them apart, the box a little right, so the pair sits centered
+   under the envelope */
+.stage.pair .globe{left:calc(-1 * clamp(4px,.9vw,18px))}
+.stage.pair .box{left:clamp(12px,2vw,40px)}
 .globe .gflakes circle{fill:#fff; stroke:rgba(110,140,180,.55); stroke-width:.4; animation:gfall 7s linear infinite; animation-delay:calc(var(--gd) * -1)}
 body[data-season="fall"] .globe .gflakes circle{fill:#e0782f; stroke:none}
 @keyframes gfall{from{transform:translate(0,16px)}to{transform:translate(var(--gx),100px)}}
@@ -3355,7 +3359,7 @@ function layoutDesk() {
   let L = on("ticket") ? "ticket" : null, R = on("giftcard") ? "giftcard" : null;
   const below = [];
   if (on("globe")) { if (!L) L = "globe"; else if (!R) R = "globe"; else below.push("globe"); }
-  let rows, cols = "";
+  let rows, cols = "", pair = false;
   if (innerWidth > 720 && below.length) {
     // All three on: the globe sits beside the gift box, so the desk still fits one screen
     rows = ["cider envelope envelope bag", "music envelope envelope photos", "ticket globe box giftcard"];
@@ -3364,6 +3368,7 @@ function layoutDesk() {
     // Globe alone: pair it with the gift box in the middle instead of leaving one bottom corner empty
     rows = ["cider envelope envelope bag", "music envelope envelope photos", ". globe box ."];
     cols = "1fr .5fr .75fr 1fr";
+    pair = true;
   } else if (innerWidth > 720) {
     rows = ["cider envelope bag", "music envelope photos", L || R ? `${L || "."} box ${R || "."}` : "box box box"];
   } else {
@@ -3374,6 +3379,7 @@ function layoutDesk() {
   }
   stageEl.style.gridTemplateAreas = rows.map((r) => `"${r}"`).join(" ");
   stageEl.style.gridTemplateColumns = cols;
+  stageEl.classList.toggle("pair", pair);
   // The four everyday gifts that are on fill the spots around the envelope first, alternating left and right,
   // so turning one off doesn't leave a hole beside the envelope
   const CORE = [["cider", "cider"], ["gratitude", "bag"], ["music", "music"], ["photos", "photos"]];
