@@ -412,6 +412,8 @@ header p{font-family:var(--hand); font-size:clamp(1.25rem,2.6vw,1.6rem); color:v
 @keyframes softIn{from{opacity:0; transform:translateY(10px)}to{opacity:1; transform:none}}
 .create-bar{animation:softIn .6s .2s both}
 .unlocked .item.env .hint{animation:softIn .5s both}
+/* Once the letter is out, its "Open Me First" note steps aside (on a tall screen it would peek out behind the letter) */
+.item.env.open .hint{animation:none; opacity:0; transition:opacity .3s}
 .env:not(.open):hover .paper,.env:not(.open):focus-visible .paper{transform:translateY(-20px); transition-delay:0s}
 
 /* ---------- create CTA on the public sample ---------- */
