@@ -3,7 +3,16 @@
 A unified **Create → Customize → Send** experience on top of the cozy desk card. Private by default: nothing
 about a card is uploaded to a server. For how to use it, see the [README](../README.md).
 
-## Update 16: Final Touches (Current)
+## Update 17: A Desk That Fits Its Gifts (Current)
+
+- **Gifts lift on hover:** once the letter is open, pointing at a gift (or tabbing to it) lifts it a little, so
+  it's clear what can be opened. Phones and tablets skip it, and it stays gentle with reduced motion.
+- **A desk that fits the gifts that are on:** turn gifts on or off and the desk rearranges itself. Up to four sit
+  around the envelope, two to a row, and the rest share the bottom row with the gift box. A row of one or two is
+  centered under the envelope, a row of three or four spreads evenly, and gifts that are off leave no gaps.
+  On phones, gifts stack two to a row with an odd one centered.
+
+## Update 16: Final Touches
 
 - **A P.S. on a letter-only card:** a card with no gifts shows its P.S. from the first read, and the footer shows
   the closing greeting instead of "0 of 0 Opened".
