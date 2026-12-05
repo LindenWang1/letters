@@ -70,8 +70,11 @@ async function openEverything(page, label) {
     if (!(await page.isHidden("#modal"))) { await page.keyboard.press("Escape"); await page.waitForTimeout(400); }
     check(await page.isHidden("#modal"), `${label}: Escape closes ${gift}`);
   }
-  // With every gift open, the envelope glows and the letter gains its P.S.
+  // Each closed gift folds back into the desk and leaves nothing behind; the gift box's tag names them
   await page.waitForTimeout(900);
+  check(!(await page.$(".fold-copy")), `${label}: closed gifts leave nothing on the page`);
+  check(/^for \S/.test(await page.$eval("#boxTag", (t) => t.textContent)), `${label}: the gift box's tag names them`);
+  // With every gift open, the envelope glows and the letter gains its P.S.
   check(await page.$eval(".item.env", (e) => e.classList.contains("next")), `${label}: the envelope glows once every gift is open`);
   await page.click(".item.env");
   await page.waitForSelector("#modal:not([hidden])");
