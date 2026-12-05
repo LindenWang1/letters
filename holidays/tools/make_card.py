@@ -19,6 +19,7 @@ import base64
 import json
 import mimetypes
 import re
+import struct
 import sys
 import unicodedata
 from datetime import date
@@ -43,9 +44,73 @@ def to_data_uri(path_str: str, base: Path) -> str:
     mime = mimetypes.guess_type(p.name)[0] or "application/octet-stream"
     if p.suffix.lower() in (".heic", ".heif"):
         print(f"  ! {p.name}: HEIC photos don't show in most browsers; export as JPG", file=sys.stderr)
-    data = base64.b64encode(p.read_bytes()).decode("ascii")
+    data = base64.b64encode(strip_photo_details(p.read_bytes(), mime)).decode("ascii")
     print(f"  + embedded {p.name} ({size_mb:.2f} MB)")
     return f"data:{mime};base64,{data}"
+
+
+def strip_photo_details(data: bytes, mime: str) -> bytes:
+    """Drop hidden details a camera stores in a photo (GPS location, device, time taken).
+
+    JPEG keeps only its rotation, so phone photos still stand the right way up;
+    PNG loses its text and EXIF chunks. Any other file is returned unchanged.
+    The in-browser editor gets the same result by redrawing each photo.
+    """
+    try:
+        if mime == "image/jpeg" and data[:2] == b"\xff\xd8":
+            return _strip_jpeg(data)
+        if mime == "image/png" and data[:8] == b"\x89PNG\r\n\x1a\n":
+            return _strip_png(data)
+    except (IndexError, struct.error):
+        pass  # an unusual file: embed it as it is rather than break it
+    return data
+
+
+def _jpeg_orientation(exif: bytes) -> int:
+    """The rotation tag (1-8) from an EXIF block, or 0 if there isn't one."""
+    if exif[:6] != b"Exif\x00\x00":
+        return 0
+    t = exif[6:]
+    end = "<" if t[:2] == b"II" else ">"
+    ifd = struct.unpack(end + "I", t[4:8])[0]
+    for i in range(struct.unpack(end + "H", t[ifd:ifd + 2])[0]):
+        e = ifd + 2 + 12 * i
+        if struct.unpack(end + "H", t[e:e + 2])[0] == 0x0112:
+            return struct.unpack(end + "H", t[e + 8:e + 10])[0]
+    return 0
+
+
+def _strip_jpeg(data: bytes) -> bytes:
+    out, i, orientation = [b"\xff\xd8"], 2, 0
+    while i + 4 <= len(data) and data[i] == 0xFF:
+        marker = data[i + 1]
+        if marker == 0xDA:  # start of the image data: the rest is pixels
+            break
+        length = struct.unpack(">H", data[i + 2:i + 4])[0]
+        segment = data[i:i + 2 + length]
+        if marker == 0xE1:
+            orientation = orientation or _jpeg_orientation(segment[4:])
+        elif not (0xE3 <= marker <= 0xED or marker == 0xFE):  # also drop other app blocks (IPTC) and comments
+            out.append(segment)  # keep JFIF, the colour profile and everything the image needs
+        i += 2 + length
+    if orientation > 1:  # a tiny EXIF block with nothing but the rotation
+        tiff = b"MM\x00*" + struct.pack(">I", 8) + struct.pack(">H", 1)
+        tiff += struct.pack(">HHI", 0x0112, 3, 1) + struct.pack(">HH", orientation, 0) + struct.pack(">I", 0)
+        body = b"Exif\x00\x00" + tiff
+        out.insert(1 if len(out) == 1 or out[1][1] != 0xE0 else 2, b"\xff\xe1" + struct.pack(">H", len(body) + 2) + body)
+    return b"".join(out) + data[i:]
+
+
+def _strip_png(data: bytes) -> bytes:
+    out, i = [data[:8]], 8
+    while i + 8 <= len(data):
+        length = struct.unpack(">I", data[i:i + 4])[0]
+        kind = data[i + 4:i + 8]
+        chunk = data[i:i + 12 + length]
+        if kind not in (b"tEXt", b"zTXt", b"iTXt", b"eXIf", b"tIME"):
+            out.append(chunk)
+        i += 12 + length
+    return b"".join(out)
 
 
 def make_private(html: str) -> str:
