@@ -3459,7 +3459,7 @@ function updateProgress() {
   if (!unlocked) { hint.textContent = "Open the Letter to Begin"; return; }
   if (psWaiting) { hint.textContent = "One More Thing: Your Letter Has a P.S."; return; }
   const n = list.filter((k) => seen.has(k)).length;
-  if (n === list.length) hint.textContent = (isThanksgiving() ? "Happy Thanksgiving" : "Happy Holidays") + " ♡";
+  if (n === list.length) hint.textContent = (isThanksgiving() ? "Happy Thanksgiving" : C.greetingKind === "christmas" ? "Merry Christmas" : C.greetingKind === "newyear" ? "Happy New Year" : "Happy Holidays") + " ♡";
   else if (on("finale") && !rest.length) hint.textContent = "One Last Thing: Open the Box";
   else hint.textContent = `${n} of ${list.length} Opened · Any Order`;
 }
