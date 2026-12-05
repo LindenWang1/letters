@@ -4,7 +4,20 @@ A holiday card that opens in fall and turns into winter while the person reads i
 **Create → Customize → Send** desk as the [Thanksgiving card](../../thanksgiving/) and is private by default.
 For how to use it, see the [README](../README.md).
 
-## Update 10: Privacy and Safety (Current)
+## Update 11: A P.S. and a Roomier Desk (Current)
+
+- **A P.S. saved for last:** add an optional P.S. under the sign-off. Once they've opened every gift, a small "P.S."
+  appears on the letter in the envelope, the envelope glows, and the hint reads "One More Thing: Your Letter Has a
+  P.S." Reopening the letter shows it inked in under the signature. The sample card comes with one.
+- **A centered bottom row:** when the snow globe sits beside the gift box, the pair is centered under the envelope,
+  with the box nudged a little right.
+- **Room on tall screens:** on a tablet held upright, the gifts spread down the page instead of huddling under the
+  header, and the "Open Me First" note steps aside once the letter is out.
+- **Notes that fit on phones:** short notes at the bottom of the screen stay on one line.
+- **The smoke test checks the P.S.:** after opening every gift, it confirms the envelope glows, the P.S. appears,
+  and the envelope settles once it's read.
+
+## Update 10: Privacy and Safety
 
 - **Safer card links:** a web address in a card link can no longer step outside the picture or link it belongs to,
   so a link someone tampered with can't run code on the page that opens it.

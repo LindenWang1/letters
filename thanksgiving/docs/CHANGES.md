@@ -3,7 +3,19 @@
 A unified **Create → Customize → Send** experience on top of the cozy desk card. Private by default: nothing
 about a card is uploaded to a server. For how to use it, see the [README](../README.md).
 
-## Update 14: Privacy and Safety (Current)
+## Update 15: A P.S. and a Roomier Desk (Current)
+
+- **A P.S. saved for last:** add an optional P.S. under the sign-off. Once they've opened every gift, a small "P.S."
+  appears on the letter in the envelope, the envelope glows, and the hint reads "One More Thing: Your Letter Has a
+  P.S." Reopening the letter shows it inked in under the signature. The sample card comes with one.
+- **Room on tall screens:** on a tablet held upright, the gifts spread down the page instead of huddling under the
+  header, and the "Open Me First" note steps aside once the letter is out.
+- **Notes that fit on phones:** short notes at the bottom of the screen stay on one line and sit above the Create
+  buttons on the sample.
+- **The smoke test checks the P.S.:** after opening every gift, it confirms the envelope glows, the P.S. appears,
+  and the envelope settles once it's read.
+
+## Update 14: Privacy and Safety
 
 - **Safer card links:** a web address in a card link can no longer step outside the picture or link it belongs to,
   so a link someone tampered with can't run code on the page that opens it.
