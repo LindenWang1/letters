@@ -179,8 +179,12 @@ header p{font-family:var(--hand); font-size:clamp(1.25rem,2.6vw,1.6rem); color:v
     "music    envelope ticket"
     "photos   box      giftcard";
 }
-/* Desktop spacing: give the music player a little more room below the drink */
-@media (min-width:721px){ .music{margin:30px 0 0 36px} }
+/* Desktop spacing: give the music player a little more room below the drink (only when it sits there; see layoutDesk) */
+@media (min-width:721px){
+  .stage.music-below .music{margin:30px 0 0 36px}
+  /* With one row of gifts or none beside it, the envelope has no rows to center in, so it gets room under the header */
+  .stage.short .env{margin-top:clamp(18px,5vh,56px)}
+}
 /* Phones: on the public sample the Create buttons sit at the bottom; leave room so the last caption clears them */
 @media (max-width:720px){ body:not(.editing):not(.has-card-link):not(.personal-card) .stage{padding-bottom:170px} }
 /* "Fit to screen" (see fitDesk in the script): on desktop the desk keeps a slim bottom margin and is zoomed
@@ -2657,6 +2661,41 @@ function applyDaylight() {
 }
 setInterval(applyDaylight, 5 * 60 * 1000);
 
+/* ---------- desk layout ---------- */
+// The order gifts take their places on the desk (the gift box always sits in the bottom row)
+const DESK_ORDER = ["cider", "gratitude", "music", "ticket", "photos", "giftcard"];
+// The gifts that are on fill the desk in order: up to four around the envelope, two to a row, and the rest share
+// the bottom row with the gift box. A bottom row of one or two sits centered under the envelope, so the desk looks
+// planned however many gifts the card has. Phones stack the gifts two to a row, with an odd one centered.
+function layoutDesk() {
+  const side = DESK_ORDER.filter(on), box = on("finale");
+  let rows, cols = "";
+  if (innerWidth > 720) {
+    const around = side.length >= 4 ? 4 : side.length >= 2 ? 2 : 0;
+    const top = side.slice(0, around), rest = side.slice(around), half = Math.ceil(rest.length / 2);
+    const bottom = box ? [...rest.slice(0, half), "finale", ...rest.slice(half)] : rest;
+    // A pair or a row of four needs the middle split in two; a pair's columns hug the two gifts so they sit centered
+    const split = bottom.length === 2 || bottom.length === 4, mid = split ? "envelope envelope" : "envelope";
+    rows = [];
+    for (let i = 0; i < top.length; i += 2) rows.push(`${top[i]} ${mid} ${top[i + 1]}`);
+    if (!top.length) rows.push(`. ${mid} .`);
+    if (bottom.length) rows.push(bottom.length === 1 ? `. ${bottom[0]} .` : bottom.length === 2 ? `. ${bottom.join(" ")} .` : bottom.join(" "));
+    if (bottom.length === 2) cols = "1fr auto auto 1fr";
+    else if (bottom.length === 4) cols = "1fr .5fr .75fr 1fr";
+  } else {
+    rows = ["envelope envelope"];
+    for (let i = 0; i < side.length; i += 2) rows.push(`${side[i]} ${side[i + 1] || side[i]}`);
+    if (box) rows.push("finale finale");
+  }
+  stageEl.style.gridTemplateAreas = rows.map((r) => `"${r}"`).join(" ");
+  stageEl.style.gridTemplateColumns = cols;
+  stageEl.classList.toggle("music-below", side.indexOf("music") === 2 && side.length >= 4);
+  stageEl.classList.toggle("short", side.length < 4);
+  // A gift that's off takes no spot at all, so it can't hold a gap open
+  for (const [k, sel] of Object.entries(GIFTS)) { const b = $(sel); b.style.gridArea = k; b.style.display = on(k) ? "" : "none"; }
+}
+addEventListener("resize", layoutDesk);
+
 function applyConfig() {
   document.body.dataset.theme = C.theme || "harvest";
   const greet = C.greeting || (C.to ? `Happy Thanksgiving, ${C.to}` : "Happy Thanksgiving, You");
@@ -2673,10 +2712,7 @@ function applyConfig() {
     b.tabIndex = on(k) ? 0 : -1;
     $(".tag", b).textContent = k === "finale" ? TAGS.finale : (C[k] && C[k].title) || TAGS[k];
   }
-  // The gifts that are on fill the side spots first, alternating left and right, so a desk with a few gifts
-  // turned off stays balanced instead of keeping holes where those gifts would be
-  const SIDE = [["cider", "cider"], ["gratitude", "bag"], ["music", "music"], ["ticket", "ticket"], ["photos", "photos"], ["giftcard", "giftcard"]];
-  [...SIDE.filter(([k]) => on(k)), ...SIDE.filter(([k]) => !on(k))].forEach(([k], i) => { $(GIFTS[k]).style.gridArea = SIDE[i][1]; });
+  layoutDesk();
   $("#ticketStub").textContent = (C.ticket && C.ticket.stub) || "ADMIT ONE";
   $("#envTo").textContent = C.to ? `for ${C.to}` : "for you";
   fitEnvTo();

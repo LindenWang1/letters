@@ -183,8 +183,12 @@ header p{font-family:var(--hand); font-size:clamp(1.25rem,2.6vw,1.6rem); color:v
     "music    envelope photos"
     "box      box      box";
 }
-/* Desktop spacing: give the music player a little more room below the drink */
-@media (min-width:721px){ .music{margin:30px 0 0 36px} }
+/* Desktop spacing: give the music player a little more room below the drink (only when it sits there; see layoutDesk) */
+@media (min-width:721px){
+  .stage.music-below .music{margin:30px 0 0 36px}
+  /* With one row of gifts or none beside it, the envelope has no rows to center in, so it gets room under the header */
+  .stage.short .env{margin-top:clamp(18px,5vh,56px)}
+}
 /* Phones: on the public sample the Create buttons sit at the bottom; leave room so the last caption clears them */
 @media (max-width:720px){ body:not(.editing):not(.has-card-link):not(.personal-card) .stage{padding-bottom:170px} }
 /* "Fit to screen" (see fitDesk in the script): on desktop the desk keeps a slim bottom margin and is zoomed
@@ -922,10 +926,6 @@ body[data-season="winter"][data-winter-theme="candlelight"][data-daylight="morni
 
 /* ===== Snow globe ===== */
 .globe{grid-area:globe; width:clamp(96px,min(12vw,18vh),146px); --r:4deg; --d:-3.6s}
-/* Globe and gift box sharing the bottom row: ease them apart, the box a little right, so the pair sits centered
-   under the envelope */
-.stage.pair .globe{left:calc(-1 * clamp(4px,.9vw,18px))}
-.stage.pair .box{left:clamp(12px,2vw,40px)}
 .globe .gflakes circle{fill:#fff; stroke:rgba(110,140,180,.55); stroke-width:.4; animation:gfall 7s linear infinite; animation-delay:calc(var(--gd) * -1)}
 body[data-season="fall"] .globe .gflakes circle{fill:#e0782f; stroke:none}
 @keyframes gfall{from{transform:translate(0,16px)}to{transform:translate(var(--gx),100px)}}
@@ -3373,37 +3373,37 @@ function paintGlobe() {
 }
 
 /* ---------- desk layout ---------- */
-// Five gifts sit around the envelope. Optional gifts take the corners beside the gift box (invitation on the
-// left, gift card on the right, the snow globe in whichever side is free, or beside the box if both are taken).
+// The order gifts take their places on the desk (the gift box always sits in the bottom row)
+const DESK_ORDER = ["cider", "gratitude", "music", "photos", "ticket", "globe", "giftcard"];
+// The gifts that are on fill the desk in order: up to four around the envelope, two to a row, and the rest share
+// the bottom row with the gift box. A bottom row of one or two sits centered under the envelope, so the desk looks
+// planned however many gifts the card has. Phones stack the gifts two to a row, with an odd one centered.
 function layoutDesk() {
-  let L = on("ticket") ? "ticket" : null, R = on("giftcard") ? "giftcard" : null;
-  const below = [];
-  if (on("globe")) { if (!L) L = "globe"; else if (!R) R = "globe"; else below.push("globe"); }
-  let rows, cols = "", pair = false;
-  if (innerWidth > 720 && below.length) {
-    // All three on: the globe sits beside the gift box, so the desk still fits one screen
-    rows = ["cider envelope envelope bag", "music envelope envelope photos", "ticket globe box giftcard"];
-    cols = "1fr .5fr .75fr 1fr";
-  } else if (innerWidth > 720 && on("globe") && !on("ticket") && !on("giftcard")) {
-    // Globe alone: pair it with the gift box in the middle instead of leaving one bottom corner empty
-    rows = ["cider envelope envelope bag", "music envelope envelope photos", ". globe box ."];
-    cols = "1fr .5fr .75fr 1fr";
-    pair = true;
-  } else if (innerWidth > 720) {
-    rows = ["cider envelope bag", "music envelope photos", L || R ? `${L || "."} box ${R || "."}` : "box box box"];
+  const side = DESK_ORDER.filter(on), box = on("finale");
+  let rows, cols = "";
+  if (innerWidth > 720) {
+    const around = side.length >= 4 ? 4 : side.length >= 2 ? 2 : 0;
+    const top = side.slice(0, around), rest = side.slice(around), half = Math.ceil(rest.length / 2);
+    const bottom = box ? [...rest.slice(0, half), "finale", ...rest.slice(half)] : rest;
+    // A pair or a row of four needs the middle split in two; a pair's columns hug the two gifts so they sit centered
+    const split = bottom.length === 2 || bottom.length === 4, mid = split ? "envelope envelope" : "envelope";
+    rows = [];
+    for (let i = 0; i < top.length; i += 2) rows.push(`${top[i]} ${mid} ${top[i + 1]}`);
+    if (!top.length) rows.push(`. ${mid} .`);
+    if (bottom.length) rows.push(bottom.length === 1 ? `. ${bottom[0]} .` : bottom.length === 2 ? `. ${bottom.join(" ")} .` : bottom.join(" "));
+    if (bottom.length === 2) cols = "1fr auto auto 1fr";
+    else if (bottom.length === 4) cols = "1fr .5fr .75fr 1fr";
   } else {
-    const extra = [L, R, ...below].filter(Boolean);
-    rows = ["envelope envelope", "cider bag", "music photos"];
-    for (let i = 0; i < extra.length; i += 2) rows.push(extra[i + 1] ? `${extra[i]} ${extra[i + 1]}` : `${extra[i]} ${extra[i]}`);
-    rows.push("box box");
+    rows = ["envelope envelope"];
+    for (let i = 0; i < side.length; i += 2) rows.push(`${side[i]} ${side[i + 1] || side[i]}`);
+    if (box) rows.push("finale finale");
   }
   stageEl.style.gridTemplateAreas = rows.map((r) => `"${r}"`).join(" ");
   stageEl.style.gridTemplateColumns = cols;
-  stageEl.classList.toggle("pair", pair);
-  // The four everyday gifts that are on fill the spots around the envelope first, alternating left and right,
-  // so turning one off doesn't leave a hole beside the envelope
-  const CORE = [["cider", "cider"], ["gratitude", "bag"], ["music", "music"], ["photos", "photos"]];
-  [...CORE.filter(([k]) => on(k)), ...CORE.filter(([k]) => !on(k))].forEach(([k], i) => { $(GIFTS[k]).style.gridArea = CORE[i][1]; });
+  stageEl.classList.toggle("music-below", side.indexOf("music") === 2 && side.length >= 4);
+  stageEl.classList.toggle("short", side.length < 4);
+  // A gift that's off takes no spot at all, so it can't hold a gap open
+  for (const [k, sel] of Object.entries(GIFTS)) { const b = $(sel); b.style.gridArea = k; b.style.display = on(k) ? "" : "none"; }
 }
 addEventListener("resize", layoutDesk);
 
