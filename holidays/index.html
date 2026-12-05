@@ -748,7 +748,7 @@ body.personal-card .season-bar{
   .season-bar .season-label{display:none}
   /* On the public sample the Create buttons sit at the bottom: lift toasts above them */
   body:not(.editing):not(.has-card-link):not(.personal-card) .toast{bottom:max(128px, calc(env(safe-area-inset-bottom) + 118px))}
-  .toast{white-space:normal; max-width:calc(100vw - 48px); text-align:center}
+  .toast{white-space:normal; width:max-content; max-width:calc(100vw - 48px); text-align:center; text-wrap:balance}
 }
 .season-bar button{
   border:0; background:transparent; color:var(--ink); font:inherit; cursor:pointer;

@@ -253,6 +253,11 @@ header p{font-family:var(--hand); font-size:clamp(1.25rem,2.6vw,1.6rem); color:v
 .toast{position:fixed; left:50%; bottom:70px; transform:translate(-50%,20px); opacity:0; z-index:70;
   background:#3a2c25; color:#fff8ee; padding:10px 18px; border-radius:99px; font-size:.95rem; transition:.35s; pointer-events:none}
 .toast.show{opacity:1; transform:translate(-50%,0)}
+@media (max-width:720px){
+  /* On the public sample the Create buttons sit at the bottom: lift toasts above them, and let a long one use the width */
+  body:not(.editing):not(.has-card-link):not(.personal-card) .toast{bottom:max(128px, calc(env(safe-area-inset-bottom) + 118px))}
+  .toast{width:max-content; max-width:calc(100vw - 48px); text-align:center; text-wrap:balance}
+}
 
 /* ---------- modal ---------- */
 .modal{position:fixed; inset:0; z-index:55; display:grid; place-items:center; padding:18px;
