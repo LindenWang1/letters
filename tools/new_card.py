@@ -98,7 +98,7 @@ holiday art) so you can build it up step by step.
 
 ## To Do Before Sharing
 
-- [ ] Default letter, greeting, subtitle, and gift titles (`window.CARD` near the top of `index.html`, and the
+- [ ] Default letter, P.S., greeting, subtitle, and gift titles (`window.CARD` near the top of `index.html`, and the
       "quick default" template in the editor code)
 - [ ] Decide on the season system: set `"season": "winter"` or replace the fall → winter look with this card's own
 - [ ] Desk art: drink, bag, seal, stamp, and gift box (the `desk-fall` / `desk-winter` groups in `index.html`)

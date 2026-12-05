@@ -31,8 +31,8 @@ way the recipient will.
 |---|---|
 | `index.html` | The public sample |
 | `create.html` or `index.html#create` | The create flow, starting at Step 1 |
+| `customize.html` | Also opens the create flow (kept so older links still work) |
 | `index.html#create=default` | Quick Thank-You: skips the cover, greeting starts as **Happy Thanksgiving, You** |
-| `customize.html` | A small menu linking to the three options below |
 | `index.html#edit` | The editor on the sample itself |
 
 ![Create flow](docs/media/tg-create-flow.png)
@@ -130,6 +130,7 @@ Every card is one JSON object: the `CONFIG` block in `index.html`, the JSON file
 
 - Envelope addressed by name, with a postage stamp, a postmark with your town and date, and a wax seal with their initials that cracks open. The other gifts unlock after the letter is read, and the letter writes itself in line by line.
 - Check marks on opened gifts and an "x of y opened" counter. The gift box glows when it's the last one left.
+- An optional P.S. saved for last: once every gift is open, the envelope glows and the letter gains one more line
 - Polaroid photo album you flip through by tapping, swiping, or using the arrow keys
 - Gift card with copy-code and redeem buttons, and an invite ticket with **Add to Calendar**
 - Built-in music that needs no file: a music-box melody, a fireplace crackle, or both

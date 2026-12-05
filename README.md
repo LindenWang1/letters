@@ -61,9 +61,9 @@ npm install --no-save playwright && npx playwright install chromium
 node tests/smoke.js
 ```
 
-It opens every page at desktop and phone sizes and with reduced motion, opens the letter and every gift, downloads a
-card from the editor, opens a hostile card link to check it stays harmless, and fails on any console error or broken
-step.
+It opens every page at desktop and phone sizes and with reduced motion, opens the letter, every gift, and the P.S.,
+downloads a card from the editor, opens a hostile card link to check it stays harmless, and fails on any console
+error or broken step.
 
 ## Build a Private Card From JSON
 

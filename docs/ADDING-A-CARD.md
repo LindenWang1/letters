@@ -37,7 +37,7 @@ Work through the checklist in `graduation/README.md`. The main places in `gradua
 
 | What | Where |
 |---|---|
-| Sample letter, greeting, gifts | `window.CARD` near the top, between `CONFIG START` and `CONFIG END` |
+| Sample letter and P.S., greeting, gifts | `window.CARD` near the top, between `CONFIG START` and `CONFIG END` |
 | Season behavior | `"season"`: set `"winter"` to turn the morph off, or replace the fall → winter styles with your own two looks |
 | Desk drawings (drink, bag, seal, stamp, box) | SVG groups marked `desk-fall` / `desk-winter` |
 | Icons and starter covers | `ICONS`, `CATEGORIES`, and `COVER_PRESETS` (add a "Graduation" group: cap, diploma, confetti) |
@@ -58,7 +58,7 @@ In the top-level `index.html`, find the comment that starts with `Graduation: un
 
 ```bash
 git add -A
-git commit -m "Add graduation card"
+git commit -m "Add the Graduation Card"
 git push
 ```
 
