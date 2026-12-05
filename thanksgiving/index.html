@@ -3960,7 +3960,7 @@ function initEditor(opts = {}) {
     go("send");
   } });
   const previewBtn = el("button", { class: "mini", type: "button", text: "Preview", onclick: previewDesk });
-  const privacyEl = el("div", { class: "ed-privacy" }, el("span", { text: "🔒", "aria-hidden": "true" }), el("span", {}, el("b", { text: "Fully Private. " }), "Card contents never upload. Only a download or a # link you choose to share."));
+  const privacyEl = el("div", { class: "ed-privacy" }, el("span", { text: "🔒", "aria-hidden": "true" }), el("span", {}, el("b", { text: "Private by Design. " }), "Nothing uploads. Only people you give the link or file to can open it."));
 
   const panel = el("aside", { class: "editor", "aria-label": "Card Creator" },
     el("div", { class: "ed-head" },
