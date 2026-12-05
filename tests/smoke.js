@@ -2,8 +2,8 @@
 // Browser smoke test for Little Letters.
 //
 // Serves the repo on a local port, opens every page at desktop and phone sizes (and once with reduced motion),
-// opens the letter and every gift on each card, builds a card in the editor and downloads it, and fails on any
-// console error, page error, failed request, or broken step.
+// opens the letter and every gift on each card, builds a card in the editor and downloads it, opens a hostile card
+// link to check it can't run code, and fails on any console error, page error, failed request, or broken step.
 //
 //   npm install --no-save playwright && npx playwright install chromium
 //   node tests/smoke.js
@@ -92,6 +92,32 @@ async function buildAndDownload(page, base, card, label, outDir) {
   check(!/id="createBar"/.test(html), `${label}: the download has no create buttons`);
 }
 
+// A card link whose every value carries markup, and whose photos have quotes in their https address, must not run
+// any code or add any attribute to the page, even after the snow globe hands a photo back to the desk.
+async function hostileLink(page, base, card, label) {
+  const bad = '"><img src=x onerror="window.__pwned=1"><svg onload="window.__pwned=1"></svg>';
+  const photo = 'https://example.invalid/p.png" onerror="window.__pwned=1" x="';
+  await page.goto(`${base}/${card}/`, { waitUntil: "networkidle" });
+  const sample = await page.evaluate(() => JSON.parse(JSON.stringify(window.CARD)));
+  const poison = (v) => Array.isArray(v) ? v.map(poison)
+    : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, poison(x)]))
+    : typeof v === "string" ? v + bad : v;
+  const c = poison(sample);
+  c.photos = { ...(c.photos || {}), enabled: true, items: [{ src: photo, caption: bad }] };
+  if (c.globe) c.globe = { ...c.globe, enabled: true, reveal: "photo", items: [{ src: photo, caption: bad, note: bad }] };
+  const link = Buffer.from(JSON.stringify(c)).toString("base64url");
+  await page.goto(`${base}/${card}/?hostile#u=${link}`, { waitUntil: "networkidle" });
+  const gifts = await page.$$eval(".stage .item", (els) => els.filter((e) => e.offsetParent).map((e) => e.dataset.open));
+  for (const gift of gifts) {
+    await page.click(`.stage .item[data-open="${gift}"]`, { force: true });
+    await page.waitForTimeout(gift === "globe" ? 6500 : 500);
+    if (gift === "globe" && await page.isVisible(".g-take")) { await page.click(".g-take"); await page.waitForTimeout(800); }
+    for (let i = 0; i < 2 && !(await page.isHidden("#modal")); i++) { await page.keyboard.press("Escape"); await page.waitForTimeout(400); }
+  }
+  const found = await page.evaluate(() => ({ ran: !!window.__pwned, attrs: document.querySelectorAll("[onerror],[onload]").length }));
+  check(!found.ran && !found.attrs, `${label}: a hostile link stays inert (ran: ${found.ran}, injected attributes: ${found.attrs})`);
+}
+
 (async () => {
   const server = await serve();
   const base = `http://127.0.0.1:${server.address().port}`;
@@ -122,6 +148,11 @@ async function buildAndDownload(page, base, card, label, outDir) {
       await openEverything(page, `${card} (reduced motion)`);
     }
     failures.push(...context.errors.map((e) => `reduced motion: ${e}`));
+    // The hostile link's made-up photo addresses fail to load on purpose; only real page errors count here
+    const hostile = await newContext(browser, "desktop");
+    const hostilePage = await hostile.newPage();
+    for (const card of CARDS) await hostileLink(hostilePage, base, card, `${card} hostile link`);
+    failures.push(...hostile.errors.filter((e) => !/Failed to load resource|HTTP 404|request failed/.test(e)).map((e) => `hostile link: ${e}`));
   } finally {
     await browser.close();
     server.close();
