@@ -28,6 +28,10 @@ to snow, string lights and a pine garland come in, and the cider turns into coco
    with no photos, their name appears in the frost. Ticket and gift card are off by default; turn them on and they join the bottom row.
 5. **Send:** download one HTML file (photos and music included) or copy a private `#` link.
 
+**Little touches:** each gift opens out of the gift itself, the envelope has a plaid liner, the letter is on
+torn-edge paper, the gift box wears a name tag, a leaf rests on the envelope in fall and snow settles on the gifts in
+winter, the finale adds confetti, and the desk tilts gently with the mouse.
+
 **Private by design.** Nothing about a card is uploaded, and photos lose their location details. Drafts stay on
 your device under their own key, separate from Thanksgiving drafts. See [Privacy](../README.md#privacy) for the
 details, including who can open a link.

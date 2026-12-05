@@ -4,7 +4,25 @@ A holiday card that opens in fall and turns into winter while the person reads i
 **Create → Customize → Send** desk as the [Thanksgiving card](../../thanksgiving/) and is private by default.
 For how to use it, see the [README](../README.md).
 
-## Update 13: A Desk That Fits Its Gifts (Current)
+## Update 14: Little Touches (Current)
+
+- **Snow that settles:** when winter arrives, little caps of snow settle on top of the envelope, the bag, the music
+  player, the photos, the ticket, the gift card and the gift box lid.
+- **A leaf comes to rest:** in fall, one leaf drifts down and rests on the envelope. It melts away when winter
+  arrives, and stays away when leaves are turned off.
+- **Gifts open from where they sit:** a gift's card grows out of the gift itself and folds back into it when
+  closed, so it feels like opening that gift. The letter does the same with the envelope.
+- **A lined envelope:** when the flap lifts, a plaid liner in the card's colors shows inside.
+- **Letter paper:** the letter has a soft paper grain and a hand-torn edge. Browsers without that support keep the
+  plain sheet.
+- **A name tag on the gift box:** the box carries a small tag that says "for" and their name. A long name uses
+  their first name and shrinks to fit.
+- **Confetti in the finale:** the finale's burst of leaves or snow now includes confetti in the card's own colors.
+- **A gentle tilt:** on a computer, the gifts drift a few pixels with the mouse, nearer gifts more, so the desk
+  feels deep. On phones that share motion without asking, tipping the phone does the same. It pauses while a gift
+  is open and stays off with reduced motion.
+
+## Update 13: A Desk That Fits Its Gifts
 
 - **Gifts lift on hover:** once the letter is open, pointing at a gift (or tabbing to it) lifts it a little, so
   it's clear what can be opened. Phones and tablets skip it, and it stays gentle with reduced motion.

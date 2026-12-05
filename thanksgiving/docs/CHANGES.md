@@ -3,7 +3,22 @@
 A unified **Create → Customize → Send** experience on top of the cozy desk card. Private by default: nothing
 about a card is uploaded to a server. For how to use it, see the [README](../README.md).
 
-## Update 17: A Desk That Fits Its Gifts (Current)
+## Update 18: Little Touches (Current)
+
+- **A leaf comes to rest:** one leaf drifts down and rests on the envelope. It stays away when leaves are turned off.
+- **Gifts open from where they sit:** a gift's card grows out of the gift itself and folds back into it when
+  closed, so it feels like opening that gift. The letter does the same with the envelope.
+- **A lined envelope:** when the flap lifts, a plaid liner in the card's colors shows inside.
+- **Letter paper:** the letter has a soft paper grain and a hand-torn edge. Browsers without that support keep the
+  plain sheet.
+- **A name tag on the gift box:** the box carries a small tag that says "for" and their name. A long name uses
+  their first name and shrinks to fit.
+- **Confetti in the finale:** the finale's burst of leaves now includes confetti in the card's own colors.
+- **A gentle tilt:** on a computer, the gifts drift a few pixels with the mouse, nearer gifts more, so the desk
+  feels deep. On phones that share motion without asking, tipping the phone does the same. It pauses while a gift
+  is open and stays off with reduced motion.
+
+## Update 17: A Desk That Fits Its Gifts
 
 - **Gifts lift on hover:** once the letter is open, pointing at a gift (or tabbing to it) lifts it a little, so
   it's clear what can be opened. Phones and tablets skip it, and it stays gentle with reduced motion.

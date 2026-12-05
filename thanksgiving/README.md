@@ -137,6 +137,9 @@ Every card is one JSON object: the `CONFIG` block in `index.html`, the JSON file
 - Your handwritten signature, drawn in the editor, writes itself in under the letter
 - The room's light follows the reader's clock: morning sunbeams, golden evening, a lamp-lit desk at night
 - Leaves in three shapes that tumble at different depths and drift away from your cursor
+- Little touches: the gift opens out of the gift itself, a plaid liner inside the envelope, torn-edge letter
+  paper, a name tag on the gift box, one leaf resting on the envelope, confetti in the finale, and a gentle tilt
+  with the mouse
 - Works on phones, keyboard-accessible, and respects reduced motion
 - One HTML file with no build step or dependencies
 
