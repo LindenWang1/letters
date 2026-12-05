@@ -3,7 +3,16 @@
 A unified **Create → Customize → Send** experience on top of the cozy desk card. Private by default: nothing
 about a card is uploaded to a server. For how to use it, see the [README](../README.md).
 
-## Update 15: A P.S. and a Roomier Desk (Current)
+## Update 16: Final Touches (Current)
+
+- **A P.S. on a letter-only card:** a card with no gifts shows its P.S. from the first read, and the footer shows
+  the closing greeting instead of "0 of 0 Opened".
+- **See the P.S. while writing:** with the editor open, the P.S. shows at the bottom of the letter as you type.
+  Preview still hides it until every gift is open, the way they'll see it.
+- **Notes brought up to date:** the READMEs mention the P.S., and the Thanksgiving README describes
+  `customize.html` as it works today.
+
+## Update 15: A P.S. and a Roomier Desk
 
 - **A P.S. saved for last:** add an optional P.S. under the sign-off. Once they've opened every gift, a small "P.S."
   appears on the letter in the envelope, the envelope glows, and the hint reads "One More Thing: Your Letter Has a

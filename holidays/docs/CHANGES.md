@@ -4,7 +4,18 @@ A holiday card that opens in fall and turns into winter while the person reads i
 **Create → Customize → Send** desk as the [Thanksgiving card](../../thanksgiving/) and is private by default.
 For how to use it, see the [README](../README.md).
 
-## Update 11: A P.S. and a Roomier Desk (Current)
+## Update 12: Final Touches (Current)
+
+- **A P.S. on a letter-only card:** a card with no gifts shows its P.S. from the first read, and the footer shows
+  the closing greeting instead of "0 of 0 Opened".
+- **See the P.S. while writing:** with the editor open, the P.S. shows at the bottom of the letter as you type.
+  Preview still hides it until every gift is open, the way they'll see it.
+- **A closing line that matches the greeting:** once every gift is open, the footer says "Merry Christmas" or
+  "Happy New Year" when the card uses that greeting, instead of always "Happy Holidays".
+- **Notes brought up to date:** the READMEs mention the P.S., and the Thanksgiving README describes
+  `customize.html` as it works today.
+
+## Update 11: A P.S. and a Roomier Desk
 
 - **A P.S. saved for last:** add an optional P.S. under the sign-off. Once they've opened every gift, a small "P.S."
   appears on the letter in the envelope, the envelope glows, and the hint reads "One More Thing: Your Letter Has a
