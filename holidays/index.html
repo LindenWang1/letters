@@ -212,7 +212,8 @@ header p{font-family:var(--hand); font-size:clamp(1.25rem,2.6vw,1.6rem); color:v
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 
 .sealed .item:not(.env){opacity:.78; filter:saturate(.7) drop-shadow(0 12px 12px rgba(80,45,20,.12))}
-.unlocked .item:not(.env){animation:pop .6s cubic-bezier(.2,.9,.25,1.4) both; animation-delay:var(--pd,0s)}
+/* "backwards", not "both": a finished pop must let go of the transform, or it would hold every gift still on hover */
+.unlocked .item:not(.env){animation:pop .6s cubic-bezier(.2,.9,.25,1.4) backwards; animation-delay:var(--pd,0s)}
 @keyframes pop{0%{transform:scale(.85) rotate(var(--r))}100%{transform:scale(1) rotate(var(--r))}}
 
 .cider{grid-area:cider; width:clamp(100px,min(13vw,17vh),150px); --r:-6deg; --d:-1s}
