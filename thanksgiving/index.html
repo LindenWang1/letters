@@ -2390,8 +2390,11 @@ const psReady = () => {
 let psRead = false;
 // Writes the P.S. into the letter once it's ready, and marks it read so the envelope stops glowing
 function psNote(i) {
-  if (!psReady()) return null;
-  if (!psRead) { psRead = true; setTimeout(updateProgress); }
+  // While the editor is open, the writer sees their P.S. in the letter right away; Preview shows it the reader's way
+  const drafting = document.body.classList.contains("editing") && !document.body.classList.contains("ed-collapsed");
+  const ready = psReady();
+  if (!ready && !(drafting && psText())) return null;
+  if (ready && !psRead) { psRead = true; setTimeout(updateProgress); }
   return el("p", { class: "letter-ps", style: `--i:${i}` }, el("b", { text: "P.S." }), " ", psText());
 }
 // The moment the last gift closes, say so once, and bring the envelope back into view on a phone
@@ -3869,7 +3872,7 @@ function initEditor(opts = {}) {
       field(C.letter, ["text", "Your Letter (Blank Line = New Paragraph)", "textarea"], { tall: true }),
       field(C.letter, ["signoff", "Sign-Off"]),
       field(C.letter, ["ps", "A P.S. (Optional)", "textarea"]),
-      el("div", { class: "ed-note", text: "Saved for last: it appears at the bottom of the letter once they've opened every gift, and the envelope glows to call them back." }),
+      el("div", { class: "ed-note", text: "Saved for last: they see it at the bottom of the letter once they've opened every gift, and the envelope glows to call them back. Preview shows it their way." }),
       field(C.letter, ["signature", "Your Signature (Optional)", "signature"]),
       field(C.letter, ["voice", "A Voice Note (Optional)", "voice"]),
       field(C.postmark, ["place", "Postmark Place", "text", "e.g., Berkeley, CA"]),
