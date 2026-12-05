@@ -400,6 +400,53 @@ header p{font-family:var(--hand); font-size:clamp(1.25rem,2.6vw,1.6rem); color:v
 @keyframes ink{from{opacity:0; transform:translateY(6px); filter:blur(2px)}}
 .vh{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0)}
 
+/* ---------- little touches ---------- */
+/* Envelope liner: a plaid in the card's own colors, seen inside the flap once it opens */
+.env{--liner-a:var(--accent); --liner-b:#3a2418; --liner-c:#fff7ea}
+@supports (color:color-mix(in srgb, red, blue)){
+  .env{--liner-a:color-mix(in srgb, var(--accent) 64%, #fff7ea); --liner-b:color-mix(in srgb, var(--accent) 72%, #2a160c)}
+}
+.env .liner{transform-box:fill-box; transform-origin:50% 0; opacity:0; transition:transform .55s cubic-bezier(.5,0,.3,1), opacity .12s .2s}
+.env.open .liner{transform:scaleY(-1); opacity:1}
+/* A leaf that drifted down and came to rest on the envelope */
+.env .float{position:relative}
+.rest-leaf{position:absolute; left:-3%; bottom:9%; width:15%; pointer-events:none; transform:rotate(-28deg);
+  animation:settle 5.2s cubic-bezier(.35,.55,.45,1) both}
+.rest-leaf.still{animation:none}
+.rest-leaf svg{display:block; width:100%; height:auto; overflow:visible; filter:drop-shadow(0 3px 2px rgba(80,45,20,.28))}
+@keyframes settle{
+  0%{opacity:0; transform:translate(120px,-340px) rotate(150deg)}
+  8%{opacity:1}
+  28%{transform:translate(20px,-250px) rotate(40deg)}
+  50%{transform:translate(95px,-150px) rotate(130deg)}
+  72%{transform:translate(10px,-62px) rotate(-10deg)}
+  88%{transform:translate(18px,-12px) rotate(-36deg)}
+  100%{transform:rotate(-28deg)}
+}
+/* The letter: paper with a little grain and a soft deckled edge (browsers without :has keep the plain sheet) */
+.sheet-wrap{display:contents}
+@supports selector(:has(*)){
+  .sheet-wrap:has(> .sheet-letter){display:block; width:min(540px,100%);
+    filter:drop-shadow(0 22px 30px rgba(60,35,15,.24)) drop-shadow(0 2px 2px rgba(60,35,15,.16))}
+  .sheet.sheet-letter{width:100%; border-radius:2px; box-shadow:none;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .32 0 0 0 0 .2 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .2' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .38 0 0 0 0 .24 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"), radial-gradient(130% 100% at 50% 32%, transparent 58%, rgba(140,100,60,.09)), var(--sheet);
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='8'%3E%3Cpath d='M0 2.4 L3.7 4.5 L7.1 2.6 L10.8 1.2 L14.4 3.2 L18.8 0.8 L21.7 0.8 L26.1 3.5 L28.2 4.7 L33.1 3.3 L37.0 1.1 L39.0 2.7 L41.2 1.2 L43.9 0.5 L47.3 2.3 L51.8 2.7 L55.7 2.6 L59.7 2.4 L62.6 4.8 L67.6 4.1 L71.7 1.8 L74.4 1.7 L76.6 3.8 L79.8 4.1 L82.9 4.6 L87.5 0.4 L90.1 4.4 L93.5 4.7 L96.7 0.7 L100.6 3.8 L103.4 0.8 L106.4 4.6 L110.0 2.4 L110 8 L0 8 Z'/%3E%3C/svg%3E") top left/110px 8px repeat-x, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='8'%3E%3Cpath transform='translate%280 8%29 scale%281 -1%29' d='M0 2.5 L4.0 3.3 L6.4 0.4 L9.5 1.6 L14.0 3.4 L17.8 2.9 L21.7 1.0 L25.1 1.1 L29.8 0.7 L34.2 0.7 L38.3 1.9 L41.5 4.1 L43.6 0.7 L48.3 2.6 L50.6 4.7 L55.4 0.9 L58.7 1.0 L61.6 3.1 L64.1 3.5 L66.3 1.2 L70.7 2.2 L74.0 3.0 L77.4 2.1 L79.5 3.6 L84.4 4.7 L88.4 2.0 L91.5 3.4 L95.5 0.9 L98.2 2.0 L101.7 4.0 L105.2 0.5 L109.7 2.3 L110.0 2.5 L110 8 L0 8 Z'/%3E%3C/svg%3E") bottom left/110px 8px repeat-x, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='110'%3E%3Cpath transform='translate%288 0%29 scale%28-1 1%29 rotate%2890%29 translate%280 -8%29' d='M0 0.9 L4.1 3.3 L8.9 1.6 L11.7 3.6 L15.7 1.7 L19.7 2.1 L24.1 0.9 L26.7 4.4 L29.8 1.5 L34.2 3.2 L36.7 2.8 L40.7 1.1 L44.6 0.9 L47.6 0.8 L50.2 4.7 L53.4 4.8 L56.8 3.1 L61.4 3.4 L63.7 3.0 L67.6 1.2 L69.9 4.2 L73.4 1.3 L76.8 1.4 L81.2 2.6 L83.5 4.0 L85.8 1.6 L87.9 3.7 L90.2 2.7 L92.5 2.5 L96.5 2.8 L99.9 2.5 L103.2 3.0 L105.5 2.5 L108.2 4.2 L110.0 0.9 L110 8 L0 8 Z'/%3E%3C/svg%3E") top left/8px 110px repeat-y, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='110'%3E%3Cpath transform='rotate%2890%29 translate%280 -8%29' d='M0 1.5 L4.1 3.4 L8.6 1.2 L11.3 1.0 L14.0 3.6 L16.4 2.7 L19.0 1.7 L22.3 4.1 L26.1 0.5 L29.0 1.0 L33.6 4.0 L38.0 4.0 L42.2 4.6 L46.6 1.5 L51.1 2.5 L55.4 2.9 L58.7 2.0 L62.0 1.8 L64.3 4.0 L68.7 4.7 L72.8 2.8 L77.1 1.0 L81.1 2.4 L83.6 1.3 L87.2 1.5 L90.6 3.1 L93.8 1.0 L97.2 1.4 L99.9 1.3 L103.0 0.7 L107.0 4.6 L110.0 1.5 L110 8 L0 8 Z'/%3E%3C/svg%3E") top right/8px 110px repeat-y, linear-gradient(#000,#000) center/calc(100% - 12px) calc(100% - 12px) no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='8'%3E%3Cpath d='M0 2.4 L3.7 4.5 L7.1 2.6 L10.8 1.2 L14.4 3.2 L18.8 0.8 L21.7 0.8 L26.1 3.5 L28.2 4.7 L33.1 3.3 L37.0 1.1 L39.0 2.7 L41.2 1.2 L43.9 0.5 L47.3 2.3 L51.8 2.7 L55.7 2.6 L59.7 2.4 L62.6 4.8 L67.6 4.1 L71.7 1.8 L74.4 1.7 L76.6 3.8 L79.8 4.1 L82.9 4.6 L87.5 0.4 L90.1 4.4 L93.5 4.7 L96.7 0.7 L100.6 3.8 L103.4 0.8 L106.4 4.6 L110.0 2.4 L110 8 L0 8 Z'/%3E%3C/svg%3E") top left/110px 8px repeat-x, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='8'%3E%3Cpath transform='translate%280 8%29 scale%281 -1%29' d='M0 2.5 L4.0 3.3 L6.4 0.4 L9.5 1.6 L14.0 3.4 L17.8 2.9 L21.7 1.0 L25.1 1.1 L29.8 0.7 L34.2 0.7 L38.3 1.9 L41.5 4.1 L43.6 0.7 L48.3 2.6 L50.6 4.7 L55.4 0.9 L58.7 1.0 L61.6 3.1 L64.1 3.5 L66.3 1.2 L70.7 2.2 L74.0 3.0 L77.4 2.1 L79.5 3.6 L84.4 4.7 L88.4 2.0 L91.5 3.4 L95.5 0.9 L98.2 2.0 L101.7 4.0 L105.2 0.5 L109.7 2.3 L110.0 2.5 L110 8 L0 8 Z'/%3E%3C/svg%3E") bottom left/110px 8px repeat-x, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='110'%3E%3Cpath transform='translate%288 0%29 scale%28-1 1%29 rotate%2890%29 translate%280 -8%29' d='M0 0.9 L4.1 3.3 L8.9 1.6 L11.7 3.6 L15.7 1.7 L19.7 2.1 L24.1 0.9 L26.7 4.4 L29.8 1.5 L34.2 3.2 L36.7 2.8 L40.7 1.1 L44.6 0.9 L47.6 0.8 L50.2 4.7 L53.4 4.8 L56.8 3.1 L61.4 3.4 L63.7 3.0 L67.6 1.2 L69.9 4.2 L73.4 1.3 L76.8 1.4 L81.2 2.6 L83.5 4.0 L85.8 1.6 L87.9 3.7 L90.2 2.7 L92.5 2.5 L96.5 2.8 L99.9 2.5 L103.2 3.0 L105.5 2.5 L108.2 4.2 L110.0 0.9 L110 8 L0 8 Z'/%3E%3C/svg%3E") top left/8px 110px repeat-y, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='110'%3E%3Cpath transform='rotate%2890%29 translate%280 -8%29' d='M0 1.5 L4.1 3.4 L8.6 1.2 L11.3 1.0 L14.0 3.6 L16.4 2.7 L19.0 1.7 L22.3 4.1 L26.1 0.5 L29.0 1.0 L33.6 4.0 L38.0 4.0 L42.2 4.6 L46.6 1.5 L51.1 2.5 L55.4 2.9 L58.7 2.0 L62.0 1.8 L64.3 4.0 L68.7 4.7 L72.8 2.8 L77.1 1.0 L81.1 2.4 L83.6 1.3 L87.2 1.5 L90.6 3.1 L93.8 1.0 L97.2 1.4 L99.9 1.3 L103.0 0.7 L107.0 4.6 L110.0 1.5 L110 8 L0 8 Z'/%3E%3C/svg%3E") top right/8px 110px repeat-y, linear-gradient(#000,#000) center/calc(100% - 12px) calc(100% - 12px) no-repeat}
+}
+/* Gifts open from where they sit: while a sheet folds back into its gift, a copy of it does the moving */
+.fold-copy{position:fixed; inset:0; z-index:56; pointer-events:none}
+.fold-copy .backdrop{animation:none}
+.fold-box{position:fixed; display:flex; transform-origin:50% 50%}
+.fold-box > .sheet-wrap{display:block; width:100%}
+.fold-box .sheet{width:100%; height:100%; max-height:none; overflow:hidden; animation:none}
+.fold-copy *,.fold-copy *::before,.fold-copy *::after{animation-delay:-60s!important; transition:none!important}
+.sheet.grown{animation:none}
+/* Gentle tilt: the desk shifts a few pixels with the mouse or a tilted phone, nearer things more than farther ones */
+.stage,header,.garland{--tx:0; --ty:0}
+.item{--z:7; translate:calc(var(--tx) * var(--z) * 1px) calc(var(--ty) * var(--z) * 1px)}
+.item.env{--z:4}.item.box{--z:9}
+header{translate:calc(var(--tx) * 2px) calc(var(--ty) * 2px)}
+.garland{translate:calc(var(--tx) * -3px) calc(var(--ty) * -2px)}
+
 /* ---------- opened-gift stickers + next nudge ---------- */
 .item.seen::after{content:"✓"; position:absolute; top:2px; right:2px; width:24px; height:24px; border-radius:50%;
   background:var(--accent); color:#fff; font:600 13px/24px var(--sans); text-align:center; box-shadow:0 3px 8px rgba(80,45,20,.25); animation:pop .4s both}
@@ -745,7 +792,7 @@ body[data-season="winter"][data-winter-theme="candlelight"][data-daylight="morni
     <span class="float">
     <svg viewBox="0 0 240 160">
       <rect x="4" y="4" width="232" height="152" rx="6" fill="#e9d8b8"/>
-      <g class="flapwrap"><path class="flap" d="M4 6 Q4 4 7 4 H233 Q236 4 236 6 L124 94 Q120 97 116 94 Z" fill="#f3e6cd" stroke="#d6bf96" stroke-width="1.2"/></g>
+      <g class="flapwrap"><path class="flap" d="M4 6 Q4 4 7 4 H233 Q236 4 236 6 L124 94 Q120 97 116 94 Z" fill="#f3e6cd" stroke="#d6bf96" stroke-width="1.2"/><path class="liner" d="M13 4 H227 L122.5 85 Q120 87 117.5 85 Z" style="fill:url(#linerPlaid)" aria-hidden="true"/><defs><pattern id="linerPlaid" width="18" height="18" patternUnits="userSpaceOnUse"><rect width="18" height="18" style="fill:var(--liner-a)"/><rect y="6" width="18" height="5" style="fill:var(--liner-b)" opacity=".34"/><rect x="6" width="5" height="18" style="fill:var(--liner-b)" opacity=".34"/><path d="M0 15.5 H18 M15.5 0 V18" style="stroke:var(--liner-c)" stroke-width=".9" opacity=".7"/></pattern></defs></g>
       <g class="paper">
         <rect x="22" y="14" width="196" height="128" rx="3" fill="#fffdf7"/>
         <path d="M40 38 H180 M40 54 H200 M40 70 H170" stroke="#e5c9b5" stroke-width="2" stroke-linecap="round"/>
@@ -906,6 +953,14 @@ body[data-season="winter"][data-winter-theme="candlelight"][data-daylight="morni
         <path d="M-2 62 L80 20 L178 56 L96 104 Z" fill="#e8893d"/>
         <path d="M34 44 L42 40 L138 76 L130 80 Z" fill="#f2c75c"/>
         <path d="M84 24 L92 28 L48 84 L40 80 Z" fill="#f6d57a"/>
+        <g class="box-tag" aria-hidden="true">
+          <path d="M86 56 C80 70 74 86 68 101" fill="none" stroke="#8a6a44" stroke-width="1.3" stroke-linecap="round"/>
+          <g transform="translate(58 98) rotate(18) scale(1.3)">
+            <path d="M0 0 L11 -10 H62 Q65 -10 65 -7 V7 Q65 10 62 10 H11 Z" fill="#fff8ea" stroke="#c9a978" stroke-width="1"/>
+            <circle cx="8" cy="0" r="2.2" fill="#f1e2c6" stroke="#b8946a" stroke-width="1"/>
+            <text id="boxTag" x="37" y=".5" dominant-baseline="central" text-anchor="middle" font-family="Caveat, 'Segoe Print', cursive" font-size="12" fill="#6b4a2e">for you</text>
+          </g>
+        </g>
         <g transform="translate(88 50)">
           <ellipse cx="-14" cy="-8" rx="16" ry="9" fill="#f2c75c" stroke="#d29f37" stroke-width="2" transform="rotate(-25)"/>
           <ellipse cx="14" cy="-8" rx="16" ry="9" fill="#f2c75c" stroke="#d29f37" stroke-width="2" transform="rotate(25)"/>
@@ -953,9 +1008,11 @@ body[data-season="winter"][data-winter-theme="candlelight"][data-daylight="morni
 
 <div class="modal" id="modal" hidden>
   <div class="backdrop" data-close></div>
+  <div class="sheet-wrap">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
     <button class="close" data-close aria-label="Close">✕</button>
     <div id="sheetBody"></div>
+  </div>
   </div>
 </div>
 
@@ -2716,6 +2773,8 @@ function applyConfig() {
   $("#ticketStub").textContent = (C.ticket && C.ticket.stub) || "ADMIT ONE";
   $("#envTo").textContent = C.to ? `for ${C.to}` : "for you";
   fitEnvTo();
+  paintBoxTag();
+  syncRestLeaf();
   paintSeal();
   paintPostmark();
   applyDaylight();
@@ -3148,7 +3207,7 @@ const builders = {
 
 /* ---------- modal open/close ---------- */
 const modal = $("#modal"), sheet = $(".sheet", modal), body = $("#sheetBody");
-let current = null, lastFocus = null;
+let current = null, lastFocus = null, openFrom = null, openedFrom = null;
 let envOpening = false;
 let sheetHist = false; // a history entry was added for the open sheet, so the phone's Back gesture closes it
 let skipPop = 0; // pops we caused ourselves when a sheet closed some other way
@@ -3157,16 +3216,20 @@ function openSheet(kind) {
     lastFocus = document.activeElement;
     try { history.pushState({ sheet: 1 }, ""); sheetHist = true; } catch {}
   }
+  const from = modal.hidden ? openFrom : null; openFrom = null;
+  if (modal.hidden) openedFrom = from;
   current = kind;
   if (cleanup) { cleanup(); cleanup = null; }
   body.replaceChildren(builders[kind]());
   sheet.className = `sheet sheet-${kind}`;
   modal.hidden = false; sheet.scrollTop = 0;
+  growFrom(from);
   $(".close", modal).focus({ preventScroll: true });
   if (kind !== "letter") { seen.add(kind); updateProgress(); }
 }
 function closeSheet() {
   if (modal.hidden) return;
+  foldInto(openedFrom); openedFrom = null;
   modal.hidden = true; stopVoice(); if (cleanup) { cleanup(); cleanup = null; }
   if (current === "letter" && !unlocked) unlock();
   current = null; if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
@@ -3206,10 +3269,11 @@ $$(".stage .item").forEach((b) => b.addEventListener("click", () => {
   const kind = b.dataset.open;
   if (kind === "letter") {
     if (envOpening) return; // a second tap while the flap is lifting would open the letter twice
+    openFrom = env;
     if (env.classList.contains("open")) return openSheet("letter");
     env.classList.add("open"); envOpening = true;
-    setTimeout(() => flapWrap.append(flap), 280);
-    setTimeout(() => { envOpening = false; openSheet("letter"); }, reduced ? 50 : 1050);
+    setTimeout(() => flapWrap.prepend(flap), 280); // under the liner, so its pattern shows
+    setTimeout(() => { envOpening = false; openFrom = env; openSheet("letter"); }, reduced ? 50 : 1050);
     return;
   }
   if (!unlocked) {
@@ -3217,7 +3281,7 @@ $$(".stage .item").forEach((b) => b.addEventListener("click", () => {
     return toast("Open the letter first 💌");
   }
   if (kind === "finale") b.classList.add("opened");
-  openSheet(kind);
+  openFrom = b; openSheet(kind);
 }));
 
 /* ---------- falling leaves: three shapes, depth, gusts, and they drift away from your cursor ---------- */
@@ -3264,10 +3328,20 @@ function drawLeaf(cx, L) {
 function burst() {
   if (reduced) return;
   const b = $(".box").getBoundingClientRect(), ox = b.left + b.width / 2, oy = b.top + b.height / 2;
-  for (let i = 0; i < 80; i++) {
+  for (let i = 0; i < 64; i++) {
     const ang = rand(-Math.PI * 0.95, -Math.PI * 0.05), sp = rand(5, 13);
     bursts.push({ x: ox, y: oy, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, s: rand(14, 30), r: rand(0, 6.28), vr: rand(-0.2, 0.2), flip: rand(0, 6.28), shape: SHAPES[i % 3], c: COLORS[i % COLORS.length], a: 1, life: 0 });
+  }  // Confetti in the card's own colors joins the burst
+  const cs = getComputedStyle(document.body), col = (v, d) => cs.getPropertyValue(v).trim() || d;
+  const CONF = [col("--accent", "#c04a2e"), col("--accent-2", "#e08a3a"), col("--gold", "#e8b84e"), col("--accent", "#c04a2e")];
+  for (let i = 0; i < 64; i++) {
+    const ang = rand(-Math.PI * 0.9, -Math.PI * 0.1), sp = rand(6, 14);
+    bursts.push({ kind: "confetti", x: ox, y: oy, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, w: rand(6, 11), h: rand(3.5, 6), r: rand(0, 6.28), vr: rand(-0.25, 0.25), flip: rand(0, 6.28), ph: rand(0, 6.28), c: CONF[i % CONF.length], a: 1, life: 0 });
   }
+}
+function drawConfetti(L) {
+  bx.save(); bx.globalAlpha = L.a; bx.translate(L.x, L.y); bx.rotate(L.r); bx.scale(1, Math.cos(L.flip));
+  bx.fillStyle = L.c; bx.fillRect(-L.w / 2, -L.h / 2, L.w, L.h); bx.restore();
 }
 // Dusk theme: a few warm embers drift up, like a fireplace just out of view
 const embers = Array.from({ length: innerWidth < 720 ? 12 : 22 }, () => ({ x: rand(0, innerWidth), y: rand(0, innerHeight), r: rand(0.8, 2.4), vy: rand(0.2, 0.6), ph: rand(0, 6.28), tw: rand(0.02, 0.05) }));
@@ -3308,10 +3382,109 @@ let t = 0, K = 1, lastT = 0, painted = false;
     bx.clearRect(0, 0, innerWidth, innerHeight);
     bursts = bursts.filter((L) => L.y < innerHeight + 60 && L.a > 0.02);
     const damp = Math.pow(0.985, K);
-    for (const L of bursts) { L.vy += 0.18 * K; L.vx *= damp; L.vy *= damp; L.x += L.vx * K; L.y += L.vy * K; L.r += L.vr * K; L.flip += 0.08 * K; L.life += K; if (L.life > 90) L.a *= Math.pow(0.97, K); drawLeaf(bx, L); }
+    for (const L of bursts) {
+      if (L.kind === "confetti") { // paper flutters: more drag, a slower fall, and a side-to-side sway
+        const drag = Math.pow(0.965, K); L.vx *= drag; L.vy = Math.min(2.4, L.vy * drag + 0.14 * K);
+        L.x += (L.vx + Math.sin(L.life * 0.1 + L.ph) * 0.9) * K; L.y += L.vy * K; L.r += L.vr * 0.4 * K; L.flip += 0.16 * K; L.life += K;
+        if (L.life > 150) L.a *= Math.pow(0.97, K); drawConfetti(L); continue;
+      }
+      L.vy += 0.18 * K; L.vx *= damp; L.vy *= damp; L.x += L.vx * K; L.y += L.vy * K; L.r += L.vr * K; L.flip += 0.08 * K; L.life += K; if (L.life > 90) L.a *= Math.pow(0.97, K); drawLeaf(bx, L);
+    }
     painted = leaves.length > 0 || bursts.length > 0;
   }
   requestAnimationFrame(loop);
+})();
+
+/* ---------- little touches ---------- */
+// The gift box's tag reads the same name as the envelope; long names shrink to fit the tag
+function paintBoxTag() {
+  const t = $("#boxTag"); if (!t) return;
+  const full = String(C.to || "").trim(), first = full.split(/\s+/)[0];
+  t.removeAttribute("textLength"); t.removeAttribute("lengthAdjust");
+  const fit = (name) => {
+    t.textContent = name ? `for ${name}` : "for you";
+    t.setAttribute("font-size", "12");
+    let w = 0; try { w = t.getComputedTextLength(); } catch { return 12; }
+    return w > 47 ? (12 * 47) / w : 12;
+  };
+  // A small tag: a long name falls back to the first name, then shrinks, then squeezes
+  let fs = fit(full);
+  if (fs < 8 && first !== full) fs = fit(first);
+  t.setAttribute("font-size", Math.max(7, fs).toFixed(1));
+  if (fs < 7) { t.setAttribute("textLength", "47"); t.setAttribute("lengthAdjust", "spacingAndGlyphs"); }
+}
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => paintBoxTag());
+// One leaf drifts down and comes to rest on the envelope (not when leaves are turned off)
+function syncRestLeaf() {
+  const f = $(".env .float"); if (!f) return;
+  const have = $(".rest-leaf", f), want = C.leaves !== "off";
+  if (!want) { clearTimeout(syncRestLeaf.t); if (have) have.remove(); return; }
+  if (have || syncRestLeaf.t) return;
+  syncRestLeaf.t = setTimeout(() => {
+    const n = document.createElement("span");
+    n.className = reduced ? "rest-leaf still" : "rest-leaf"; n.setAttribute("aria-hidden", "true");
+    n.innerHTML = '<svg viewBox="0 0 100 100"><use href="#leaf" width="100" height="100" fill="#c0502b"/><path d="M50 16 V90 M50 42 L38 31 M50 42 L62 31 M50 60 L35 50 M50 60 L65 50" stroke="rgba(60,25,10,.3)" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>';
+    if (C.leaves !== "off" && !$(".rest-leaf", f)) f.append(n);
+  }, reduced ? 0 : 2200);
+}
+// Gifts open from where they sit: the sheet grows out of the gift that was tapped, and folds back into it on close
+function growFrom(src) {
+  if (reduced || !src || !sheet.animate) return;
+  const a = src.getBoundingClientRect(), b = sheet.getBoundingClientRect();
+  if (!a.width || !b.width) return;
+  const s = Math.max(0.1, Math.min(0.6, a.width / b.width, a.height / b.height));
+  const dx = a.left + a.width / 2 - (b.left + b.width / 2), dy = a.top + a.height / 2 - (b.top + b.height / 2);
+  sheet.classList.add("grown");
+  sheet.animate([{ transform: `translate(${dx}px,${dy}px) scale(${s})`, opacity: 0 }, { opacity: 1, offset: 0.28 }, { transform: "none", opacity: 1 }],
+    { duration: 520, easing: "cubic-bezier(.2,.85,.25,1)" });
+}
+function foldInto(dst) {
+  if (reduced || !dst || !document.body.animate || !dst.isConnected) return;
+  const a = dst.getBoundingClientRect(), b = sheet.getBoundingClientRect();
+  if (!a.width || !b.width) return;
+  const ghost = document.createElement("div"); ghost.className = "fold-copy"; ghost.setAttribute("aria-hidden", "true"); ghost.inert = true;
+  const back = $(".backdrop", modal).cloneNode(false), box = document.createElement("div"), wrap = sheet.parentNode.cloneNode(true);
+  for (const n of wrap.querySelectorAll("audio, video, iframe, canvas")) n.remove();
+  for (const n of [wrap, ...wrap.querySelectorAll("[id]")]) n.removeAttribute("id");
+  box.className = "fold-box"; Object.assign(box.style, { left: `${b.left}px`, top: `${b.top}px`, width: `${b.width}px`, height: `${b.height}px` });
+  box.append(wrap); ghost.append(back, box); document.body.append(ghost);
+  const copy = $(".sheet", wrap); if (copy) copy.scrollTop = sheet.scrollTop;
+  const s = Math.max(0.1, Math.min(0.6, a.width / b.width, a.height / b.height));
+  const dx = a.left + a.width / 2 - (b.left + b.width / 2), dy = a.top + a.height / 2 - (b.top + b.height / 2);
+  back.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, easing: "ease-out", fill: "forwards" });
+  box.animate([{ transform: "none", opacity: 1 }, { opacity: 1, offset: 0.55 }, { transform: `translate(${dx}px,${dy}px) scale(${s})`, opacity: 0 }],
+    { duration: 400, easing: "cubic-bezier(.5,0,.75,.4)", fill: "forwards" }).finished.catch(() => {}).then(() => ghost.remove());
+  setTimeout(() => ghost.remove(), 900); // in case the animation never reports back
+}
+// Gentle tilt: the mouse (or tilting a phone, where the browser shares that without asking) shifts the desk a few pixels
+(function tilt() {
+  if (reduced) return;
+  const els = () => [$("#stage"), $("header"), ...$$(".garland")].filter(Boolean);
+  let tx = 0, ty = 0, cx = 0, cy = 0, running = false, base = null;
+  const clamp = (v) => Math.max(-1, Math.min(1, v));
+  const step = () => {
+    if (!modal.hidden || document.body.classList.contains("editing")) { tx = ty = 0; }
+    cx += (tx - cx) * 0.08; cy += (ty - cy) * 0.08;
+    const done = Math.abs(tx - cx) < 0.002 && Math.abs(ty - cy) < 0.002;
+    if (done) { cx = tx; cy = ty; }
+    for (const e of els()) { e.style.setProperty("--tx", cx.toFixed(3)); e.style.setProperty("--ty", cy.toFixed(3)); }
+    running = !done; if (running) requestAnimationFrame(step);
+  };
+  const go = () => { if (!running) { running = true; requestAnimationFrame(step); } };
+  addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse" && e.pointerType !== "pen") return;
+    tx = clamp((e.clientX / innerWidth - 0.5) * 2); ty = clamp((e.clientY / innerHeight - 0.5) * 2); go();
+  }, { passive: true });
+  document.documentElement.addEventListener("mouseleave", () => { tx = ty = 0; go(); });
+  if (matchMedia("(hover: none)").matches) addEventListener("deviceorientation", (e) => {
+    if (e.beta == null || e.gamma == null) return;
+    const ang = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+    let x = e.gamma, y = e.beta;
+    if (ang === 90) { x = e.beta; y = -e.gamma; } else if (ang === -90 || ang === 270) { x = -e.beta; y = e.gamma; }
+    if (!base) base = { x, y };
+    base.x += (x - base.x) * 0.02; base.y += (y - base.y) * 0.02; // drifts back to center the way the phone is held
+    tx = clamp((x - base.x) / 14); ty = clamp((y - base.y) / 14); go();
+  }, { passive: true });
 })();
 
 /* ---------- share links: the whole card lives in the link's #c=… part ----------
