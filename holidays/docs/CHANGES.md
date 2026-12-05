@@ -4,7 +4,22 @@ A holiday card that opens in fall and turns into winter while the person reads i
 **Create → Customize → Send** desk as the [Thanksgiving card](../../thanksgiving/) and is private by default.
 For how to use it, see the [README](../README.md).
 
-## Update 9: Polish and Fixes (Current)
+## Update 10: Privacy and Safety (Current)
+
+- **Safer card links:** a web address in a card link can no longer step outside the picture or link it belongs to,
+  so a link someone tampered with can't run code on the page that opens it.
+- **Built-in names ignored:** a card link that names something like "constructor" as its icon or palette now finds
+  nothing and falls back to the default, instead of picking up the browser's own internals.
+- **Private photos from make_card.py:** photos the card maker builds into a card lose their hidden details, like
+  where they were taken and the camera, and keep only which way is up. The editor already did this.
+- **The editor says what private means:** the lock note now reads "Private by Design. Nothing uploads. Only people
+  you give the link or file to can open it."
+- **A hostile link test:** `tests/smoke.js` now opens each card from a link stuffed with markup and bad addresses,
+  opens every gift, and fails if anything runs.
+- **Privacy in the README:** a new section explains what stays on your device, what a link carries and who can open
+  a card.
+
+## Update 9: Polish and Fixes
 
 - **Photos in the sample:** the sample card's Photos gift now shows illustrated snapshots instead of an empty frame,
   so the desk looks finished before you add your own. Making a card still starts with no photos.
