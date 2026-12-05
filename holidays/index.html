@@ -2475,6 +2475,7 @@ body[data-season="fall"] .globe .gflakes circle{fill:#e0782f; stroke:none}
       <rect x="60" y="44" width="6" height="6" rx="1" transform="rotate(-20 63 47)" fill="#e8546f"/>` },
 
   };
+  Object.setPrototypeOf(ICONS, null); // so a card link naming "constructor" or "toString" finds nothing
 
   const CATEGORIES = ['Winter & Holidays', 'Sports', 'Food & Drink', 'Games', 'Music', 'Hobbies', 'Vibes', 'Thanksgiving'];
 
@@ -2512,6 +2513,7 @@ body[data-season="fall"] .globe .gflakes circle{fill:#e0782f; stroke:none}
     nordic:      { dark: true, name: 'Nordic Night', bg: '#1a2438', accent: '#7eb0e0', ink: '#e8eef8', sticker: '#2a3954', deco: '#33476a', tints: ['#2a3a58', '#35385a', '#253f55', '#3a3a55'] },
     dusk:      { dark: true, name: 'Dusk', bg: '#2a2038', accent: '#f2b46a', ink: '#faf0e4', sticker: '#3a2e52', deco: '#4a3e68', tints: ['#3a3260', '#4a3060', '#2e4060', '#483858'] },
   };
+  Object.setPrototypeOf(PALETTES, null); // so a card link naming "constructor" or "toString" finds nothing
   const ALIASES = { midnight: 'dusk' }; // older share links
 
   // [x, y, size, rotation] for each icon count. Index 0 is the spotlight spot where there is one.

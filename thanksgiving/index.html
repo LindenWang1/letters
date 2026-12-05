@@ -1944,6 +1944,7 @@ body[data-season="winter"][data-winter-theme="candlelight"][data-daylight="morni
       ${sparkle(84, 24, 5, '#f6c343')}` },
 
   };
+  Object.setPrototypeOf(ICONS, null); // so a card link naming "constructor" or "toString" finds nothing
 
   const CATEGORIES = ['Sports', 'Food & Drink', 'Games', 'Music', 'Hobbies', 'Vibes', 'Thanksgiving'];
 
@@ -1976,6 +1977,7 @@ body[data-season="winter"][data-winter-theme="candlelight"][data-daylight="morni
     lavender:  { name: 'Petal',     bg: '#f5eef9', accent: '#8a6bb8', ink: '#2e2440', sticker: '#fcf9fe', deco: '#dfd0ee', tints: ['#ebe0f6', '#fce6f0', '#e4eef8', '#f8f0dc'] },
     dusk:      { dark: true, name: 'Dusk', bg: '#2a2038', accent: '#f2b46a', ink: '#faf0e4', sticker: '#3a2e52', deco: '#4a3e68', tints: ['#3a3260', '#4a3060', '#2e4060', '#483858'] },
   };
+  Object.setPrototypeOf(PALETTES, null); // so a card link naming "constructor" or "toString" finds nothing
   const ALIASES = { midnight: 'dusk' }; // older share links
 
   // [x, y, size, rotation] for each icon count. Index 0 is the spotlight spot where there is one.
