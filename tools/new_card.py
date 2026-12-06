@@ -28,7 +28,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "holidays"
-SKIP = {"og.png", "preview.png", "media"}  # holiday-specific images: the new card gets its own
+SKIP = {"og.png", "preview.png", "thumb.webp", "media"}  # holiday-specific images: the new card gets its own
 
 
 def sub_once(text: str, pattern: str, repl: str, what: str) -> str:
@@ -106,7 +106,7 @@ holiday art) so you can build it up step by step.
 - [ ] Postmark wording (`postmarkInfo` in `index.html`) and the time-of-day light
 - [ ] Icons and starter covers for this occasion (`ICONS`, `CATEGORIES`, and `COVER_PRESETS`)
 - [ ] Wording in the editor (search `index.html` for "Holiday")
-- [ ] `og.png` (1200x630 link preview) and `preview.png` (README screenshot) in this folder
+- [ ] `og.png` (1200x630 link preview), `thumb.webp` (880x462 landing tile), and `preview.png` (README screenshot) in this folder
 - [ ] Add a tile on the landing page (see `docs/ADDING-A-CARD.md` at the top of the repo)
 
 ## Build a Card From JSON

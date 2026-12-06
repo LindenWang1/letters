@@ -121,7 +121,13 @@ window.CARD = {
   --hand:'Caveat', 'Bradley Hand', 'Segoe Print', cursive;
   --serif:'Playfair Display', Georgia, serif;
   --sans:'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
-  --light:#fff8ee; --glow:rgba(255,210,140,.42); --glow-2:rgba(232,140,80,.14); --pill:rgba(255,252,246,.82); --grain:.28;
+  --light:#fff8ee; --glow:rgba(255,210,140,.42); --glow-2:rgba(232,140,80,.14); --pill:rgba(255,252,246,.82); --hairline:rgba(58,44,37,.14); --grain:.28;
+}
+/* Rounded controls draw their edge as an inset ring instead of a border, so the corners stay clean.
+   Each one sets only its ring color (--ring), ring width (--ring-w) and outer shadow (--lift). */
+.music-toggle,.drink-opt,.thanks-pic,.thanks-picker,.gc,.create-bar a,.create-bar button,.ed-choice button,.ed-preset,.ed-send-card,.ed-send-card .btn.secondary,.btn.ghost,.cov-pill,.cov-chip,.cov-ib,.season-bar,.voice-memo,.footer-hint,.ed-privacy,.ed-pane > .ed-warn,.ticket-card{
+  --ring:var(--hairline); --ring-w:1px; --lift:0 0 #0000;
+  border:0; box-shadow:inset 0 0 0 var(--ring-w) var(--ring), var(--lift);
 }
 body[data-theme="cranberry"]{ --paper:#fbf0f2; --paper-2:#f5d6dc; --accent:#c0455c; --accent-2:#e07a8a; --glow:rgba(255,200,210,.42); --glow-2:rgba(192,69,92,.1); }
 body[data-theme="sage"]{ --paper:#f2f6ec; --paper-2:#dde8d0; --accent:#6a8f5e; --accent-2:#98b57a; --glow:rgba(220,240,180,.4); --glow-2:rgba(106,143,94,.1); }
@@ -170,7 +176,7 @@ body::before{ /* paper grain */
 #burst{position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:60}
 
 header{position:relative; z-index:3; text-align:center; padding:clamp(22px,4.5vh,52px) 20px 4px}
-header h1{font-family:var(--serif); font-weight:500; font-size:clamp(1.8rem,4.6vw,3rem); margin:0; letter-spacing:-.01em}
+header h1{font-family:var(--serif); font-weight:500; font-size:clamp(1.8rem,4.6vw,3rem); margin:0}
 header h1 em{font-style:italic; color:var(--accent)}
 header p{font-family:var(--hand); font-size:clamp(1.25rem,2.6vw,1.6rem); color:var(--muted); color:color-mix(in srgb, var(--muted) 72%, var(--ink)); margin:.3em 0 0; text-wrap:balance}
 
@@ -248,15 +254,15 @@ header p{font-family:var(--hand); font-size:clamp(1.25rem,2.6vw,1.6rem); color:v
 .box .lid{transition:transform .6s cubic-bezier(.3,1.4,.4,1)}
 .box:hover .lid,.box.opened .lid{transform:translate(-8px,-14px) rotate(-5deg)}
 
-.footer-hint{display:inline-block; margin-top:16px; font-family:var(--sans); font-size:.78rem; letter-spacing:.12em; text-transform:uppercase;
-  color:var(--accent); background:var(--pill); border:1px solid color-mix(in srgb, var(--accent) 25%, transparent); padding:7px 15px; border-radius:99px}
+.footer-hint{display:inline-block; margin-top:16px; font-family:var(--sans); font-size:.875rem;
+  color:var(--accent); background:var(--pill); --ring:color-mix(in srgb, var(--accent) 25%, transparent); padding:8px 16px; border-radius:99px}
 
 .music-toggle{position:fixed; top:14px; right:calc(14px + env(safe-area-inset-right, 0px)); z-index:50; width:46px; height:46px; border-radius:50%;
-  border:1px solid rgba(58,44,37,.15); background:rgba(255,250,242,.85); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
-  cursor:pointer; display:grid; place-items:center; box-shadow:0 4px 14px rgba(80,45,20,.12); color:#3a2c25}
+  background:rgba(255,250,242,.85); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+  cursor:pointer; display:grid; place-items:center; --lift:0 4px 14px rgba(80,45,20,.12); color:#3a2c25}
 .music-toggle svg{width:22px; height:22px}
-.music-toggle.on{background:var(--accent); color:#fff; border-color:transparent}
-.music-toggle.on::after{content:""; position:absolute; inset:-5px; border-radius:50%; border:2px solid var(--accent); opacity:.4; animation:ring 1.8s ease-out infinite}
+.music-toggle.on{background:var(--accent); color:#fff; --ring:transparent}
+.music-toggle.on::after{content:""; position:absolute; inset:-3px; border-radius:50%; box-shadow:0 0 0 2px var(--accent); opacity:.4; animation:ring 1.8s ease-out infinite}
 @keyframes ring{from{transform:scale(.9); opacity:.5}to{transform:scale(1.3); opacity:0}}
 
 .toast{position:fixed; left:50%; top:auto; bottom:max(28px, calc(env(safe-area-inset-bottom) + 18px)); transform:translate(-50%,12px); opacity:0; z-index:70; white-space:nowrap;
@@ -291,18 +297,18 @@ header p{font-family:var(--hand); font-size:clamp(1.25rem,2.6vw,1.6rem); color:v
 .sheet .art-photo{display:block; width:min(260px,100%); max-height:44vh; object-fit:cover; margin:0 auto 18px; border-radius:16px; box-shadow:0 12px 26px rgba(60,35,15,.18)}
 .gratitude-list svg.g-icon{flex:0 0 30px; width:30px; margin:2px 0 0}
 .drink-row{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:6px}
-.drink-opt{display:flex; flex-direction:column; align-items:center; gap:2px; padding:8px 4px 6px; border:1.5px solid rgba(58,44,37,.12); border-radius:12px; background:#fff; cursor:pointer; color:var(--ink)}
+.drink-opt{display:flex; flex-direction:column; align-items:center; gap:2px; padding:9.5px 5.5px 7.5px; --ring-w:1.5px; border-radius:12px; background:#fff; cursor:pointer; color:var(--ink)}
 .drink-opt svg{width:44px; height:54px}
 .drink-opt small{font:500 .72rem var(--sans)}
-.drink-opt:hover{border-color:var(--accent)}
-.drink-opt.on{border-color:var(--accent); background:color-mix(in srgb, var(--accent) 10%, #fff)}
+.drink-opt:hover{--ring:var(--accent)}
+.drink-opt.on{--ring:var(--accent); background:color-mix(in srgb, var(--accent) 10%, #fff)}
 .thanks-list{display:flex; flex-direction:column; gap:6px; margin-top:6px}
 .thanks-row{display:flex; gap:6px; align-items:center}
 .thanks-row input{flex:1; min-width:0}
-.thanks-pic{flex:0 0 38px; height:38px; border:1.5px solid rgba(58,44,37,.14); border-radius:10px; background:#fff; cursor:pointer; display:grid; place-items:center; padding:4px}
+.thanks-pic{flex:0 0 38px; height:38px; --ring-w:1.5px; border-radius:10px; background:#fff; cursor:pointer; display:grid; place-items:center; padding:5.5px}
 .thanks-pic svg{width:24px; height:24px}
-.thanks-pic:hover,.thanks-pic.on{border-color:var(--accent)}
-.thanks-picker{margin:6px 0 4px 44px; padding:8px; border:1px solid rgba(58,44,37,.12); border-radius:10px; background:#fffdf9}
+.thanks-pic:hover,.thanks-pic.on{--ring:var(--accent)}
+.thanks-picker{margin:6px 0 4px 44px; padding:9px; border-radius:10px; background:#fffdf9}
 .thanks-add{align-self:flex-start; margin-top:2px}
 
 .sheet-letter .body{background:repeating-linear-gradient(transparent 0 35px, rgba(181,69,42,.16) 35px 36px, transparent 36px 38px); font-family:var(--hand); font-size:clamp(1.45rem,3.6vw,1.75rem); line-height:38px; white-space:pre-line; padding-top:8px}
@@ -318,12 +324,12 @@ header p{font-family:var(--hand); font-size:clamp(1.25rem,2.6vw,1.6rem); color:v
 .gratitude-list li:last-child{border:0}
 .gratitude-list svg{flex:0 0 22px; width:22px; margin:6px 4px 0}
 
-.ticket-card{border:2px solid #b89a64; background:#f3e6c6; border-radius:8px; padding:22px; position:relative; text-align:center}
-.ticket-card::before,.ticket-card::after{content:""; position:absolute; top:50%; width:22px; height:22px; border-radius:50%; background:var(--sheet); border:2px solid #b89a64; transform:translateY(-50%)}
+.ticket-card{--ring:#b89a64; --ring-w:2px; background:#f3e6c6; border-radius:8px; padding:24px; position:relative; text-align:center}
+.ticket-card::before,.ticket-card::after{content:""; position:absolute; top:50%; width:22px; height:22px; border-radius:50%; background:var(--sheet); box-shadow:inset 0 0 0 2px #b89a64; transform:translateY(-50%)}
 .ticket-card::before{left:-12px; clip-path:inset(0 0 0 50%)}.ticket-card::after{right:-12px; clip-path:inset(0 50% 0 0)}
 .ticket-card .stub{font-family:var(--serif); font-weight:700; letter-spacing:.25em; font-size:.8rem; color:#7a5c2c}
 .ticket-card .row{display:flex; justify-content:space-between; gap:12px; border-top:1px dashed #b89a64; padding-top:10px; margin-top:12px; font-size:.92rem; text-align:left}
-.ticket-card .row b{display:block; font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; color:#7a5c2c}
+.ticket-card .row b{display:block; font-size:.75rem; color:#7a5c2c}
 
 .gallery{position:relative}
 .album{display:grid; padding:14px 10px 6px; cursor:pointer; -webkit-tap-highlight-color:transparent}
@@ -345,15 +351,15 @@ header p{font-family:var(--hand); font-size:clamp(1.25rem,2.6vw,1.6rem); color:v
 .gallery .nav button{border:0; background:rgba(58,44,37,.08); width:36px; height:36px; border-radius:50%; cursor:pointer; font-size:1rem; color:var(--ink)}
 .dots{display:flex; gap:6px}.dots i{width:7px; height:7px; border-radius:50%; background:rgba(58,44,37,.2)}.dots i.on{background:var(--accent)}
 
-.gc{border-radius:16px; overflow:hidden; background:#fff; box-shadow:0 12px 30px rgba(60,35,15,.16); border:1px solid rgba(58,44,37,.08)}
+.gc{border-radius:16px; overflow:hidden; background:#fff; --lift:0 12px 30px rgba(60,35,15,.16); --ring:rgba(58,44,37,.08)}
 .gc .pic{aspect-ratio:16/9; background:#f6dcb0}
 .gc .pic img,.gc .pic svg{width:100%; height:100%; object-fit:cover; display:block}
 .gc .meta{display:flex; justify-content:space-between; align-items:center; padding:12px 18px}
-.gc .meta small{letter-spacing:.2em; font-size:.68rem; font-weight:600; color:var(--muted); color:color-mix(in srgb, var(--muted) 72%, var(--ink)); text-transform:uppercase}
+.gc .meta small{font-size:.75rem; font-weight:600; color:var(--muted); color:color-mix(in srgb, var(--muted) 72%, var(--ink))}
 .gc .meta span{font-family:var(--serif); font-size:1.7rem}
-.code{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:16px; background:rgba(58,44,37,.05); border:1px dashed rgba(58,44,37,.25); border-radius:10px; padding:10px 14px; font-family:ui-monospace,Menlo,monospace; font-size:1rem}
+.code{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:16px; background:rgba(58,44,37,.05); border:1px dashed rgba(58,44,37,.25); padding:10px 14px; font-family:ui-monospace,Menlo,monospace; font-size:1rem}
 .btn{display:inline-flex; align-items:center; justify-content:center; gap:6px; border:0; border-radius:99px; padding:10px 20px; font:600 .95rem var(--sans); cursor:pointer; text-decoration:none; background:var(--accent); background:color-mix(in srgb, var(--accent) 72%, #1a1008); color:#fff}
-.btn.ghost{background:transparent; color:var(--accent); color:color-mix(in srgb, var(--accent) 72%, #1a1008); border:1.5px solid currentColor; padding:6px 14px; font-size:.85rem}
+.btn.ghost{background:transparent; color:var(--accent); color:color-mix(in srgb, var(--accent) 72%, #1a1008); --ring:currentColor; --ring-w:1.5px; padding:7.5px 15.5px; font-size:.85rem}
 .actions{display:flex; justify-content:center; gap:10px; margin-top:18px}
 
 .player{background:linear-gradient(160deg,#eceef1,#cfd3d8); border-radius:22px; padding:18px; max-width:300px; margin:0 auto; box-shadow:0 10px 24px rgba(0,0,0,.12)}
@@ -388,7 +394,7 @@ header p{font-family:var(--hand); font-size:clamp(1.25rem,2.6vw,1.6rem); color:v
       "box      box";}
   .env{width:min(78vw,300px); align-self:center}
   .cider{width:30vw}.bag{width:32vw}.music{width:31vw}.ticket{width:40vw}.photos{width:36vw}.giftcard{width:40vw}.box{width:min(62vw,250px)}
-  .item .tag{opacity:.85; white-space:normal; width:100%; text-align:center; font-size:1.02rem; line-height:1.1; bottom:-16px}
+  .item .tag{opacity:.85; white-space:normal; text-wrap:balance; width:100%; text-align:center; font-size:1.02rem; line-height:1.1; bottom:-16px}
   .item{padding-bottom:14px}
 }
 @media (prefers-reduced-motion:reduce){
@@ -479,13 +485,13 @@ body[data-season="winter"] .rest-leaf{opacity:0; transition:opacity 1.2s}
   max-width:calc(100vw - 80px);
 }
 .create-bar a,.create-bar button{
-  display:inline-flex; align-items:center; gap:6px; border-radius:99px; padding:10px 16px; font:600 .84rem var(--sans); min-height:40px;
-  text-decoration:none; border:1px solid rgba(58,44,37,.15); background:rgba(255,250,242,.88); color:var(--ink);
-  backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); box-shadow:0 4px 14px rgba(80,45,20,.1); cursor:pointer;
+  display:inline-flex; align-items:center; gap:6px; border-radius:99px; padding:11px 17px; font:600 .84rem var(--sans); min-height:40px;
+  text-decoration:none; background:rgba(255,250,242,.88); color:var(--ink);
+  backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); --lift:0 4px 14px rgba(80,45,20,.1); cursor:pointer;
 }
-.create-bar .primary{background:var(--accent); color:#fff; border-color:transparent}
+.create-bar .primary{background:var(--accent); color:#fff; --ring:transparent}
 /* Dusk's ink is cream, so the light pills need dark text (and the pale orange accent needs dark text too) */
-body[data-theme="dusk"]:not([data-season="winter"]) .create-bar a,body[data-theme="dusk"]:not([data-season="winter"]) .create-bar button{background:rgba(255,250,242,.92); color:#2a1f2c; border-color:rgba(255,255,255,.25)}
+body[data-theme="dusk"]:not([data-season="winter"]) .create-bar a,body[data-theme="dusk"]:not([data-season="winter"]) .create-bar button{background:rgba(255,250,242,.92); color:#2a1f2c; --ring:rgba(255,255,255,.25)}
 body[data-theme="dusk"]:not([data-season="winter"]) .create-bar .primary{background:var(--accent); color:#2a1f2c}
 .create-bar a:hover,.create-bar button:hover{transform:translateY(-1px)}
 .create-bar a:focus-visible,.create-bar button:focus-visible{outline:2px dashed var(--accent); outline-offset:3px}
@@ -494,7 +500,7 @@ body[data-season="winter"][data-winter-theme="nordic"] .create-bar a,
 body[data-season="winter"][data-winter-theme="nordic"] .create-bar button,
 body[data-season="winter"][data-winter-theme="candlelight"] .create-bar a,
 body[data-season="winter"][data-winter-theme="candlelight"] .create-bar button{
-  background:rgba(255,250,242,.92); color:#2a3344; border-color:rgba(255,255,255,.25);
+  background:rgba(255,250,242,.92); color:#2a3344; --ring:rgba(255,255,255,.25);
 }
 body[data-season="winter"][data-winter-theme="nordic"] .create-bar .primary,
 body[data-season="winter"][data-winter-theme="candlelight"] .create-bar .primary{
@@ -533,16 +539,18 @@ body.editing:not(.ed-collapsed) .toast{left:calc((100% - var(--ed-w)) / 2)} /* c
 .ed-steps{display:flex; gap:4px; margin:14px 0 0}
 .ed-step{
   flex:1 1 0; min-width:0; border:0; background:transparent; padding:6px 4px; cursor:pointer; color:var(--muted); color:color-mix(in srgb, var(--muted) 72%, var(--ink));
-  font:600 .72rem/1.2 var(--sans); letter-spacing:.02em; text-transform:none; border-bottom:2px solid rgba(58,44,37,.12);
+  font:600 .75rem/1.2 var(--sans); border-bottom:2px solid rgba(58,44,37,.12);
   text-align:center;
 }
 .ed-step[aria-current="step"]{color:var(--accent); border-bottom-color:var(--accent)}
 .ed-step:disabled{opacity:.4; cursor:not-allowed}
 .ed-step:focus-visible{outline:2px dashed var(--accent); outline-offset:2px; border-radius:4px}
-.ed-step .n{display:block; font-family:var(--serif); font-size:1.05rem; font-weight:500; letter-spacing:0; text-transform:none; margin-bottom:2px}
-.ed-privacy{display:flex; align-items:flex-start; gap:8px; margin-top:10px; padding:9px 11px; border-radius:10px;
-  background:color-mix(in srgb, var(--accent) 7%, transparent); border:1px solid color-mix(in srgb, var(--accent) 18%, transparent); font-size:.74rem; color:var(--ink); line-height:1.4}
+.ed-step .n{display:block; font-family:var(--serif); font-size:1.05rem; font-weight:500; margin-bottom:2px}
+.ed-privacy{display:flex; align-items:flex-start; gap:8px; margin-top:10px; padding:10px 12px; border-radius:10px;
+  background:color-mix(in srgb, var(--accent) 7%, transparent); --ring:color-mix(in srgb, var(--accent) 18%, transparent); font-size:.74rem; color:var(--ink); line-height:1.4}
 .ed-privacy b{font-weight:600}
+.ed-privacy .ui-icon{margin-top:1px; color:var(--accent)}
+.ui-icon{width:1.15em; height:1.15em; flex:none; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round}
 .ed-privacy[hidden]{display:none}
 .ed-nav{display:flex; gap:8px; flex-wrap:wrap; padding:12px 18px; border-top:1px solid rgba(58,44,37,.1); flex:0 0 auto; background:#fffaf2}
 .ed-nav .btn{padding:9px 16px; font-size:.88rem}
@@ -558,7 +566,7 @@ body.editing:not(.ed-collapsed) .toast{left:calc((100% - var(--ed-w)) / 2)} /* c
   .ed-steps{margin-top:6px}
   .ed-step{padding:3px 2px}
   .ed-step .n{display:inline; margin:0 3px 0 0; font-size:.9rem}
-  .ed-privacy{margin-top:6px; padding:6px 9px}
+  .ed-privacy{margin-top:6px; padding:7px 10px}
   .ed-nav{padding:8px 12px calc(8px + env(safe-area-inset-bottom, 0px)); gap:4px; justify-content:space-between}
   .ed-nav .spacer{display:none}
   .ed-nav .btn{flex:0 1 auto; padding:7px 8px; font-size:.8rem}
@@ -568,30 +576,28 @@ body.editing:not(.ed-collapsed) .toast{left:calc((100% - var(--ed-w)) / 2)} /* c
 .ed-pane .ed-intro{color:var(--muted); color:color-mix(in srgb, var(--muted) 72%, var(--ink)); font-size:.86rem; margin:0 0 14px}
 .ed-choice{display:grid; gap:10px; margin:12px 0 18px}
 .ed-choice button{
-  text-align:left; border:1.5px solid rgba(58,44,37,.14); background:#fff; border-radius:14px; padding:14px 14px 14px 16px;
-  cursor:pointer; color:var(--ink); font:inherit; transition:border-color .2s, transform .2s, box-shadow .2s;
-}
-.ed-choice button:hover,.ed-choice button:focus-visible{border-color:var(--accent); transform:translateY(-1px); box-shadow:0 8px 18px rgba(60,35,15,.1)}
+  text-align:left; --ring-w:1.5px; background:#fff; border-radius:14px; padding:15.5px 15.5px 15.5px 17.5px;
+  cursor:pointer; color:var(--ink); font:inherit; transition:box-shadow .2s, transform .2s}
+.ed-choice button:hover,.ed-choice button:focus-visible{--ring:var(--accent); transform:translateY(-1px); --lift:0 8px 18px rgba(60,35,15,.1)}
 .ed-choice button:focus-visible{outline:2px dashed var(--accent); outline-offset:2px}
 .ed-choice strong{display:block; font-family:var(--serif); font-weight:500; font-size:1.1rem; margin-bottom:2px}
 .ed-choice span{display:block; color:var(--muted); color:color-mix(in srgb, var(--muted) 72%, var(--ink)); font-size:.82rem; line-height:1.35}
 .ed-presets{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:10px 0 14px}
-.ed-preset{border:1.5px solid rgba(58,44,37,.12); background:#fff; border-radius:12px; padding:8px; cursor:pointer; color:var(--ink); font:inherit; text-align:center}
-.ed-preset:hover,.ed-preset.on{border-color:var(--accent); background:color-mix(in srgb, var(--accent) 10%, #fff)}
+.ed-preset{--ring-w:1.5px; background:#fff; border-radius:12px; padding:9.5px; cursor:pointer; color:var(--ink); font:inherit; text-align:center}
+.ed-preset:hover,.ed-preset.on{--ring:var(--accent); background:color-mix(in srgb, var(--accent) 10%, #fff)}
 .ed-preset svg{display:block; width:100%; height:auto; border-radius:8px; margin-bottom:6px}
 .ed-preset b{display:block; font-size:.78rem; font-weight:600}
 .ed-send{display:grid; gap:12px; margin-top:8px}
 .ed-send-card{
-  border:1.5px solid rgba(58,44,37,.12); background:#fff; border-radius:16px; padding:16px;
+  --ring-w:1.5px; background:#fff; border-radius:16px; padding:17.5px;
   animation:rise .45s cubic-bezier(.2,.9,.25,1.15) both;
-  transition:border-color .2s, box-shadow .2s;
-}
-.ed-send-card:hover{border-color:color-mix(in srgb, var(--accent) 40%, transparent); box-shadow:0 8px 20px rgba(60,35,15,.08)}
+  transition:box-shadow .2s}
+.ed-send-card:hover{--ring:color-mix(in srgb, var(--accent) 40%, transparent); --lift:0 8px 20px rgba(60,35,15,.08)}
 .ed-send-card:nth-child(2){animation-delay:.08s}
 .ed-send-card h4{font-family:var(--serif); font-weight:500; margin:0 0 4px; font-size:1.15rem}
 .ed-send-card p{margin:0 0 12px; color:var(--muted); color:color-mix(in srgb, var(--muted) 72%, var(--ink)); font-size:.84rem; line-height:1.4}
 .ed-send-card .btn{width:100%}
-.ed-send-card .btn.secondary{background:transparent; color:var(--accent); color:color-mix(in srgb, var(--accent) 72%, #1a1008); border:1.5px solid currentColor}
+.ed-send-card .btn.secondary{background:transparent; color:var(--accent); color:color-mix(in srgb, var(--accent) 72%, #1a1008); --ring:currentColor; --ring-w:1.5px}
 .ed-checklist{list-style:none; padding:0; margin:0 0 8px; font-size:.82rem; color:var(--ink)}
 .ed-checklist li{padding:4px 0 4px 22px; position:relative}
 .ed-checklist li::before{content:"✓"; position:absolute; left:0; color:var(--accent); font-weight:700}
@@ -611,7 +617,7 @@ body.editing:not(.ed-collapsed) .toast{left:calc((100% - var(--ed-w)) / 2)} /* c
 .ed-toggle{display:flex; align-items:center; gap:8px; font-size:.82rem; color:var(--ink); margin-top:8px}
 .ed-toggle input{accent-color:var(--accent); width:16px; height:16px}
 .ed-off .ed-fields{opacity:.45; pointer-events:none}
-.ed-off-badge{margin-left:auto; padding:2px 9px; border-radius:999px; background:rgba(58,44,37,.08); font-size:.68rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); color:color-mix(in srgb, var(--muted) 72%, var(--ink))}
+.ed-off-badge{margin-left:auto; padding:2px 9px; border-radius:999px; background:rgba(58,44,37,.08); font-size:.75rem; color:var(--muted); color:color-mix(in srgb, var(--muted) 72%, var(--ink))}
 details:not(.ed-off) > summary .ed-off-badge{display:none} /* the gift list shows which gifts are off without opening each one */
 .ed-note{font-size:.75rem; color:var(--muted); color:color-mix(in srgb, var(--muted) 72%, var(--ink)); margin-top:6px}
 .ph-row{display:flex; gap:8px; align-items:center; margin-top:8px}
@@ -622,7 +628,7 @@ details:not(.ed-off) > summary .ed-off-badge{display:none} /* the gift list show
 .file-btn{display:inline-flex; margin-top:8px}
 .ed-link input{width:100%; margin-top:10px; padding:7px 9px; border:1px solid rgba(58,44,37,.18); border-radius:8px; font:12px ui-monospace,Menlo,monospace; color:var(--ink); background:#fff}
 .ed-warn{color:#9b2335}
-.ed-pane > .ed-warn{margin:0 0 10px; padding:8px 11px; border-radius:10px; background:#9b23350d; border:1px solid #9b233529} /* Send-step warnings read as a callout, apart from the checklist */
+.ed-pane > .ed-warn{margin:0 0 10px; padding:9px 12px; border-radius:10px; background:#9b23350d; --ring:#9b233529} /* Send-step warnings read as a callout, apart from the checklist */
 .file-btn input{display:none}
 .ed-fab{position:fixed; right:calc(16px + env(safe-area-inset-right, 0px)); bottom:calc(16px + env(safe-area-inset-bottom, 0px)); z-index:57; display:none; gap:8px; flex-wrap:wrap; justify-content:flex-end}
 .ed-collapsed .ed-fab{display:inline-flex}
@@ -635,7 +641,7 @@ details:not(.ed-off) > summary .ed-off-badge{display:none} /* the gift list show
   body.editing:not(.ed-collapsed) .modal{right:0; bottom:calc(62 * var(--svh))}
   body.editing:not(.ed-collapsed) .toast{left:50%; bottom:calc(62 * var(--svh) + 14px)} /* above the editor sheet, clear of its buttons */
   body.editing.ed-collapsed .toast{bottom:calc(74px + env(safe-area-inset-bottom, 0px))} /* above the Edit Card button */
-  .editor{top:auto; left:0; width:auto; height:calc(62 * var(--svh)); border-left:0; border-top:1px solid rgba(58,44,37,.12); border-radius:18px 18px 0 0}
+  .editor{top:auto; left:0; width:auto; height:calc(62 * var(--svh)); border-left:0; box-shadow:inset 0 1px 0 var(--hairline), 0 -12px 40px rgba(60,35,15,.12); border-radius:18px 18px 0 0}
   .ed-collapsed .editor{transform:translateY(100%)}
   .ed-presets{grid-template-columns:1fr 1fr}
   .ed-head{padding:12px 16px 8px}
@@ -644,7 +650,7 @@ details:not(.ed-off) > summary .ed-off-badge{display:none} /* the gift list show
   .ed-steps{margin-top:8px}
   .ed-step{padding:4px 2px}
   .ed-step .n{display:inline; margin:0 3px 0 0; font-size:.9rem}
-  .ed-privacy{margin-top:8px; padding:7px 9px}
+  .ed-privacy{margin-top:8px; padding:8px 10px}
   .ed-nav{padding:10px 14px calc(10px + env(safe-area-inset-bottom, 0px)); gap:6px} /* clear of the iPhone's home bar */
   .ed-nav .btn{padding:8px 13px}
   /* Full-width row instead of left:50% + translateX: the softIn animation's fill would wipe the transform and push the bar off-center */
@@ -668,19 +674,19 @@ details:not(.ed-off) > summary .ed-off-badge{display:none} /* the gift list show
 .cover-again{display:block; margin:18px auto 0}
 .cov-prev svg{display:block; width:min(220px,100%); height:auto; margin:10px auto 6px; border-radius:10px; box-shadow:0 8px 20px rgba(60,35,15,.18)}
 .cov-pills{display:flex; flex-wrap:wrap; gap:6px; margin:8px 0}
-.cov-pill{border:1px solid rgba(58,44,37,.16); background:#fff; border-radius:99px; padding:5px 10px; font:500 .72rem var(--sans); cursor:pointer; color:var(--muted); color:color-mix(in srgb, var(--muted) 72%, var(--ink))}
-.cov-pill[aria-pressed=true]{background:var(--ink); color:#fff; border-color:var(--ink)}
+.cov-pill{background:#fff; border-radius:99px; padding:6px 11px; font:500 .72rem var(--sans); cursor:pointer; color:var(--muted); color:color-mix(in srgb, var(--muted) 72%, var(--ink))}
+.cov-pill[aria-pressed=true]{background:var(--ink); color:#fff; --ring:var(--ink)}
 .cov-chosen{display:flex; flex-wrap:wrap; gap:6px; margin:8px 0}
-.cov-chip{display:inline-flex; align-items:center; gap:4px; border:1px solid rgba(58,44,37,.18); background:#fff; border-radius:99px; padding:2px 9px 2px 3px; font:500 .75rem var(--sans); cursor:pointer; color:var(--ink)}
-.cov-chip:first-child{border-color:var(--accent); background:color-mix(in srgb, var(--accent) 10%, #fff)}
+.cov-chip{display:inline-flex; align-items:center; gap:4px; background:#fff; border-radius:99px; padding:3px 10px 3px 4px; font:500 .75rem var(--sans); cursor:pointer; color:var(--ink)}
+.cov-chip:first-child{--ring:var(--accent); background:color-mix(in srgb, var(--accent) 10%, #fff)}
 .cov-chip svg{width:22px; height:22px}
 .cov-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(64px,1fr)); gap:6px; max-height:320px; overflow:auto; margin-top:8px; padding:2px}
 .cov-cat{grid-column:1/-1; font-size:.72rem; font-weight:600; color:var(--muted); color:color-mix(in srgb, var(--muted) 72%, var(--ink)); margin-top:6px}
-.cov-ib{display:flex; flex-direction:column; align-items:center; gap:1px; border:1.5px solid rgba(58,44,37,.12); background:#fff; border-radius:10px; padding:5px 2px; cursor:pointer; color:var(--ink)}
-.cov-ib:hover{border-color:var(--accent)}
+.cov-ib{display:flex; flex-direction:column; align-items:center; gap:1px; --ring-w:1.5px; background:#fff; border-radius:10px; padding:6.5px 3.5px; cursor:pointer; color:var(--ink)}
+.cov-ib:hover{--ring:var(--accent)}
 .cov-ib svg{width:36px; height:36px}
 .cov-ib small{font-size:.62rem; line-height:1.15; text-align:center}
-.cov-ib.on{border-color:var(--accent); background:color-mix(in srgb, var(--accent) 10%, #fff)}
+.cov-ib.on{--ring:var(--accent); background:color-mix(in srgb, var(--accent) 10%, #fff)}
 .cov-ib:disabled{opacity:.35; cursor:not-allowed}
 
 /* ===== Season system: fall → winter morph ===== */
@@ -781,8 +787,8 @@ body.season-morphing .snow-ground{transition-duration: .85s}
 .season-bar{
   position:fixed; z-index:51; top:max(62px, calc(env(safe-area-inset-top) + 52px)); left:calc(14px + env(safe-area-inset-left, 0px));
   display:flex; gap:6px; align-items:center;
-  padding:6px 8px; border-radius:999px; background:var(--pill); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
-  border:1px solid rgba(58,44,37,.12); box-shadow:0 8px 24px rgba(40,30,20,.12);
+  padding:7px 9px; border-radius:999px; background:var(--pill); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  --lift:0 8px 24px rgba(40,30,20,.12);
   font-family:var(--sans); font-size:.78rem;
   max-width:calc(100vw - 90px);
 }
@@ -799,7 +805,7 @@ body.personal-card .season-bar{
   body.has-card-link .season-bar,
   body.personal-card .season-bar{
     top:max(14px, env(safe-area-inset-top)); left:12px; bottom:auto; transform:none;
-    padding:3px; font-size:.74rem; gap:2px;
+    padding:4px; font-size:.74rem; gap:2px;
   }
   .season-bar button{padding:6px 10px}
   .season-bar .season-label{display:none}
@@ -905,8 +911,8 @@ body[data-season="winter"] .winter-sparkle{opacity:.7}
 .letter-foot{display:flex; align-items:flex-end; justify-content:space-between; gap:14px; margin-top:4px}
 .letter-foot .sign-col{flex:1; min-width:0}
 /* Voice note: a little memo by the sign-off */
-.voice-memo{display:flex; align-items:center; gap:10px; margin:0 0 12px auto; width:min(320px,100%); padding:8px 12px 8px 8px; border-radius:999px;
-  background:linear-gradient(180deg,#fffdf9,#f6efe3); color:var(--ink,#3a2c25); box-shadow:0 1px 0 rgba(255,255,255,.8) inset, 0 4px 14px rgba(60,35,15,.12); border:1px solid rgba(120,80,40,.12);
+.voice-memo{display:flex; align-items:center; gap:10px; margin:0 0 12px auto; width:min(320px,100%); padding:9px 13px 9px 9px; border-radius:999px;
+  background:linear-gradient(180deg,#fffdf9,#f6efe3); color:var(--ink,#3a2c25); --lift:0 1px 0 rgba(255,255,255,.8) inset, 0 4px 14px rgba(60,35,15,.12); --ring:rgba(120,80,40,.12);
   font-family:var(--hand); animation:ink .7s both; animation-delay:calc(var(--i,0) * .35s + .15s)}
 .vm-play{flex:0 0 40px; width:40px; height:40px; border-radius:50%; border:0; cursor:pointer; background:var(--accent,#c0452c); color:#fff; position:relative;
   box-shadow:0 3px 8px rgba(0,0,0,.18)}
@@ -937,8 +943,8 @@ body[data-season="winter"] .winter-sparkle{opacity:.7}
 @media (max-width:420px){ .pm-big{width:78px} .signature{width:min(180px,100%)} }
 
 /* Editor signature pad */
-.sig-pad{position:relative; border:1.5px dashed #cbb79e; border-radius:12px; background:#fffdf8; touch-action:none; cursor:crosshair}
-.sig-pad canvas{display:block; width:100%; aspect-ratio:3/1; border-radius:12px}
+.sig-pad{position:relative; border:1.5px dashed #cbb79e; background:#fffdf8; touch-action:none; cursor:crosshair}
+.sig-pad canvas{display:block; width:100%; aspect-ratio:3/1}
 .sig-pad .sig-line{position:absolute; left:8%; right:8%; bottom:24%; border-top:1px solid #e2d3bf; pointer-events:none}
 .sig-pad .sig-x{position:absolute; left:4%; bottom:23%; font:600 .95rem var(--sans); color:#b9a58c; pointer-events:none}
 .sig-pad .sig-ph{position:absolute; inset:0; display:grid; place-items:center; font:1.35rem var(--hand); color:#a8957c; pointer-events:none; transition:opacity .2s}
@@ -2644,7 +2650,6 @@ body[data-season="fall"] .globe .gflakes circle{fill:#e0782f; stroke:none}
     const P = (x, y) => `${(x * c - y * sn).toFixed(2)} ${(x * sn + y * c).toFixed(2)}`;
     return `M0 0 L${P(0, -10)} M${P(0, -5.5)} L${P(-3, -8)} M${P(0, -5.5)} L${P(3, -8)}`;
   }).join(' ');
-  const DECO = [[52, 60, 1.6, -20], [450, 64, 1.3, 25], [40, 330, 1.1, 40], [462, 420, 1.2, -35], [56, 652, 1.4, 15], [446, 646, 1.7, -10], [470, 210, 0.9, 60], [32, 520, 0.9, -50]];
 
   function normalize(state) {
     const s = { ...state };
@@ -2758,7 +2763,7 @@ body[data-season="fall"] .globe .gflakes circle{fill:#e0782f; stroke:none}
     const state = normalize(raw);
     const p = PALETTES[state.palette];
     const tc = state.titleCase !== false ? titleCase : (x) => x;
-    const icons = state.icons, seed = state.seed || 1, R = rng(seed);
+    const icons = state.icons, seed = state.seed || 1;
     const autumn = state.autumn ?? ((window.CARD && window.CARD.occasion) === 'thanksgiving');
     const title = tc(state.title || (autumn ? 'Happy Thanksgiving' : 'Happy Holidays'));
     const kicker = tc(state.kicker ?? (autumn ? 'With Gratitude' : 'Warm Wishes')).toUpperCase();
@@ -2917,6 +2922,13 @@ function el(tag, props = {}, ...kids) {
   return n;
 }
 const svgEl = (markup) => { const t = document.createElement("template"); t.innerHTML = markup.trim(); return t.content.firstChild; };
+const UI_ICONS = {
+  download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  link: '<path d="M10.5 13.5a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1.1 1.1"/><path d="M13.5 10.5a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1.1-1.1"/>',
+  play: '<path d="M8 5.5v13l10.5-6.5z"/>',
+  lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
+};
+const uiIcon = (name) => svgEl(`<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${UI_ICONS[name]}</svg>`);
 const stagger = (nodes, start = 0) => nodes.map((n, k) => (n.style.setProperty("--i", k + start), n));
 const paras = (t) => String(t || "").split(/\n\s*\n/).filter((p) => p.trim()).map((p) => el("p", { text: p.trim() }));
 const safeUrl = (u) => {
@@ -3340,7 +3352,6 @@ const GLOBE_ART = {
     <g transform="translate(184 178)"><circle cx="0" cy="-30" r="5" fill="#3a2a22"/><path d="M-6 -24 h12 l3 22 h-18z" fill="#b8453b"/><rect x="-5" y="-2" width="4" height="14" fill="#3e3a44"/><rect x="1" y="-2" width="4" height="14" fill="#3e3a44"/><path d="M-7 -14 L-12 -20" stroke="#b8453b" stroke-width="3" stroke-linecap="round"/></g>
   </svg>`,
 };
-const GLOBE_ART_NAMES = { window: "Cocoa by the Window", lights: "Lights on the House", walk: "A Fall Walk" };
 const artSrc = (src) => {
   const m = /^art:([a-z-]+)$/.exec(String(src || ""));
   return m && GLOBE_ART[m[1]] ? "data:image/svg+xml;charset=utf-8," + encodeURIComponent(GLOBE_ART[m[1]]()) : "";
@@ -3954,7 +3965,7 @@ const builders = {
     if (imgSrc) pic.append(el("img", { src: imgSrc, alt: G.brand ? `${G.brand} gift card` : "gift card" }));
     else pic.append(svgEl(`<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice"><use href="#${currentSeason === "winter" ? "cocoaScene" : "pieScene"}"/></svg>`));
     const out = el("div", {}, el("h2", { id: "sheetTitle", text: G.title || "dinner, on me" }),
-      el("div", { class: "gc" }, pic, el("div", { class: "meta" }, el("small", { text: G.brand ? `${G.brand} · gift card` : "gift card" }), el("span", { text: G.amount || "" }))));
+      el("div", { class: "gc" }, pic, el("div", { class: "meta" }, el("small", { text: G.brand ? `${G.brand} · Gift Card` : "Gift Card" }), el("span", { text: G.amount || "" }))));
     if (G.code) {
       const btn = el("button", { class: "btn ghost", text: "Copy", onclick: () => {
         (navigator.clipboard ? navigator.clipboard.writeText(G.code) : Promise.reject()).then(
@@ -3976,7 +3987,7 @@ const builders = {
     const front = globeSVG("gf", scene, "front"); front.classList.add("g-front");
     // Inside the glass: the photo (or the frost), with the snowy mound in front so the photo can sink into it
     const inside = el("div", { class: "g-inside", "aria-hidden": "true" });
-    let photo = null, img = null, frost = null, ink = null;
+    let photo = null, img = null, frost = null;
     if (mode === "photo") {
       img = el("img", { alt: "" });
       photo = el("div", { class: "g-photo" }, el("div", { class: "g-pic" }, img));
@@ -4313,7 +4324,7 @@ $$(".stage .item").forEach((b) => b.addEventListener("click", () => {
   }
   if (!unlocked) {
     env.classList.remove("wiggle"); void env.offsetWidth; env.classList.add("wiggle");
-    return toast("Open the letter first 💌");
+    return toast("Open the Letter First");
   }
   if (kind === "finale") b.classList.add("opened");
   openFrom = b; openSheet(kind);
@@ -4374,7 +4385,7 @@ function setSeason(next, { user = false, quiet = false } = {}) {
   if (!same) refreshCover();
   if (!quiet && !same && next === "winter" && !isThanksgiving()) {
     const kind = C.greetingKind || "holidays";
-    const msg = kind === "christmas" ? "❄ Merry Christmas" : kind === "newyear" ? "❄ Happy New Year" : "❄ Winter is here";
+    const msg = kind === "christmas" ? "Merry Christmas" : kind === "newyear" ? "Happy New Year" : "Winter Is Here";
     toast(msg);
   }
 }
@@ -4683,17 +4694,20 @@ function foldInto(dst) {
 (function tilt() {
   if (reduced) return;
   const els = () => [$("#stage"), $("header"), ...$$(".garland")].filter(Boolean);
-  let tx = 0, ty = 0, cx = 0, cy = 0, running = false, base = null;
+  let tx = 0, ty = 0, cx = 0, cy = 0, running = false, base = null, lastFrame = 0;
   const clamp = (v) => Math.max(-1, Math.min(1, v));
-  const step = () => {
+  // Eases 8% of the way per 60fps frame, measured in time, so a slow device settles as quickly as a fast one
+  const easeSince = (now) => { const frames = lastFrame ? (now - lastFrame) / (1000 / 60) : 1; lastFrame = now; return 1 - Math.pow(0.92, frames); };
+  const step = (now) => {
     if (!modal.hidden || document.body.classList.contains("editing")) { tx = ty = 0; }
-    cx += (tx - cx) * 0.08; cy += (ty - cy) * 0.08;
+    const k = easeSince(now);
+    cx += (tx - cx) * k; cy += (ty - cy) * k;
     const done = Math.abs(tx - cx) < 0.002 && Math.abs(ty - cy) < 0.002;
     if (done) { cx = tx; cy = ty; }
     for (const e of els()) { e.style.setProperty("--tx", cx.toFixed(3)); e.style.setProperty("--ty", cy.toFixed(3)); }
     running = !done; if (running) requestAnimationFrame(step);
   };
-  const go = () => { if (!running) { running = true; requestAnimationFrame(step); } };
+  const go = () => { if (!running) { running = true; lastFrame = 0; requestAnimationFrame(step); } };
   addEventListener("pointermove", (e) => {
     if (e.pointerType !== "mouse" && e.pointerType !== "pen") return;
     tx = clamp((e.clientX / innerWidth - 0.5) * 2); ty = clamp((e.clientY / innerHeight - 0.5) * 2); go();
@@ -5112,7 +5126,7 @@ function initEditor(opts = {}) {
         pills.append(b);
       });
       const pick = (k) => { const i = target.icons.indexOf(k); if (i >= 0) target.icons.splice(i, 1); else if (target.icons.length < MAX) target.icons.push(k); drawChosen(); drawGrid(); changed(); };
-      coverPreview = () => prev.replaceChildren(target.icons.length ? svgEl(coverSVG("ep")) : el("div", { class: "ed-note", text: "Pick icons for a cover, or skip — the letter can open on its own." }));
+      coverPreview = () => prev.replaceChildren(target.icons.length ? svgEl(coverSVG("ep")) : el("div", { class: "ed-note", text: "Pick icons for a cover, or skip this step and let the letter open on its own." }));
       const drawChosen = () => chosen.replaceChildren(...target.icons.map((k, i) => el("button", {
         class: "cov-chip", type: "button", title: i === 0 ? `Spotlight: ${ICONS[k].label}` : `Remove ${ICONS[k].label}`,
         onclick: (e) => { e.preventDefault(); pick(k); }
@@ -5309,7 +5323,7 @@ function initEditor(opts = {}) {
     html = html.replace(/<div class="create-bar"[\s\S]*?<\/div>\s*/i, "");
     html = html.replace(/<a class="skip-link"[^>]*>[\s\S]*?<\/a>\s*/i, "");
     download(`${window.CARD_KIND || "holidays"}-${slug(C.to || "card")}.html`, html, "text/html");
-    toast("Card Downloaded — send the file directly. Nothing was uploaded ♡");
+    toast("Card Downloaded. Send the file straight to them; nothing was uploaded.");
   }
 
   function visibleSteps() {
@@ -5340,7 +5354,7 @@ function initEditor(opts = {}) {
   function previewDesk() {
     document.body.classList.add("ed-collapsed");
     resetExperience();
-    toast("Preview Mode — tap ✎ when you're ready to keep editing");
+    toast("Preview Mode. Tap ✎ when you're ready to keep editing.");
   }
 
   function renderStart() {
@@ -5350,7 +5364,7 @@ function initEditor(opts = {}) {
       el("div", { class: "ed-choice" },
         el("button", { type: "button", onclick: () => { applyPath("default"); try { history.replaceState(null, "", "#create=default"); } catch {} go("write"); } },
           el("strong", { text: "Quick Holidays" }),
-          el("span", { text: "Default letter-first template — no cover design. Write, preview, and send." })),
+          el("span", { text: "Opens straight to the letter, with no cover to design." })),
         el("button", { type: "button", onclick: () => { applyPath("cover"); try { history.replaceState(null, "", "#create"); } catch {} go("write"); } },
           el("strong", { text: "Design a Cover" }),
           el("span", { text: "Card Studio icons + themes on the letter front, then the full desk of gifts." })),
@@ -5426,7 +5440,7 @@ function initEditor(opts = {}) {
       field(C.cover, ["palette", "Cover Colors", "select", [["", "Match Page Theme (Fall, Then Winter)"], ["frost", "Frost"], ["evergreen", "Evergreen"], ["hearth", "Hearth"], ["candlelight", "Candlelight"], ["nordic", "Nordic Night"], ["harvest", "Harvest"], ["pumpkin", "Pumpkin"], ["cranberry", "Cranberry"], ["sage", "Sage"], ["maple", "Maple"], ["cider", "Cider"], ["mist", "Soft Mist"], ["juniper", "Juniper"], ["ocean", "Ocean"], ["sunny", "Sunny"], ["lavender", "Petal"], ["dusk", "Dusk"]]]),
       field(C.cover, ["style", "Icon Style", "select", [["sticker", "Stickers"], ["tinted", "Tinted"], ["plain", "Plain"]]]),
       field(C.cover, ["icons", "Icons (First One Is the Spotlight)", "icons"]),
-      el("button", { class: "mini", type: "button", text: "Prefer No Cover — Use Default Letter", onclick: () => { applyPath("default"); go("gifts"); } }));
+      el("button", { class: "mini", type: "button", text: "Skip the Cover and Open on the Letter", onclick: () => { applyPath("default"); go("gifts"); } }));
   }
 
   function giftSection(key, title, fields, toggleLabel) {
@@ -5457,30 +5471,29 @@ function initEditor(opts = {}) {
   }
 
   function renderSend() {
-    const name = (C.to || "them").trim() || "them";
     const coverEmpty = path === "cover" && !(C.cover && Array.isArray(C.cover.icons) && C.cover.icons.length);
     const noPhotos = on("photos") && !((C.photos && C.photos.items) || []).some((p) => photoSrc(p.src));
     return el("div", { class: "ed-pane" },
       noPhotos && el("div", { class: "ed-note ed-warn", text: "The Photos gift has no photos yet, so it will show an empty frame. Add a few in Gifts, or turn that gift off." }),
-      coverEmpty && el("div", { class: "ed-note ed-warn", text: "Cover path has no icons — the letter will open without a cover front. Add icons in Cover, or switch to Quick Holidays." }),
+      coverEmpty && el("div", { class: "ed-note ed-warn", text: "Your cover has no icons yet, so the letter will open without one. Add some in Cover, or switch to Quick Holidays." }),
       el("ul", { class: "ed-checklist" },
         el("li", { text: "No account, no upload, no server copy of your words" }),
-        el("li", { text: "Download a single HTML file — works offline in any browser" }),
-        el("li", { text: "Or copy a # link — the card lives after the hash, which browsers never send to servers" })),
+        el("li", { text: "Download one HTML file that opens offline in any browser" }),
+        el("li", { text: "Or copy a link. The card lives after the #, which browsers never send to a server" })),
       el("div", { class: "ed-send" },
         el("div", { class: "ed-send-card" },
           el("h4", { text: "1 · Download the Card" }),
           el("p", { text: "Best with photos or gift codes. Text, email, or AirDrop the file." }),
-          el("button", { class: "btn", type: "button", text: "⬇ Download Private Card", onclick: exportCard })),
+          el("button", { class: "btn", type: "button", onclick: exportCard }, uiIcon("download"), "Download Private Card")),
         el("div", { class: "ed-send-card" },
           el("h4", { text: "2 · Private Share Link" }),
           el("p", { text: "Great for a short note without photos. Anyone with the link can open it." }),
-          el("button", { class: "btn secondary", type: "button", text: "🔗 Copy Private Link", onclick: copyLink }),
+          el("button", { class: "btn secondary", type: "button", onclick: copyLink }, uiIcon("link"), "Copy Private Link"),
           linkOut),
         el("div", { class: "ed-send-card" },
           el("h4", { text: "3 · Preview Once More" }),
           el("p", { text: "Hide the editor and open the letter like they will." }),
-          el("button", { class: "btn secondary", type: "button", text: "▶ Preview the Desk", onclick: previewDesk }))),
+          el("button", { class: "btn secondary", type: "button", onclick: previewDesk }, uiIcon("play"), "Preview the Desk"))),
       el("div", { class: "ed-actions-mini" },
         fileBtn("Open Card…", ".html,.json", false, openFile),
         el("button", { class: "mini", type: "button", text: "Start Over", onclick: () => {
@@ -5556,7 +5569,7 @@ function initEditor(opts = {}) {
     go("send");
   } });
   const previewBtn = el("button", { class: "mini", type: "button", text: "Preview", onclick: previewDesk });
-  const privacyEl = el("div", { class: "ed-privacy" }, el("span", { text: "🔒", "aria-hidden": "true" }), el("span", {}, el("b", { text: "Private by Design. " }), "Nothing uploads. Only people you give the link or file to can open it."));
+  const privacyEl = el("div", { class: "ed-privacy" }, uiIcon("lock"), el("span", {}, el("b", { text: "Private by Design. " }), "Nothing uploads. Only people you give the link or file to can open it."));
 
   const panel = el("aside", { class: "editor", "aria-label": "Card Creator" },
     el("div", { class: "ed-head" },
@@ -5582,7 +5595,7 @@ function initEditor(opts = {}) {
     linkOut.replaceChildren();
     render();
     changed();
-    toast(wantDefault ? "Quick Default Template" : "Fresh Card — Choose a Path");
+    toast(wantDefault ? "Starting Straight at the Letter" : "Fresh Card: Choose a Path");
   }
   editorAPI = { restart, go, exportCard, copyLink };
 

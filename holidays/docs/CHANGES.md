@@ -4,7 +4,23 @@ A holiday card that opens in fall and turns into winter while the person reads i
 **Create → Customize → Send** desk as the [Thanksgiving card](../../thanksgiving/) and is private by default.
 For how to use it, see the [README](../README.md).
 
-## Update 14: Little Touches (Current)
+## Update 15: Cleaner Edges and a Steadier Desk (Current)
+
+- **Softer edges:** rounded buttons, pills and panels draw their outline as a soft ring instead of a border, so
+  their corners stay crisp. The ring is defined once and every control keeps its old size.
+  The gift-code box and the signature pad keep their dashed outline, now with square corners.
+- **Calmer labels:** "Open the Letter to Begin", the progress line, the ticket's "When" and "Where" and the
+  editor's "Off" badges read in normal case instead of spaced-out capitals.
+- **Drawn icons:** the Send step's download, link and preview buttons and the privacy note use small drawn icons
+  instead of emoji, so they look the same on every device.
+- **Even labels on phones:** gift labels break into balanced lines ("a warm / drink, on me", not "on / me").
+- **A steadier tilt:** the desk's tilt eases by time instead of by frame, so it settles in about two seconds even
+  on a slow device. Before, a busy computer could leave the gifts drifting for many seconds.
+- **Clearer editor wording:** a few messages were rewritten in plain sentences, for example "Opens straight to the
+  letter, with no cover to design."
+- **Tidier code:** unused variables are gone.
+
+## Update 14: Little Touches
 
 - **Snow that settles:** when winter arrives, little caps of snow settle on top of the envelope, the bag, the music
   player, the photos, the ticket, the gift card and the gift box lid.

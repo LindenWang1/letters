@@ -3,7 +3,25 @@
 A unified **Create → Customize → Send** experience on top of the cozy desk card. Private by default: nothing
 about a card is uploaded to a server. For how to use it, see the [README](../README.md).
 
-## Update 18: Little Touches (Current)
+## Update 19: Cleaner Edges and a Steadier Desk (Current)
+
+- **Softer edges:** rounded buttons, pills and panels draw their outline as a soft ring instead of a border, so
+  their corners stay crisp. The ring is defined once and every control keeps its old size.
+  The gift-code box and the signature pad keep their dashed outline, now with square corners.
+- **Calmer labels:** "Open the Letter to Begin", the progress line, the ticket's "When" and "Where" and the
+  editor's "Off" badges read in normal case instead of spaced-out capitals.
+- **Drawn icons:** the Send step's download, link and preview buttons and the privacy note use small drawn icons
+  instead of emoji, so they look the same on every device.
+- **Even labels on phones:** gift labels break into balanced lines ("a warm / drink, on me", not "on / me").
+- **A steadier tilt:** the desk's tilt eases by time instead of by frame, so it settles in about two seconds even
+  on a slow device. Before, a busy computer could leave the gifts drifting for many seconds.
+- **Clearer editor wording:** a few messages were rewritten in plain sentences, for example "Opens straight to the
+  letter, with no cover to design."
+- **One name for the quick start:** the sample page's "Quick Default" button is now "Quick Thank-You", the
+  same name the editor uses.
+- **Tidier code:** unused variables are gone.
+
+## Update 18: Little Touches
 
 - **A leaf comes to rest:** one leaf drifts down and rests on the envelope. It stays away when leaves are turned off.
 - **Gifts open from where they sit:** a gift's card grows out of the gift itself and folds back into it when

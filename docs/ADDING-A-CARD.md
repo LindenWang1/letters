@@ -46,7 +46,8 @@ Work through the checklist in `graduation/README.md`. The main places in `gradua
 ## 4. Make Its Pictures
 
 Save a 1200×630 `og.png` (link preview) and a `preview.png` (README screenshot) in `graduation/`. A screenshot
-of the desk at that size works well.
+of the desk at that size works well. Then save a smaller 880×462 copy of `og.png` as `thumb.webp` for the landing
+page tile, which keeps the landing page light.
 
 ## 5. Put It on the Landing Page
 

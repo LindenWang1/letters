@@ -4,3 +4,5 @@ thanksgiving-*.html
 holidays-*.html
 .DS_Store
 __pycache__/
+node_modules/
+package-lock.json
