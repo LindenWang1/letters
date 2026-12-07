@@ -4148,7 +4148,7 @@ const builders = {
       draw();
       // The snow is settling: bring up the photo (or fog the glass) while the last flakes are still falling
       const age = now - shookAt;
-      if (phase === "sunk" && age > 1200 && (moving < N * 0.75 || age > 3200)) {
+      if (phase === "sunk" && age > 800 && (moving < N * 0.75 || age > 2200)) {
         if (mode === "message") { phase = "developed"; msg.classList.add("show"); } else reveal();
       }
       raf = moving ? requestAnimationFrame(loop) : 0;
@@ -4174,9 +4174,9 @@ const builders = {
       const dx = e.clientX - down.x;
       if (Math.abs(dx) > 6) moved = true;
       const now = performance.now();
-      if (moved && Math.abs(e.movementX || 0) > 4 && now - lastKick > 120) {
-        lastKick = now; shookAt = now; swirl += (e.movementX || 0) * 0.04;
-        if (mode !== "message" && Math.abs(swirl) > 1.6) sink();
+      if (moved && Math.abs(e.movementX || 0) > 2 && now - lastKick > 80) {
+        lastKick = now; shookAt = now; swirl += (e.movementX || 0) * 0.06;
+        if (mode !== "message" && Math.abs(swirl) > 0.9) sink();
         for (const p of parts) { p.rest = false; p.vx += (e.movementX || 0) * 0.03 * (0.6 + Math.random() * 0.8); p.vy -= Math.random() * 0.5; }
         run();
       }
@@ -4186,7 +4186,7 @@ const builders = {
     const onPhoto = (e) => {
       if (mode !== "photo" || phase !== "developed") return false;
       if (lifted) return true;
-      const r = photo.getBoundingClientRect(), pad = 10;
+      const r = photo.getBoundingClientRect(), pad = -14;
       return e.clientX >= r.left - pad && e.clientX <= r.right + pad && e.clientY >= r.top - pad && e.clientY <= r.bottom + pad;
     };
     stage.addEventListener("click", (e) => { askForMotion(); if (!moved) { if (onPhoto(e)) liftStep(); else shake(1); } moved = false; });
@@ -4200,7 +4200,7 @@ const builders = {
     const motion = (e) => {
       const a = e.accelerationIncludingGravity; if (!a) return;
       const m = Math.hypot(a.x || 0, a.y || 0, a.z || 0), now = performance.now();
-      if (lastMag && Math.abs(m - lastMag) > 12 && now - lastShake > 900) { lastShake = now; shake(1.1); }
+      if (lastMag && Math.abs(m - lastMag) > 7 && now - lastShake > 700) { lastShake = now; shake(1.1); }
       lastMag = m;
     };
     addEventListener("devicemotion", motion);
