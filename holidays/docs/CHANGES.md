@@ -4,7 +4,15 @@ A holiday card that opens in fall and turns into winter while the person reads i
 **Create → Customize → Send** desk as the [Thanksgiving card](../../thanksgiving/) and is private by default.
 For how to use it, see the [README](../README.md).
 
-## Update 16: An Easier Snow Globe (Current)
+## Update 17: Wide Photos, Whole (Current)
+
+- **Wide photos fit their polaroid:** a wide photo now sits in a wide polaroid, like an Instax Wide, instead of
+  being cropped to a square, so no one at the edge of a group photo is cut off. Tall and square photos keep the
+  square frame, and the album stays the same height as you flip through.
+- **Wide photos in the snow globe too:** a wide photo rises out of the snow in a wide frame, and comes out of the
+  globe that way when taken out.
+
+## Update 16: An Easier Snow Globe
 
 - **Tap the glass to shake:** a tap anywhere on the globe shakes it, even after a photo has come up. Only a tap
   well inside the photo takes it out, so a tap near its edge no longer lifts it by mistake.

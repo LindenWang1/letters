@@ -3,7 +3,13 @@
 A unified **Create → Customize → Send** experience on top of the cozy desk card. Private by default: nothing
 about a card is uploaded to a server. For how to use it, see the [README](../README.md).
 
-## Update 19: Cleaner Edges and a Steadier Desk (Current)
+## Update 20: Wide Photos, Whole (Current)
+
+- **Wide photos fit their polaroid:** a wide photo now sits in a wide polaroid, like an Instax Wide, instead of
+  being cropped to a square, so no one at the edge of a group photo is cut off. Tall and square photos keep the
+  square frame, and the album stays the same height as you flip through.
+
+## Update 19: Cleaner Edges and a Steadier Desk
 
 - **Softer edges:** rounded buttons, pills and panels draw their outline as a soft ring instead of a border, so
   their corners stay crisp. The ring is defined once and every control keeps its old size.
