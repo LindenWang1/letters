@@ -4,7 +4,17 @@ A holiday card that opens in fall and turns into winter while the person reads i
 **Create → Customize → Send** desk as the [Thanksgiving card](../../thanksgiving/) and is private by default.
 For how to use it, see the [README](../README.md).
 
-## Update 15: Cleaner Edges and a Steadier Desk (Current)
+## Update 16: An Easier Snow Globe (Current)
+
+- **Tap the glass to shake:** a tap anywhere on the globe shakes it, even after a photo has come up. Only a tap
+  well inside the photo takes it out, so a tap near its edge no longer lifts it by mistake.
+- **A small drag is enough:** sliding a finger or the mouse a little from side to side stirs the snow and brings
+  up the next photo. Before, it took a long, fast drag.
+- **A gentler shake on phones:** a light shake of the phone now counts, and it can shake again sooner.
+- **Photos come up sooner:** the next photo starts to rise about a second earlier while the last flakes are
+  still falling.
+
+## Update 15: Cleaner Edges and a Steadier Desk
 
 - **Softer edges:** rounded buttons, pills and panels draw their outline as a soft ring instead of a border, so
   their corners stay crisp. The ring is defined once and every control keeps its old size.
