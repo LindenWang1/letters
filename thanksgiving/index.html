@@ -345,7 +345,8 @@ header p{font-family:var(--hand); font-size:clamp(1.25rem,2.6vw,1.6rem); color:v
 .album .frame.back{animation:back .45s ease-out}
 @keyframes toss{0%{transform:rotate(var(--tilt)); opacity:1; z-index:99}60%{transform:translate(70%,-6%) rotate(16deg); opacity:1; z-index:99}100%{opacity:0}}
 @keyframes back{0%{transform:translate(-70%,-6%) rotate(-14deg); opacity:0}100%{transform:rotate(var(--tilt)); opacity:1}}
-.album img{display:block; width:100%; aspect-ratio:1; object-fit:cover; background:#eee; pointer-events:none}
+.album .frame{align-self:center}
+.album img{display:block; width:100%; aspect-ratio:var(--ar,1); object-fit:cover; background:#eee; pointer-events:none}
 .album .cap{position:absolute; left:8px; right:8px; bottom:12px; text-align:center; font-family:var(--hand); font-size:1.45rem; color:#3a2c25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .gallery .count{font-family:var(--hand); font-size:1.3rem; color:var(--muted); color:color-mix(in srgb, var(--muted) 72%, var(--ink)); min-width:56px; text-align:center}
 .gallery .nav{display:flex; justify-content:center; align-items:center; gap:14px; margin-top:18px}
@@ -2439,6 +2440,17 @@ const artSrc = (src) => {
   return m && SAMPLE_ART[m[1]] ? "data:image/svg+xml;charset=utf-8," + encodeURIComponent(SAMPLE_ART[m[1]]()) : "";
 };
 const photoSrc = (src) => artSrc(src) || safeUrl(src || "");
+// Wide photos get a wide polaroid (like an Instax Wide) instead of a square crop, so no one is cut off at the
+// edges. Tall and square photos keep the square frame. Runs again whenever the image changes.
+const fitPhoto = (img, box) => {
+  const apply = () => {
+    const r = img.naturalWidth / img.naturalHeight, wide = r > 1.05;
+    box.classList.toggle("wide", wide);
+    box.style.setProperty("--ar", wide ? Math.min(r, 16 / 9).toFixed(3) : "1");
+  };
+  img.addEventListener("load", apply);
+  if (img.complete && img.naturalWidth) apply();
+};
 // File-name part from a name: accents dropped ("José" -> "jose"), anything else non-alphanumeric becomes a dash
 const slug = (s) => String(s || "card").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "card";
 const LEAF_D = $("#leaf path").getAttribute("d");
@@ -3144,6 +3156,7 @@ const builders = {
     const frames = items.map((p, k) => el("figure", { class: "frame" },
       el("img", { src: p.src, alt: p.caption || `photo ${k + 1}`, loading: k > 2 ? "lazy" : null }),
       el("figcaption", { class: "cap", text: p.caption || "" })));
+    frames.forEach((f) => fitPhoto(f.firstChild, f));
     const album = el("div", { class: "album", title: items.length > 1 ? "Tap for the next photo" : null }, frames);
     const count = el("span", { class: "count" });
     let i = 0;

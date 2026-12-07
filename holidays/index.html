@@ -344,7 +344,8 @@ header p{font-family:var(--hand); font-size:clamp(1.25rem,2.6vw,1.6rem); color:v
 .album .frame.back{animation:back .45s ease-out}
 @keyframes toss{0%{transform:rotate(var(--tilt)); opacity:1; z-index:99}60%{transform:translate(70%,-6%) rotate(16deg); opacity:1; z-index:99}100%{opacity:0}}
 @keyframes back{0%{transform:translate(-70%,-6%) rotate(-14deg); opacity:0}100%{transform:rotate(var(--tilt)); opacity:1}}
-.album img{display:block; width:100%; aspect-ratio:1; object-fit:cover; background:#eee; pointer-events:none}
+.album .frame{align-self:center}
+.album img{display:block; width:100%; aspect-ratio:var(--ar,1); object-fit:cover; background:#eee; pointer-events:none}
 .album .cap{position:absolute; left:8px; right:8px; bottom:12px; text-align:center; font-family:var(--hand); font-size:1.45rem; color:#3a2c25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .gallery .count{font-family:var(--hand); font-size:1.3rem; color:var(--muted); color:color-mix(in srgb, var(--muted) 72%, var(--ink)); min-width:56px; text-align:center}
 .gallery .nav{display:flex; justify-content:center; align-items:center; gap:14px; margin-top:18px}
@@ -1004,7 +1005,7 @@ body[data-season="fall"] .globe .gflakes circle{fill:#e0782f; stroke:none}
 .g-photo{position:absolute; left:27%; top:22.5%; width:46%; background:#fffdf8; padding:3.6% 3.6% 11%; box-sizing:border-box; border-radius:1.5px;
   box-shadow:0 2px 5px rgba(40,28,18,.3), 0 0 0 .5px rgba(60,40,20,.12); transform:translateY(118%) rotate(-7deg); transform-origin:50% 100%;
   transition:transform .45s cubic-bezier(.5,0,.75,0)}
-.g-pic{position:relative; aspect-ratio:1; overflow:hidden; background:#2f3a45}
+.g-pic{position:relative; aspect-ratio:var(--ar,1); overflow:hidden; background:#2f3a45}
 .g-pic img{display:block; width:100%; height:100%; object-fit:cover; filter:brightness(.3) sepia(.7) contrast(.6) blur(2.5px); opacity:.25; transition:none}
 .g-pic::after{content:""; position:absolute; inset:0; background:linear-gradient(160deg,#55606a,#2c3640); opacity:.9; transition:none}
 .globe-stage.risen .g-photo{transform:translateY(0) rotate(-4deg); transition:transform 1.15s cubic-bezier(.18,.9,.25,1.05)}
@@ -1029,6 +1030,8 @@ body[data-season="fall"] .globe .gflakes circle{fill:#e0782f; stroke:none}
 .g-lift{position:absolute; left:17%; top:2%; width:66%; z-index:3; visibility:hidden; perspective:1000px; pointer-events:none}
 .globe-stage.lifted .g-lift{visibility:visible; pointer-events:auto}
 .globe-stage.lifted .g-photo{visibility:hidden}
+.g-photo.wide{left:20%; width:60%}
+.g-lift.wide{left:11%; width:78%}
 .g-card{position:relative; transform-style:preserve-3d; transition:transform .7s cubic-bezier(.45,.05,.25,1)}
 .g-lift.flipped .g-card{transform:rotateY(180deg)}
 .gl-face{background:#fffdf8; padding:5.5% 5.5% 3%; border-radius:2px; box-shadow:0 16px 34px rgba(40,25,10,.34), 0 0 0 .5px rgba(60,40,20,.15); backface-visibility:hidden; -webkit-backface-visibility:hidden}
@@ -3357,6 +3360,17 @@ const artSrc = (src) => {
   return m && GLOBE_ART[m[1]] ? "data:image/svg+xml;charset=utf-8," + encodeURIComponent(GLOBE_ART[m[1]]()) : "";
 };
 const photoSrc = (src) => artSrc(src) || safeUrl(src || "");
+// Wide photos get a wide polaroid (like an Instax Wide) instead of a square crop, so no one is cut off at the
+// edges. Tall and square photos keep the square frame. Runs again whenever the image changes.
+const fitPhoto = (img, box) => {
+  const apply = () => {
+    const r = img.naturalWidth / img.naturalHeight, wide = r > 1.05;
+    box.classList.toggle("wide", wide);
+    box.style.setProperty("--ar", wide ? Math.min(r, 16 / 9).toFixed(3) : "1");
+  };
+  img.addEventListener("load", apply);
+  if (img.complete && img.naturalWidth) apply();
+};
 // What rises out of the snow: the globe's own photos, else the Photos gift's, else nothing (their name in the frost instead)
 function globeMemories() {
   const G = C.globe || {};
@@ -3928,6 +3942,7 @@ const builders = {
     const frames = items.map((p, k) => el("figure", { class: "frame" },
       el("img", { src: p.src, alt: p.caption || `photo ${k + 1}`, loading: k > 2 ? "lazy" : null }),
       el("figcaption", { class: "cap", text: p.caption || "" })));
+    frames.forEach((f) => fitPhoto(f.firstChild, f));
     const album = el("div", { class: "album", title: items.length > 1 ? "Tap for the next photo" : null }, frames);
     const count = el("span", { class: "count" });
     let i = 0;
@@ -4017,6 +4032,7 @@ const builders = {
       el("div", { class: "gl-face gl-front" }, el("div", { class: "g-pic" }, liftImg), liftCap),
       el("div", { class: "gl-face gl-back" }, liftNote)));
     stage.append(globeSVG("gb", scene, "back"), inside, cv, front, plaque, lift);
+    if (img) { fitPhoto(img, photo); fitPhoto(liftImg, lift); }
     const msg = el("p", { class: "globe-msg", text: G.text || "" });
     const dots = el("div", { class: "globe-dots", "aria-hidden": "true" }, memories.length > 1 ? memories.map(() => el("i")) : []);
     const hint = el("p", { class: "globe-hint ed-note", "aria-live": "polite" });
